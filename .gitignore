@@ -11,6 +11,11 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+
+# Generated files
+src/routeTree.gen.ts
+src/shared/api/generated
 
 # Editor directories and files
 .vscode/*
