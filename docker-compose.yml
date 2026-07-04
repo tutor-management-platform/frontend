@@ -1,0 +1,19 @@
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        # Baked into the bundle at build time; override via env or a .env file
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+    networks:
+      - tutor-net
+
+networks:
+  tutor-net:
+    driver: bridge
+    # To share the backend's network instead, remove `driver` above and set:
+    #   external: true
+    # then name it to match the backend compose project's network.
