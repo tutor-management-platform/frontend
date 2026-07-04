@@ -9,6 +9,7 @@
     "generate:routes": "tsr generate",
     "build": "tsr generate && tsc -b && vite build",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "generate:api": "openapi-ts",
     "test": "vitest run",
