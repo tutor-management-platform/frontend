@@ -1,5 +1,11 @@
-import { AppRouter } from './router'
+import { RouterProvider } from '@tanstack/react-router'
+import { Providers } from './providers'
+import { router } from './router'
 
 export function App() {
-  return <AppRouter />
+  return (
+    <Providers>
+      <RouterProvider router={router} />
+    </Providers>
+  )
 }

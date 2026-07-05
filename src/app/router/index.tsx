@@ -1,5 +1,14 @@
-import { HomePage } from '@/pages/home'
+import { createRouter } from '@tanstack/react-router'
+import { routeTree } from '@/routeTree.gen'
 
-export function AppRouter() {
-  return <HomePage />
+export const router = createRouter({
+  routeTree,
+  defaultPreload: 'intent',
+  scrollRestoration: true,
+})
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
 }
