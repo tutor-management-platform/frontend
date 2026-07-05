@@ -7,10 +7,7 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [
-    tanstackRouter({
-      target: 'react',
-      autoCodeSplitting: true,
-    }),
+    tanstackRouter(),
     react(),
     tailwindcss(),
   ],
