@@ -1,0 +1,30 @@
+# deps & build output (reinstalled/rebuilt inside the image)
+node_modules
+dist
+dist-ssr
+coverage
+
+# vcs & editor
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+
+# secrets & local env
+.env
+.env.*
+
+# generated at build time (tsr generate) — keep the image build reproducible
+src/routeTree.gen.ts
+src/shared/api/generated
+.tanstack
+
+# docker & docs (not needed in the build context)
+Dockerfile
+.dockerignore
+docker-compose.yml
+*.md
+
+# logs
+*.log

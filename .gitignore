@@ -16,6 +16,7 @@ dist-ssr
 # Generated files
 src/routeTree.gen.ts
 src/shared/api/generated
+.tanstack
 
 # Editor directories and files
 .vscode/*
