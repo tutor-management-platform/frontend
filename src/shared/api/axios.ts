@@ -1,0 +1,90 @@
+import axios, { type InternalAxiosRequestConfig } from 'axios'
+import { emitSessionExpired } from './session-events'
+import { handleApiError } from './error-handler'
+
+interface RetryableConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean
+  _skipErrorHandler?: boolean
+}
+
+const AUTH_PATHS_NO_REFRESH = ['/api/auth/login', '/api/auth/register']
+
+let isRefreshing = false
+let refreshSubscribers: Array<{
+  resolve: (value: unknown) => void
+  reject: (reason: unknown) => void
+  config: RetryableConfig
+}> = []
+
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '',
+  withCredentials: true,
+  headers: { 'Content-Type': 'application/json' },
+})
+
+function isAuthPath(url: string | undefined): boolean {
+  return AUTH_PATHS_NO_REFRESH.some((path) => url?.startsWith(path))
+}
+
+function retrySubscribers() {
+  refreshSubscribers.forEach(({ resolve, config }) => {
+    resolve(apiClient(config))
+  })
+  refreshSubscribers = []
+}
+
+function rejectSubscribers(error: unknown) {
+  refreshSubscribers.forEach(({ reject }) => reject(error))
+  refreshSubscribers = []
+}
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const config = error.config as RetryableConfig | undefined
+
+    if (!axios.isAxiosError(error) || !config) {
+      handleApiError(error)
+      return Promise.reject(error)
+    }
+
+    if (error.code === 'ERR_CANCELED') {
+      return Promise.reject(error)
+    }
+
+    if (error.response?.status !== 401) {
+      if (!config._skipErrorHandler) handleApiError(error)
+      return Promise.reject(error)
+    }
+
+    if (config._retry || isAuthPath(config.url)) {
+      if (!config._skipErrorHandler) handleApiError(error)
+      return Promise.reject(error)
+    }
+
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        refreshSubscribers.push({ resolve, reject, config })
+      })
+    }
+
+    isRefreshing = true
+    config._retry = true
+
+    try {
+      await apiClient.post('/api/auth/refresh', null, {
+        _retry: true,
+        _skipErrorHandler: true,
+      } as RetryableConfig)
+
+      retrySubscribers()
+      return apiClient(config)
+    } catch (refreshError) {
+      rejectSubscribers(refreshError)
+      emitSessionExpired()
+      return Promise.reject(refreshError)
+    } finally {
+      isRefreshing = false
+    }
+  },
+)
