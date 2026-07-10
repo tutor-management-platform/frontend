@@ -1,7 +1,9 @@
+import { LoginForm } from '@/shared/ui'
+
 export function LoginPage() {
   return (
-    <div>
-      <h1>Login</h1>
+    <div className="flex min-h-svh items-center justify-center p-6">
+      <LoginForm className="w-full max-w-sm" />
     </div>
   )
 }
