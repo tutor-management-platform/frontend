@@ -59,13 +59,16 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', role: '' },
     validators: { onMount: registerFormSchema, onChange: registerFormSchema },
     onSubmit: async ({ value }) => {
-      // Drop confirmPassword — it's form-only, not part of RegisterRequest.
-      await register.mutateAsync({
-        fullName: value.fullName,
-        email: value.email,
-        password: value.password,
-        role: value.role,
-      })
+      try {
+        await register.mutateAsync({
+          fullName: value.fullName,
+          email: value.email,
+          password: value.password,
+          role: value.role,
+        })
+      } catch {
+        // handled by mutation's onError
+      }
     },
   })
 

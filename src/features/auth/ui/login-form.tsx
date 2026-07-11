@@ -35,7 +35,11 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
     // onMount so `canSubmit` is false for the empty form (button starts disabled).
     validators: { onMount: loginFormSchema, onChange: loginFormSchema },
     onSubmit: async ({ value }) => {
-      await login.mutateAsync(value)
+      try {
+        await login.mutateAsync(value)
+      } catch {
+        // handled by mutation's onError
+      }
     },
   })
 
