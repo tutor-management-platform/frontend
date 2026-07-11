@@ -52,12 +52,12 @@ function renderWithRouter(path: string) {
 describe('routing', () => {
   it('renders LoginPage at /login', async () => {
     renderWithRouter('/login')
-    expect(await screen.findByText('Login to your account')).toBeInTheDocument()
+    expect(await screen.findByText('Welcome back')).toBeInTheDocument()
   })
 
   it('renders RegisterPage at /register', async () => {
     renderWithRouter('/register')
-    expect(await screen.findByText('Create an account')).toBeInTheDocument()
+    expect(await screen.findByText('Create your account')).toBeInTheDocument()
   })
 
   it('renders 404 for unknown paths', async () => {
