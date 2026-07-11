@@ -30,6 +30,8 @@ jobs:
 
       - run: pnpm generate:routes
 
+      - run: pnpm generate:api
+
       - run: pnpm typecheck
 
       - run: pnpm test
