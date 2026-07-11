@@ -2,6 +2,7 @@ import { Link, Outlet, createRootRouteWithContext } from '@tanstack/react-router
 import { TanStackRouterDevtools } from '@tanstack/router-devtools'
 import { Toaster } from 'sonner'
 import type { QueryClient } from '@tanstack/react-query'
+import { useSessionExpiry } from '@/features/auth'
 
 interface RouterContext {
   queryClient: QueryClient
@@ -23,6 +24,7 @@ function NotFound() {
 }
 
 function RootComponent() {
+  useSessionExpiry()
   return (
     <>
       <Outlet />
