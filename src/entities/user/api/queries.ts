@@ -1,19 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { me } from '@/shared/api'
+import { me, queryKeys } from '@/shared/api'
 import { toUser } from '../model/mapper'
 
-export const userKeys = {
-  all: ['user'] as const,
-  current: () => [...userKeys.all, 'current'] as const,
-}
-
-// Current user (GET /api/users/me) as a clean domain `User`.
-export function useCurrentUser() {
+// Session query: the current user (GET /api/users/me) as a clean domain `User`.
+// Cookie-based; the Axios interceptor (#3) handles silent token refresh, so we
+// never retry a 401 here and only refetch on explicit invalidation.
+export function useSession() {
   return useQuery({
-    queryKey: userKeys.current(),
+    queryKey: queryKeys.session,
     queryFn: async () => {
       const { data } = await me({ throwOnError: true })
       return toUser(data)
     },
+    staleTime: Infinity,
+    retry: false,
   })
 }
