@@ -4,6 +4,8 @@ Guidance for AI agents (and humans) working in this repository. Read this before
 
 Frontend SPA for the Tutor Management Platform. React 19 + TypeScript, TanStack (Router/Query/Form), Vite, Tailwind v4, Feature-Sliced Design. Talks to a separate backend over REST; typed against the backend's OpenAPI spec.
 
+> **Building or changing UI?** `DESIGN.md` is binding: visual language (AirForm reference style), mandatory design/motion skills, shadcn-only components, responsive + dark/light + i18n requirements. Read it before touching anything visual.
+
 ## Commands
 
 ```bash
@@ -20,7 +22,7 @@ pnpm generate:api     # regenerate src/shared/api/generated/ from backend OpenAP
 
 Package manager is **pnpm** (pinned via `packageManager`). Use `pnpm`, never `npm`/`yarn`.
 
-**Definition of done:** `pnpm lint`, `pnpm test`, and `pnpm build` must all pass before a change is complete. Do not claim completion without running them.
+**Definition of done:** `pnpm lint`, `pnpm test`, and `pnpm build` must all pass before a change is complete. Do not claim completion without running them. UI changes must additionally pass the UI definition of done in `DESIGN.md` §6.
 
 ## Tech Stack
 
@@ -37,9 +39,11 @@ Package manager is **pnpm** (pinned via `packageManager`). Use `pnpm`, never `np
 | Styling | Tailwind CSS v4 | via `@tailwindcss/vite`, no config file |
 | Components | shadcn/ui (`base-nova`) on Base UI | primitives = `@base-ui/react`, **not Radix** |
 | Variants | CVA + `cn()` | `clsx` + `tailwind-merge` |
+| Motion | Motion (framer-motion v12) | see `DESIGN.md` §4 for motion rules |
 | Icons | lucide-react | |
 | Toasts | sonner | `<Toaster>` mounted in root route |
 | Fonts | Geist (fontsource variable) | |
+| i18n | react-i18next | all user-facing copy through i18n, see `DESIGN.md` §5.3 |
 | Testing | Vitest + Testing Library + MSW | jsdom env |
 
 ## Architecture — Feature-Sliced Design (FSD)
@@ -78,7 +82,7 @@ src/
   app/
     providers/     QueryClientProvider (+ Query devtools in DEV)
     router/        createRouter + module augmentation
-    styles/        global.css (Tailwind entry + theme tokens)
+    styles/        global.css (Tailwind entry + theme tokens, light + .dark)
     index.tsx      <App/> = Providers > RouterProvider
   routes/          file-based route adapters (→ pages)
   pages/           route compositions (home/, ...)
@@ -122,11 +126,16 @@ src/
 ### Forms — TanStack Form
 - Use TanStack Form for anything beyond a trivial controlled input. Validate with a schema; surface errors from field state. Keep form logic inside a `feature`.
 
-### Styling & components
-- Tailwind v4 utilities first. No CSS-in-JS. Theme tokens are CSS variables in `app/styles/global.css`; use semantic tokens (`bg-primary`, `text-muted-foreground`), not raw colors.
-- Merge classes with `cn()` from `@/shared/lib/utils`. Express component variants with CVA (see `shared/ui/button.tsx`), not ad-hoc conditionals.
-- UI primitives are **Base UI** (`@base-ui/react`), not Radix — check Base UI docs for props.
-- Add shadcn components with `pnpm dlx shadcn@latest add <name>`; they land in `src/shared/ui` (config in `components.json`). Keep the `data-slot` attribute pattern.
+### UI & Design — see DESIGN.md (binding)
+
+The full spec lives in `DESIGN.md`. The non-negotiables:
+
+- **shadcn components for everything.** Every primitive comes from shadcn/ui via `@/shared/ui`; missing ones are added with `pnpm dlx shadcn@latest add <name>`, never hand-rolled. Primitives are **Base UI** (`@base-ui/react`), not Radix — check Base UI docs for props. Keep the `data-slot` pattern.
+- **Use the design skills.** UI tasks go through the installed skills (`frontend-design`, `ui-ux-pro-max`, `shadcn` + shadcn MCP, `motion-framer`, `gsap-scrolltrigger`) — see `DESIGN.md` §2 for when each applies. Plan the design before writing code.
+- **Visual language**: AirForm-style calm premium UI — soft neutral canvas, layered white cards, one accent per screen, pill badges, generous radii and whitespace (`DESIGN.md` §1). Run the anti-slop checklist (§1.6).
+- **Motion**: smooth, quick, subtle — springs/ease-out, transform+opacity only, one orchestrated entrance per page, `useReducedMotion` respected (`DESIGN.md` §4).
+- **Every screen ships responsive (mobile-first), themed (light *and* dark), and localized (no hard-coded strings)** — `DESIGN.md` §5. These are not follow-ups.
+- Tailwind v4 utilities first; no CSS-in-JS. Semantic tokens (`bg-primary`, `text-muted-foreground`) from `app/styles/global.css`, never raw colors. Merge classes with `cn()`; express variants with CVA.
 - Icons: `lucide-react`. Toasts: `toast()` from `sonner` (the `<Toaster>` is already mounted).
 - Accessibility is enforced by `eslint-plugin-jsx-a11y` — fix a11y lint errors, don't disable them.
 
@@ -144,4 +153,3 @@ src/
 - pnpm blocks dependency build scripts by default. Approved ones (e.g. `msw`) live in `pnpm-workspace.yaml` under `allowBuilds`. If install fails with `ERR_PNPM_IGNORED_BUILDS`, add the package there instead of disabling the check globally.
 - There are 4 `tsconfig`s by design: `app` (browser src), `node` (Vite config), `test` (Vitest), and the root that references them. Put settings in the right one.
 - Docker: multi-stage build serves `dist/` via nginx with SPA fallback. `VITE_API_URL` is a **build arg** (baked in), not a runtime env — see `Dockerfile` / `docker-compose.yml`.
-</content>

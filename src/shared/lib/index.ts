@@ -1,1 +1,1 @@
-export {}
+export { useEntranceVariants } from './motion'

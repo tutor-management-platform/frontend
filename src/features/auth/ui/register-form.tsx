@@ -5,6 +5,7 @@ import { useForm } from '@tanstack/react-form'
 import { motion } from 'framer-motion'
 import { BookOpen, EyeIcon, EyeOffIcon, GraduationCap } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
+import { useEntranceVariants } from '@/shared/lib'
 import {
   Button,
   Card,
@@ -34,48 +35,28 @@ const ROLE_OPTIONS = [
   { value: 'STUDENT', label: 'Student', description: 'Book and learn from tutors', icon: BookOpen },
 ] as const
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: 'spring' as const, stiffness: 260, damping: 20, delay: 0.1 },
-  },
-}
-
-const fieldVariants = {
-  hidden: { opacity: 0, x: -12 },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: { type: 'spring' as const, stiffness: 300, damping: 24, delay: 0.15 + i * 0.06 },
-  }),
-}
-
 function RoleCard({ value, label, description, icon: Icon }: (typeof ROLE_OPTIONS)[number]) {
   return (
-    <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: 'spring', stiffness: 400, damping: 17 }}>
-      <FieldLabel
-        htmlFor={`role-${value}`}
-        className="flex cursor-pointer items-start gap-3 rounded-lg border p-4 transition-colors has-[[data-slot=radio-group-item][data-checked]]:border-primary has-[[data-slot=radio-group-item][data-checked]]:bg-primary/5"
-      >
-        <RadioGroupItem id={`role-${value}`} value={value} className="mt-0.5" />
-        <div className="grid gap-1">
-          <span className="flex items-center gap-2 font-medium">
-            <Icon className="size-4" />
-            {label}
-          </span>
-          <span className="text-sm text-muted-foreground">{description}</span>
-        </div>
-      </FieldLabel>
-    </motion.div>
+    <FieldLabel
+      htmlFor={`role-${value}`}
+      className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:border-primary/40 has-[[data-slot=radio-group-item][data-checked]]:border-primary has-[[data-slot=radio-group-item][data-checked]]:bg-primary/5"
+    >
+      <RadioGroupItem id={`role-${value}`} value={value} className="mt-0.5" />
+      <div className="grid gap-1">
+        <span className="flex items-center gap-2 font-medium">
+          <Icon className="size-4" />
+          {label}
+        </span>
+        <span className="text-sm text-muted-foreground">{description}</span>
+      </div>
+    </FieldLabel>
   )
 }
 
 export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
   const register = useRegister()
   const [showPassword, setShowPassword] = useState(false)
+  const { container, item } = useEntranceVariants()
 
   const form = useForm({
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', role: '' },
@@ -99,10 +80,10 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <motion.div variants={cardVariants} initial="hidden" animate="visible">
-        <Card className="shadow-lg">
+      <motion.div variants={container} initial="hidden" animate="visible">
+        <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Create your account</CardTitle>
+            <CardTitle className="text-2xl tracking-tight">Create your account</CardTitle>
             <CardDescription>Join Lumen and start in minutes</CardDescription>
           </CardHeader>
           <CardContent>
@@ -115,7 +96,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
               }}
             >
               <FieldGroup>
-                <motion.div custom={0} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="fullName">
                     {(field) => {
                       const invalid = fieldInvalid(field.state.meta)
@@ -140,7 +121,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={1} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="email">
                     {(field) => {
                       const invalid = fieldInvalid(field.state.meta)
@@ -165,7 +146,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={2} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="password">
                     {(field) => {
                       const invalid = fieldInvalid(field.state.meta)
@@ -202,7 +183,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={3} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="confirmPassword">
                     {(field) => {
                       const invalid = fieldInvalid(field.state.meta)
@@ -226,7 +207,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={4} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="role">
                     {(field) => {
                       const invalid = fieldInvalid(field.state.meta)
@@ -249,24 +230,18 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={5} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <Field>
                     <form.Subscribe selector={(state) => state.canSubmit}>
                       {(canSubmit) => (
-                        <motion.div
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                        <Button
+                          type="submit"
+                          className="w-full"
+                          disabled={!canSubmit || register.isPending}
                         >
-                          <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={!canSubmit || register.isPending}
-                          >
-                            {register.isPending && <Spinner data-icon="inline-start" />}
-                            Create account
-                          </Button>
-                        </motion.div>
+                          {register.isPending && <Spinner data-icon="inline-start" />}
+                          Create account
+                        </Button>
                       )}
                     </form.Subscribe>
                     <FieldDescription className="text-center">

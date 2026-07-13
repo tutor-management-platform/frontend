@@ -5,6 +5,7 @@ import { useForm } from '@tanstack/react-form'
 import { motion } from 'framer-motion'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
+import { useEntranceVariants } from '@/shared/lib'
 import {
   Button,
   Card,
@@ -27,28 +28,10 @@ import {
 import { loginFormSchema } from '../model/login-schema'
 import { useLogin } from '../api/mutations'
 
-const cardVariants = {
-  hidden: { opacity: 0, y: 24, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { type: 'spring' as const, stiffness: 260, damping: 20, delay: 0.1 },
-  },
-}
-
-const fieldVariants = {
-  hidden: { opacity: 0, x: -12 },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: { type: 'spring' as const, stiffness: 300, damping: 24, delay: 0.2 + i * 0.08 },
-  }),
-}
-
 export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
   const login = useLogin()
   const [showPassword, setShowPassword] = useState(false)
+  const { container, item } = useEntranceVariants()
 
   const form = useForm({
     defaultValues: { email: '', password: '' },
@@ -64,10 +47,10 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
 
   return (
     <div className={cn('flex flex-col gap-6', className)} {...props}>
-      <motion.div variants={cardVariants} initial="hidden" animate="visible">
-        <Card className="shadow-lg">
+      <motion.div variants={container} initial="hidden" animate="visible">
+        <Card>
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Welcome back</CardTitle>
+            <CardTitle className="text-2xl tracking-tight">Welcome back</CardTitle>
             <CardDescription>Sign in to your Lumen account</CardDescription>
           </CardHeader>
           <CardContent>
@@ -80,7 +63,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
               }}
             >
               <FieldGroup>
-                <motion.div custom={0} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="email">
                     {(field) => {
                       const invalid =
@@ -106,7 +89,7 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={1} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <form.Field name="password">
                     {(field) => {
                       const invalid =
@@ -144,24 +127,18 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
                   </form.Field>
                 </motion.div>
 
-                <motion.div custom={2} variants={fieldVariants} initial="hidden" animate="visible">
+                <motion.div variants={item}>
                   <Field>
                     <form.Subscribe selector={(state) => state.canSubmit}>
                       {(canSubmit) => (
-                        <motion.div
-                          whileHover={{ scale: 1.01 }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+                        <Button
+                          type="submit"
+                          className="w-full"
+                          disabled={!canSubmit || login.isPending}
                         >
-                          <Button
-                            type="submit"
-                            className="w-full"
-                            disabled={!canSubmit || login.isPending}
-                          >
-                            {login.isPending && <Spinner data-icon="inline-start" />}
-                            Login
-                          </Button>
-                        </motion.div>
+                          {login.isPending && <Spinner data-icon="inline-start" />}
+                          Login
+                        </Button>
                       )}
                     </form.Subscribe>
                     <FieldDescription className="text-center">
