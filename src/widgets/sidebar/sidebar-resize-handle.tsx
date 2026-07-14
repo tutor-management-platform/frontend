@@ -15,8 +15,25 @@ export function clampSidebarWidth(width: number) {
   return Math.min(SIDEBAR_MAX_WIDTH, Math.max(SIDEBAR_MIN_WIDTH, width))
 }
 
+// Apple-style soft boundary (apple-design skill §9): past the limit the
+// sidebar follows less and less instead of stopping dead.
+function rubberband(overshoot: number, dimension: number, constant = 0.55) {
+  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot))
+}
+
+function softSidebarWidth(pointerX: number) {
+  if (pointerX > SIDEBAR_MAX_WIDTH) {
+    return SIDEBAR_MAX_WIDTH + rubberband(pointerX - SIDEBAR_MAX_WIDTH, SIDEBAR_MAX_WIDTH)
+  }
+  if (pointerX < SIDEBAR_MIN_WIDTH) {
+    return SIDEBAR_MIN_WIDTH - rubberband(SIDEBAR_MIN_WIDTH - pointerX, SIDEBAR_MIN_WIDTH)
+  }
+  return pointerX
+}
+
 interface DragSession {
   startX: number
+  lastX: number
   moved: boolean
   wrapper: HTMLElement
   open: boolean
@@ -35,7 +52,7 @@ export function SidebarResizeHandle({ className }: { className?: string }) {
     if (event.button !== 0) return
     const wrapper = event.currentTarget.closest<HTMLElement>('[data-slot="sidebar-wrapper"]')
     if (!wrapper) return
-    sessionRef.current = { startX: event.clientX, moved: false, wrapper, open }
+    sessionRef.current = { startX: event.clientX, lastX: event.clientX, moved: false, wrapper, open }
     wrapper.setAttribute('data-resizing', 'true')
     event.currentTarget.setPointerCapture(event.pointerId)
   }
@@ -47,6 +64,7 @@ export function SidebarResizeHandle({ className }: { className?: string }) {
     if (!drag.moved) return
 
     const pointerX = event.clientX - drag.wrapper.getBoundingClientRect().left
+    drag.lastX = pointerX
     if (pointerX < COLLAPSE_AT) {
       if (drag.open) {
         setOpen(false)
@@ -58,7 +76,7 @@ export function SidebarResizeHandle({ className }: { className?: string }) {
       setOpen(true)
       drag.open = true
     }
-    drag.wrapper.style.setProperty('--sidebar-width', `${clampSidebarWidth(pointerX)}px`)
+    drag.wrapper.style.setProperty('--sidebar-width', `${softSidebarWidth(pointerX)}px`)
   }
 
   const onPointerUp = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -73,13 +91,14 @@ export function SidebarResizeHandle({ className }: { className?: string }) {
       return
     }
     if (drag.open) {
-      const width = drag.wrapper.style.getPropertyValue('--sidebar-width')
-      if (width) {
-        try {
-          localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, Number.parseInt(width, 10).toString())
-        } catch {
-          // Storage unavailable (privacy mode) — resize still works for the session.
-        }
+      // Settle back inside the bounds; the width transition (re-enabled once
+      // data-resizing is gone) eases the rubber-banded overshoot home.
+      const width = clampSidebarWidth(drag.lastX)
+      drag.wrapper.style.setProperty('--sidebar-width', `${width}px`)
+      try {
+        localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, width.toString())
+      } catch {
+        // Storage unavailable (privacy mode) — resize still works for the session.
       }
     }
   }

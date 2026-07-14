@@ -42,7 +42,12 @@ export function WorkspacePage() {
       <SidebarProvider style={sidebarStyle}>
         <AppSidebar />
         <SidebarInset>
-          <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 md:px-6">
+          {/* Translucent chrome (DESIGN.md §1.7): content scrolls underneath;
+              solid fallback via prefers-reduced-transparency in global.css. */}
+          <header
+            data-chrome="translucent"
+            className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 rounded-t-xl bg-background/70 px-4 backdrop-blur-lg md:top-2 md:px-6"
+          >
             <SidebarTrigger className="-ml-1 text-muted-foreground" />
             <span className="text-sm font-medium">
               {t(`workspace.sidebar.nav.${activeItem?.key ?? 'overview'}`)}
