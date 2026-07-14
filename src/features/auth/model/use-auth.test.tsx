@@ -53,7 +53,7 @@ describe('useAuth', () => {
     expect(result.current.user).toBeNull()
   })
 
-  it('login → invalidates session, authenticates, and navigates to /', async () => {
+  it('login → invalidates session, authenticates, and navigates to /workspace', async () => {
     let loggedIn = false
     server.use(
       http.get('*/api/users/me', () =>
@@ -71,7 +71,7 @@ describe('useAuth', () => {
 
     result.current.login.mutate({ email: 'ann@example.com', password: 'pw' })
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/workspace' }))
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
   })
 

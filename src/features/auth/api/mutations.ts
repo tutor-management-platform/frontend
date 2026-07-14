@@ -16,7 +16,7 @@ export function useLogin() {
       login({ body, throwOnError: true, ...SKIP_INTERCEPTOR_TOAST }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
-      await navigate({ to: '/' })
+      await navigate({ to: '/workspace' })
     },
     onError: handleApiError,
   })
