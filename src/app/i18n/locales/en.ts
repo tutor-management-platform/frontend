@@ -29,12 +29,16 @@ export const en = {
           logout: 'Log out',
         },
         resize: 'Resize sidebar',
+        soon: 'Soon',
       },
       welcome: {
         title: 'Welcome to Lumen',
         description:
           'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
         coming: 'Coming soon',
+      },
+      stub: {
+        description: 'This section is under construction — it will arrive in an upcoming update.',
       },
     },
   },

@@ -15,8 +15,9 @@ export function useLogin() {
     mutationFn: (body: LoginRequest) =>
       login({ body, throwOnError: true, ...SKIP_INTERCEPTOR_TOAST }),
     onSuccess: async () => {
+      // The workspace overview lives at `/` behind the auth guard.
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
-      await navigate({ to: '/workspace' })
+      await navigate({ to: '/' })
     },
     onError: handleApiError,
   })

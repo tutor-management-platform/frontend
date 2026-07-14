@@ -65,7 +65,7 @@ describe('LoginForm', () => {
     expect(password).toHaveAttribute('type', 'text')
   })
 
-  it('valid submit → login mutation → navigates to /workspace', async () => {
+  it('valid submit → login mutation → navigates to /', async () => {
     let loggedIn = false
     server.use(
       http.get('*/api/users/me', () =>
@@ -83,7 +83,7 @@ describe('LoginForm', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'secret')
     await userEvent.click(screen.getByRole('button', { name: /login/i }))
 
-    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/workspace' }))
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
   })
 
   it('invalid credentials → error toast, stays on page', async () => {
