@@ -6,95 +6,53 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
+  /* Legacy vars for the stock Vite home page (src/pages/home) only. */
   --text: #6b6375;
   --text-h: #08060d;
-  --bg: #fff;
-  --border: oklch(0.922 0 0);
   --code-bg: #f4f3ec;
-  --accent: oklch(0.97 0 0);
   --accent-bg: rgba(170, 59, 255, 0.1);
   --accent-border: rgba(170, 59, 255, 0.5);
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
-
+  /*
+   * Design tokens (DESIGN.md §1): warm neutral canvas, white cards,
+   * one saturated accent (blue) per screen.
+   */
   --background: oklch(1 0 0);
-
-  --foreground: oklch(0.145 0 0);
-
+  --foreground: oklch(0.155 0.004 85);
   --card: oklch(1 0 0);
-
-  --card-foreground: oklch(0.145 0 0);
-
+  --card-foreground: oklch(0.155 0.004 85);
   --popover: oklch(1 0 0);
-
-  --popover-foreground: oklch(0.145 0 0);
-
-  --primary: oklch(0.205 0 0);
-
-  --primary-foreground: oklch(0.985 0 0);
-
-  --secondary: oklch(0.97 0 0);
-
-  --secondary-foreground: oklch(0.205 0 0);
-
-  --muted: oklch(0.97 0 0);
-
-  --muted-foreground: oklch(0.556 0 0);
-
-  --accent-foreground: oklch(0.205 0 0);
-
+  --popover-foreground: oklch(0.155 0.004 85);
+  --primary: oklch(0.546 0.19 262);
+  --primary-foreground: oklch(0.985 0.002 262);
+  --secondary: oklch(0.967 0.004 85);
+  --secondary-foreground: oklch(0.205 0.004 85);
+  --muted: oklch(0.967 0.004 85);
+  --muted-foreground: oklch(0.552 0.008 85);
+  --accent: oklch(0.955 0.005 85);
+  --accent-foreground: oklch(0.205 0.004 85);
   --destructive: oklch(0.577 0.245 27.325);
-
-  --input: oklch(0.922 0 0);
-
-  --ring: oklch(0.708 0 0);
-
-  --chart-1: oklch(0.87 0 0);
-
-  --chart-2: oklch(0.556 0 0);
-
-  --chart-3: oklch(0.439 0 0);
-
-  --chart-4: oklch(0.371 0 0);
-
-  --chart-5: oklch(0.269 0 0);
-
+  --border: oklch(0.92 0.005 85);
+  --input: oklch(0.92 0.005 85);
+  --ring: oklch(0.646 0.15 262);
+  --chart-1: oklch(0.546 0.19 262);
+  --chart-2: oklch(0.646 0.15 262);
+  --chart-3: oklch(0.746 0.1 262);
+  --chart-4: oklch(0.552 0.008 85);
+  --chart-5: oklch(0.72 0.005 85);
   --radius: 0.625rem;
-
-  --sidebar: oklch(0.985 0 0);
-
-  --sidebar-foreground: oklch(0.145 0 0);
-
-  --sidebar-primary: oklch(0.205 0 0);
-
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-
-  --sidebar-accent: oklch(0.97 0 0);
-
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-
-  --sidebar-border: oklch(0.922 0 0);
-
-  --sidebar-ring: oklch(0.708 0 0)}
+  --sidebar: oklch(0.961 0.004 85);
+  --sidebar-foreground: oklch(0.205 0.004 85);
+  --sidebar-primary: oklch(0.546 0.19 262);
+  --sidebar-primary-foreground: oklch(0.985 0.002 262);
+  --sidebar-accent: oklch(0.937 0.006 85);
+  --sidebar-accent-foreground: oklch(0.185 0.004 85);
+  --sidebar-border: oklch(0.917 0.005 85);
+  --sidebar-ring: oklch(0.646 0.15 262);
+}
 
 #root {
   max-width: 100%;
@@ -103,54 +61,6 @@
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
 }
 
 @theme inline {
@@ -199,50 +109,67 @@ code {
 .dark {
   --text: #9ca3af;
   --text-h: #f3f4f6;
-  --bg: #16171d;
   --code-bg: #1f2028;
   --accent-bg: rgba(192, 132, 252, 0.15);
   --accent-border: rgba(192, 132, 252, 0.5);
   --social-bg: rgba(47, 48, 58, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+
+  /* Same layered system re-lit (§1.5): canvas near-black, surfaces one
+     step lighter each, accent more vivid. */
+  --background: oklch(0.195 0.004 262);
+  --foreground: oklch(0.985 0.002 262);
+  --card: oklch(0.235 0.005 262);
+  --card-foreground: oklch(0.985 0.002 262);
+  --popover: oklch(0.235 0.005 262);
+  --popover-foreground: oklch(0.985 0.002 262);
+  --primary: oklch(0.628 0.21 262);
+  --primary-foreground: oklch(0.985 0.002 262);
+  --secondary: oklch(0.27 0.005 262);
+  --secondary-foreground: oklch(0.985 0.002 262);
+  --muted: oklch(0.27 0.005 262);
+  --muted-foreground: oklch(0.712 0.008 262);
+  --accent: oklch(0.27 0.005 262);
+  --accent-foreground: oklch(0.985 0.002 262);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --ring: oklch(0.55 0.18 262);
+  --chart-1: oklch(0.628 0.21 262);
+  --chart-2: oklch(0.72 0.16 262);
+  --chart-3: oklch(0.8 0.1 262);
+  --chart-4: oklch(0.712 0.008 262);
+  --chart-5: oklch(0.5 0.006 262);
+  --sidebar: oklch(0.15 0.004 262);
+  --sidebar-foreground: oklch(0.985 0.002 262);
+  --sidebar-primary: oklch(0.628 0.21 262);
+  --sidebar-primary-foreground: oklch(0.985 0.002 262);
+  --sidebar-accent: oklch(0.255 0.006 262);
+  --sidebar-accent-foreground: oklch(0.985 0.002 262);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-ring: oklch(0.55 0.18 262);
+}
+
+/* While the sidebar edge is being dragged: width follows the pointer 1:1
+   (no transition lag) and text selection is suppressed. */
+[data-slot='sidebar-wrapper'][data-resizing='true'] {
+  cursor: col-resize;
+  user-select: none;
+}
+[data-slot='sidebar-wrapper'][data-resizing='true'] [data-slot='sidebar-gap'],
+[data-slot='sidebar-wrapper'][data-resizing='true'] [data-slot='sidebar-container'] {
+  transition: none;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;}
   body {
-    @apply bg-background text-foreground;}
+    @apply bg-background text-foreground;
+    margin: 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;}
   html {
     @apply font-sans;}}
