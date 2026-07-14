@@ -1,6 +1,16 @@
 // Central query-key factory. Every useQuery / invalidateQueries / setQueryData
 // references queryKeys.* — never inline arrays like ['session'].
+// Status params stay plain strings here: `shared` must not import entity types.
 export const queryKeys = {
   session: ['session'] as const,
-  // future: user detail, workspaces, students...
+  workspaces: {
+    all: ['workspaces'] as const,
+    list: (status?: string) => ['workspaces', { status: status ?? null }] as const,
+    detail: (id: string) => ['workspaces', id] as const,
+  },
+  students: {
+    all: ['students'] as const,
+    list: (status?: string) => ['students', { status: status ?? null }] as const,
+    detail: (id: string) => ['students', id] as const,
+  },
 } as const
