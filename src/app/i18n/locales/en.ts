@@ -41,5 +41,50 @@ export const en = {
         description: 'This section is under construction — it will arrive in an upcoming update.',
       },
     },
+    workspaces: {
+      filter: {
+        label: 'Filter workspaces by status',
+        ALL: 'All',
+        ACTIVE: 'Active',
+        ARCHIVED: 'Archived',
+      },
+      status: {
+        ACTIVE: 'Active',
+        ARCHIVED: 'Archived',
+      },
+      card: {
+        noDescription: 'No description yet',
+      },
+      empty: {
+        title: 'No workspaces yet',
+        description: 'Create your first workspace to organize lessons, students and pricing in one place.',
+      },
+      error: {
+        title: 'Could not load workspaces.',
+        retry: 'Try again',
+      },
+      create: {
+        trigger: 'New workspace',
+        title: 'Create workspace',
+        description: 'A workspace groups one subject or class: its students, schedule and pricing.',
+        fields: {
+          name: 'Name',
+          namePlaceholder: 'Math · Grade 9',
+          description: 'Description',
+          descriptionPlaceholder: 'What is this workspace about?',
+          lessonPrice: 'Lesson price',
+          currency: 'Currency',
+        },
+        submit: 'Create workspace',
+        cancel: 'Cancel',
+        success: 'Workspace created',
+        errors: {
+          nameRequired: 'Name is required.',
+          nameMax: 'Name must be 255 characters or fewer.',
+          descriptionMax: 'Description must be 2000 characters or fewer.',
+          priceInvalid: 'Price must be a positive number.',
+        },
+      },
+    },
   },
 }
