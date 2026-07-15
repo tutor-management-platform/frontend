@@ -63,6 +63,42 @@ export const en = {
         title: 'Could not load workspaces.',
         retry: 'Try again',
       },
+      detail: {
+        back: 'Back to workspaces',
+        price: {
+          label: 'Lesson price',
+          empty: 'No default price set',
+        },
+        meta: {
+          label: 'Details',
+          created: 'Created',
+          updated: 'Updated',
+        },
+        notFound: {
+          title: 'Workspace not found',
+          description: 'It may have been removed, or the link is wrong.',
+        },
+      },
+      edit: {
+        trigger: 'Edit',
+        title: 'Edit workspace',
+        description: 'Update the name, description or default lesson price.',
+        submit: 'Save changes',
+        success: 'Workspace updated',
+      },
+      archive: {
+        trigger: 'Archive',
+        confirmTitle: 'Archive this workspace?',
+        confirmDescription:
+          '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
+        confirm: 'Archive workspace',
+        cancel: 'Cancel',
+        success: 'Workspace archived',
+      },
+      activate: {
+        trigger: 'Activate',
+        success: 'Workspace activated',
+      },
       create: {
         trigger: 'New workspace',
         title: 'Create workspace',

@@ -30,7 +30,9 @@ export function WorkspacePage() {
   const { t, i18n } = useTranslation()
   const [sidebarStyle] = useState(storedSidebarStyle)
   const matchRoute = useMatchRoute()
-  const activeItem = NAV_ITEMS.find(({ to }) => to && matchRoute({ to, fuzzy: false }))
+  // Fuzzy for sections so nested pages (/workspaces/$id) title correctly; the
+  // exact/fuzzy rule lives on the nav model (nav.ts).
+  const activeItem = NAV_ITEMS.find(({ to, exact }) => to && matchRoute({ to, fuzzy: !exact }))
   const today = new Intl.DateTimeFormat(i18n.language, {
     weekday: 'short',
     day: 'numeric',
