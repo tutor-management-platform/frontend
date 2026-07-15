@@ -31,47 +31,47 @@
    *   --brand: #4f46e5;                (indigo)
    *   --brand: oklch(0.7 0.18 150);    (green)
    *   --brand: tomato;                 (named) */
-  --brand: oklch(0.546 0.19 262);
+  --brand: oklch(0.6 0.14 240);
 
-  --background: oklch(1 0 0);
+  --background: oklch(0.986 0.014 95);
   --foreground: oklch(0.155 0.004 85);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.155 0.004 85);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.155 0.004 85);
-  --primary: oklch(0.546 0.19 262);
+  --primary: oklch(0.546 0.14 240);
   --primary: oklch(from var(--brand) 0.546 c h);
   --primary-foreground: oklch(0.985 0.002 262);
-  --secondary: oklch(0.967 0.004 85);
+  --secondary: oklch(0.955 0.013 92);
   --secondary-foreground: oklch(0.205 0.004 85);
-  --muted: oklch(0.967 0.004 85);
+  --muted: oklch(0.955 0.013 92);
   --muted-foreground: oklch(0.552 0.008 85);
-  --accent: oklch(0.955 0.005 85);
+  --accent: oklch(0.945 0.015 92);
   --accent-foreground: oklch(0.205 0.004 85);
   --destructive: oklch(0.577 0.245 27.325);
   --success: oklch(0.578 0.148 152);
-  --border: oklch(0.92 0.005 85);
-  --input: oklch(0.92 0.005 85);
-  --ring: oklch(0.646 0.15 262);
+  --border: oklch(0.905 0.012 92);
+  --input: oklch(0.905 0.012 92);
+  --ring: oklch(0.646 0.14 240);
   --ring: oklch(from var(--brand) 0.646 c h);
-  --chart-1: oklch(0.546 0.19 262);
+  --chart-1: oklch(0.546 0.14 240);
   --chart-1: oklch(from var(--brand) 0.546 c h);
-  --chart-2: oklch(0.646 0.15 262);
+  --chart-2: oklch(0.646 0.14 240);
   --chart-2: oklch(from var(--brand) 0.646 c h);
-  --chart-3: oklch(0.746 0.1 262);
+  --chart-3: oklch(0.746 0.14 240);
   --chart-3: oklch(from var(--brand) 0.746 c h);
   --chart-4: oklch(0.552 0.008 85);
   --chart-5: oklch(0.72 0.005 85);
   --radius: 0.625rem;
-  --sidebar: oklch(0.961 0.004 85);
+  --sidebar: oklch(0.955 0.015 92);
   --sidebar-foreground: oklch(0.205 0.004 85);
-  --sidebar-primary: oklch(0.546 0.19 262);
+  --sidebar-primary: oklch(0.546 0.14 240);
   --sidebar-primary: oklch(from var(--brand) 0.546 c h);
   --sidebar-primary-foreground: oklch(0.985 0.002 262);
-  --sidebar-accent: oklch(0.937 0.006 85);
+  --sidebar-accent: oklch(0.925 0.015 92);
   --sidebar-accent-foreground: oklch(0.185 0.004 85);
-  --sidebar-border: oklch(0.917 0.005 85);
-  --sidebar-ring: oklch(0.646 0.15 262);
+  --sidebar-border: oklch(0.9 0.012 92);
+  --sidebar-ring: oklch(0.646 0.14 240);
   --sidebar-ring: oklch(from var(--brand) 0.646 c h);
 }
 
@@ -146,7 +146,7 @@
   --card-foreground: oklch(0.985 0.002 262);
   --popover: oklch(0.235 0.005 262);
   --popover-foreground: oklch(0.985 0.002 262);
-  --primary: oklch(0.628 0.21 262);
+  --primary: oklch(0.628 0.14 240);
   --primary: oklch(from var(--brand) 0.628 c h);
   --primary-foreground: oklch(0.985 0.002 262);
   --secondary: oklch(0.27 0.005 262);
@@ -159,25 +159,25 @@
   --success: oklch(0.72 0.17 152);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.55 0.18 262);
+  --ring: oklch(0.55 0.14 240);
   --ring: oklch(from var(--brand) 0.55 c h);
-  --chart-1: oklch(0.628 0.21 262);
+  --chart-1: oklch(0.628 0.14 240);
   --chart-1: oklch(from var(--brand) 0.628 c h);
-  --chart-2: oklch(0.72 0.16 262);
+  --chart-2: oklch(0.72 0.14 240);
   --chart-2: oklch(from var(--brand) 0.72 c h);
-  --chart-3: oklch(0.8 0.1 262);
+  --chart-3: oklch(0.8 0.14 240);
   --chart-3: oklch(from var(--brand) 0.8 c h);
   --chart-4: oklch(0.712 0.008 262);
   --chart-5: oklch(0.5 0.006 262);
   --sidebar: oklch(0.15 0.004 262);
   --sidebar-foreground: oklch(0.985 0.002 262);
-  --sidebar-primary: oklch(0.628 0.21 262);
+  --sidebar-primary: oklch(0.628 0.14 240);
   --sidebar-primary: oklch(from var(--brand) 0.628 c h);
   --sidebar-primary-foreground: oklch(0.985 0.002 262);
   --sidebar-accent: oklch(0.255 0.006 262);
   --sidebar-accent-foreground: oklch(0.985 0.002 262);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.55 0.18 262);
+  --sidebar-ring: oklch(0.55 0.14 240);
   --sidebar-ring: oklch(from var(--brand) 0.55 c h);
 }
 
