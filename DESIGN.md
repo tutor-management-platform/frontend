@@ -4,9 +4,12 @@ How to build UI in this repository. This file is **binding** for any change that
 
 ## 1. Design North Star
 
-The reference for this product's visual language is the work of **AirForm (airform.design)** — a product design studio whose motto is *"We turn complex products into 'I get it' moments."* Their portfolio is published only as images, so the style is transcribed here in full; treat this section as the design spec.
+This product has **two references, both binding**:
 
-The overall feel: **calm, premium, quiet SaaS**. Every screen reads instantly. Nothing shouts. Whitespace does the layout work, one accent color does the pointing, and motion does the polish. If a screen looks busy, it's wrong.
+1. **AirForm (airform.design)** defines *how screens look* — the visual language transcribed in §1.1–§1.6 below.
+2. **Apple's design discipline** defines *how the product feels* — response, motion physics, materials, typography and craft, per the `apple-design` skill (§1.7). Premium is not a coat of paint; it's the absence of lag, jump cuts, and carelessness.
+
+The overall feel: **calm, premium, quiet SaaS**. Every screen reads instantly. Nothing shouts. Whitespace does the layout work, one accent color does the pointing, and motion does the polish. If a screen looks busy, it's wrong. If an interaction feels dead, laggy, or scripted, it's equally wrong.
 
 ### 1.1 Canvas & surface system
 
@@ -63,6 +66,18 @@ Dark mode is not an inversion; it's the same layered system re-lit:
 
 When in doubt, apply Chanel's rule: look at the screen and **remove one thing**.
 
+### 1.7 Apple-grade feel (binding — see the `apple-design` skill for the full spec)
+
+The AirForm sections above say what a screen looks like; this section says how it must *behave*. Non-negotiables for every interactive surface:
+
+- **Response**: feedback on pointer-*down*, never on release. Pressed states are instant (press scale ~0.97–0.98); nothing on the input path waits for an animation.
+- **Springs by default, critically damped**: UI motion uses springs with no overshoot (`bounce: 0`, response ~0.3–0.4s). Reserve bounce (~0.8 damping) for gestures that carried real momentum (flick, drag release). Never lock input during a transition — springs stay interruptible and re-targetable.
+- **Direct manipulation**: draggable things track the pointer 1:1 (pointer capture, grab-offset respected), hand release velocity to the spring, project momentum to pick the target, rubber-band at boundaries.
+- **Materials**: floating chrome (headers, docks, overlays) is a translucent layer (`backdrop-filter` blur + semi-transparent bg) with content scrolling underneath — soft scroll-edge separation instead of hard 1px dividers. Honor `prefers-reduced-transparency` (solid fallback) and `prefers-contrast`.
+- **Typography discipline**: tracking is size-specific — tight on large headings (`tracking-tight`), neutral on body, wide only on small uppercase labels. Hierarchy from weight + size + leading as a set.
+- **Craft & restraint**: every spacing/timing value is a deliberate choice; motion on non-interactive elements is suspect; simplicity ≠ minimalism — the common path is obvious, advanced options sit one level deeper.
+- **Reduced motion**: gentler equivalence, not removal — cross-fades instead of slides/springs, no overshoot, comprehension-aiding opacity changes stay.
+
 ## 2. Mandatory workflow — skills
 
 UI work in this repo **must** go through the installed skills. They are not optional garnish; they are the process. Invoke via the Skill tool **before** writing code.
@@ -73,6 +88,7 @@ UI work in this repo **must** go through the installed skills. They are not opti
 | Any UI build/review/fix task | `ui-ux-pro-max:ui-ux-pro-max` | Style/palette/font/UX-guideline database + audit checklists; use its shadcn/Tailwind stack guidance. |
 | Anything involving components | `shadcn` | Component discovery, correct `pnpm dlx shadcn@latest add` usage, composition patterns, debugging. Pair with the shadcn MCP tools (`search_items_in_registries`, `get_item_examples_from_registries`, `get_audit_checklist`). |
 | Any animation/transition | `motion-framer` | Motion (framer-motion) API reference — variants, springs, layout animations, `AnimatePresence`, `useReducedMotion`. |
+| Gesture-driven / fluid interactions (drag, swipe, sheets, resizable panels, interruptible motion) | `apple-design` | Apple's fluid-interface principles for the web: respond on pointer-down, 1:1 tracking, velocity inheritance, momentum projection, springs as the default, redirectable mid-flight motion. |
 | Scroll-driven effects (landing/marketing surfaces) | `gsap-scrolltrigger` | Scroll-triggered reveals done right; prefer Motion for in-app UI, GSAP only for scroll choreography. |
 
 Minimum bar for a new page: `frontend-design` + `shadcn` + `motion-framer`. Skipping skills and freestyling the UI is a review-blocking defect.
@@ -100,6 +116,11 @@ Motion is polish, not spectacle. Library: **Motion / framer-motion v12** (alread
 2. **State changes** — `AnimatePresence` for mount/unmount (dialogs, dropdowns, list items, toasts); `layout` animations for reorder/resize; numbers animate on change (count-up on KPI values).
 3. **Micro-feedback** — hover lift (`y: -2`, shadow deepens), press (`scale: 0.98`), focus rings. Interactive = responsive to touch.
 4. **Charts** — lines draw in, gradient fills fade in, once, on first view.
+
+**Gesture-driven motion (drags, swipes, sheets, resize handles) follows the `apple-design` skill:**
+- Respond on pointer-down, never on release; feedback is continuous *during* the gesture (1:1 tracking, respect the grab offset).
+- Springs are the default for anything interactive: they inherit the gesture's velocity and stay interruptible — the user can grab and redirect motion mid-flight.
+- Project momentum on release (decide the settle target from velocity, not just position); resist at boundaries with rubber-banding instead of hard stops.
 
 **Rules:**
 - Animate only `transform` and `opacity` (compositor-friendly). Never `width/height/top/left`; use `layout` prop instead.

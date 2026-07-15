@@ -1,7 +1,9 @@
 import { useReducedMotion } from 'framer-motion'
 import type { Variants } from 'framer-motion'
 
-const spring = { type: 'spring', stiffness: 260, damping: 28 } as const
+// Apple-style default spring (DESIGN.md §1.7): critically damped — no
+// overshoot for motion the user didn't throw. Response ~0.35s.
+const spring = { type: 'spring', visualDuration: 0.35, bounce: 0 } as const
 
 /**
  * Entrance orchestration per DESIGN.md §4: the parent staggers, children rise

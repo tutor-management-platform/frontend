@@ -21,7 +21,8 @@ import { NAV_ITEMS } from './nav'
 import { SidebarResizeHandle } from './sidebar-resize-handle'
 import { SidebarUser } from './sidebar-user'
 
-const indicatorSpring = { type: 'spring', stiffness: 300, damping: 30 } as const
+// Critically damped (DESIGN.md §1.7): the pill was clicked, not thrown — no overshoot.
+const indicatorSpring = { type: 'spring', visualDuration: 0.3, bounce: 0 } as const
 
 export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation()
