@@ -28,8 +28,9 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
   const { container, item } = useEntranceVariants()
-  // Route-driven active state: exact match so /workspace/students doesn't
-  // also light up Overview (/workspace).
+  // Route-driven active state. Section items match fuzzily so nested pages
+  // (/workspaces/$id) keep their section lit; items flagged `exact` (Overview)
+  // match exactly. The exact/fuzzy rule lives on the nav model (nav.ts).
   const matchRoute = useMatchRoute()
 
   return (
@@ -54,9 +55,9 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <SidebarGroupContent>
             <motion.div variants={container} initial="hidden" animate="visible">
               <SidebarMenu className="gap-1">
-                {NAV_ITEMS.map(({ key, icon: Icon, to }) => {
+                {NAV_ITEMS.map(({ key, icon: Icon, to, exact }) => {
                   const label = t(`workspace.sidebar.nav.${key}`)
-                  const isActive = to ? Boolean(matchRoute({ to, fuzzy: false })) : false
+                  const isActive = to ? Boolean(matchRoute({ to, fuzzy: !exact })) : false
                   return (
                     <SidebarMenuItem key={key}>
                       {isActive && (

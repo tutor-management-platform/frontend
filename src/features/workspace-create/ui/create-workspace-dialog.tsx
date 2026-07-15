@@ -26,21 +26,23 @@ import {
   Spinner,
   Textarea,
 } from '@/shared/ui'
-import { CURRENCIES, createWorkspaceFormSchema } from '../model/schema'
+import { CURRENCIES, workspaceFormSchema } from '@/entities/workspace'
 import { useCreateWorkspace } from '../api/mutations'
 
 const DEFAULT_VALUES = {
   name: '',
   description: '',
   lessonPrice: '',
-  currency: 'EUR' as (typeof CURRENCIES)[number],
+  // Free string to match the shared schema (backend accepts any code); the
+  // <select> restricts the offered choices to CURRENCIES.
+  currency: 'EUR' as string,
 }
 
 export function CreateWorkspaceDialog() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const createWorkspace = useCreateWorkspace()
-  const schema = useMemo(() => createWorkspaceFormSchema(t), [t])
+  const schema = useMemo(() => workspaceFormSchema(t), [t])
 
   const form = useForm({
     defaultValues: DEFAULT_VALUES,

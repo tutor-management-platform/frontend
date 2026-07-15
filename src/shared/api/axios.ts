@@ -16,6 +16,12 @@ let refreshSubscribers: Array<{
   config: RetryableConfig
 }> = []
 
+// Opt a request out of the global error toast: the caller owns its own error
+// UI (page-level error / not-found states) and a toast would double-report.
+// Spread into hey-api request options — a literal prop would trip
+// excess-property checks since the generated `RequestOptions` has no such field.
+export const skipErrorToast = { _skipErrorHandler: true } as const
+
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '',
   withCredentials: true,

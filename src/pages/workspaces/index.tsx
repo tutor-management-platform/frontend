@@ -3,27 +3,11 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { FolderKanbanIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { WorkspaceStatus, WorkspaceSummary } from '@/entities/workspace'
-import { useWorkspaces } from '@/entities/workspace'
+import { useWorkspaces, WorkspaceStatusPill } from '@/entities/workspace'
 import { CreateWorkspaceDialog } from '@/features/workspace-create'
 import { WorkspaceStatusFilter } from '@/features/workspace-filter'
 import { useEntranceVariants } from '@/shared/lib'
-import { cn } from '@/shared/lib/utils'
-import { Badge, Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from '@/shared/ui'
-
-function StatusPill({ status }: { status: WorkspaceStatus }) {
-  const { t } = useTranslation()
-  return (
-    <Badge
-      variant="secondary"
-      className={cn(
-        'rounded-full border-transparent',
-        status === 'ACTIVE' ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground',
-      )}
-    >
-      {t(`workspaces.status.${status}`)}
-    </Badge>
-  )
-}
+import { Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from '@/shared/ui'
 
 function WorkspaceCard({ workspace }: { workspace: WorkspaceSummary }) {
   const { t } = useTranslation()
@@ -42,7 +26,7 @@ function WorkspaceCard({ workspace }: { workspace: WorkspaceSummary }) {
           </CardDescription>
         </CardHeader>
         <div className="px-4 pb-1">
-          <StatusPill status={workspace.status} />
+          <WorkspaceStatusPill status={workspace.status} />
         </div>
       </Card>
     </Link>
