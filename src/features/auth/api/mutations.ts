@@ -1,19 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { LoginRequest, RegisterRequest } from '@/shared/api'
-import { handleApiError, login, logout, queryKeys, register } from '@/shared/api'
+import { handleApiError, login, logout, queryKeys, register, skipErrorToast } from '@/shared/api'
 
-// The Axios interceptor (#3) toasts errors globally; auth mutations own their own
-// UX feedback, so suppress the interceptor toast and toast once in onError.
-// Spread (not a literal prop) so the extra field bypasses excess-property checks.
-const SKIP_INTERCEPTOR_TOAST = { _skipErrorHandler: true } as const
+// Auth mutations own their UX feedback (toast once in onError), so they opt out
+// of the interceptor's global toast via the shared `skipErrorToast`.
 
 export function useLogin() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   return useMutation({
     mutationFn: (body: LoginRequest) =>
-      login({ body, throwOnError: true, ...SKIP_INTERCEPTOR_TOAST }),
+      login({ body, throwOnError: true, ...skipErrorToast }),
     onSuccess: async () => {
       // The workspace overview lives at `/` behind the auth guard.
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
@@ -27,7 +25,7 @@ export function useRegister() {
   const navigate = useNavigate()
   return useMutation({
     mutationFn: (body: RegisterRequest) =>
-      register({ body, throwOnError: true, ...SKIP_INTERCEPTOR_TOAST }),
+      register({ body, throwOnError: true, ...skipErrorToast }),
     // No auto-login: send the user to /login to sign in.
     onSuccess: async () => {
       await navigate({ to: '/login' })
@@ -40,7 +38,7 @@ export function useLogout() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   return useMutation({
-    mutationFn: () => logout({ throwOnError: true, ...SKIP_INTERCEPTOR_TOAST }),
+    mutationFn: () => logout({ throwOnError: true, ...skipErrorToast }),
     onSuccess: async () => {
       queryClient.clear()
       await navigate({ to: '/login' })
