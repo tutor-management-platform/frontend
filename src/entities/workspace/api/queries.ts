@@ -6,9 +6,13 @@ import {
   getAll as getWorkspacesRequest,
   getById as getWorkspaceRequest,
   queryKeys,
+  skipErrorToast,
 } from '@/shared/api'
 import type { WorkspaceStatus } from '../model/types'
 import { toWorkspace, toWorkspaceSummary } from '../model/mapper'
+
+// These queries own their error UI (page-level error / not-found states), so
+// they opt out of the global axios error toast via the shared `skipErrorToast`.
 
 // Exposed as `queryOptions` so route loaders can `ensureQueryData` the same query.
 export function workspacesQueryOptions(status?: WorkspaceStatus) {
@@ -18,6 +22,7 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
       const { data } = await getWorkspacesRequest({
         query: status ? { status } : undefined,
         throwOnError: true,
+        ...skipErrorToast,
       })
       return data.map(toWorkspaceSummary)
     },
@@ -28,7 +33,11 @@ export function workspaceQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.workspaces.detail(id),
     queryFn: async () => {
-      const { data } = await getWorkspaceRequest({ path: { id }, throwOnError: true })
+      const { data } = await getWorkspaceRequest({
+        path: { id },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
       return toWorkspace(data)
     },
   })
