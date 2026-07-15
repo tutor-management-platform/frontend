@@ -28,7 +28,13 @@ function renderWorkspaces() {
       const status = new URL(request.url).searchParams.get('status')
       requests.push({ status })
       const items = status ? summaries.filter((s) => s.status === status) : summaries
-      return HttpResponse.json(items)
+      return HttpResponse.json({
+        content: items,
+        page: 0,
+        size: 20,
+        totalElements: items.length,
+        totalPages: 1,
+      })
     }),
     http.post('*/api/workspaces', async ({ request }) => {
       const body = await request.json()
