@@ -18,7 +18,8 @@ export function studentsQueryOptions(status?: StudentStatus) {
         query: status ? { status } : undefined,
         throwOnError: true,
       })
-      return data.map(toRosterStudent)
+      // The list endpoint returns a Spring Page wrapper, not a bare array.
+      return (data.content ?? []).map(toRosterStudent)
     },
   })
 }

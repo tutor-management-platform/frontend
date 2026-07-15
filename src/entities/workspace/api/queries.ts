@@ -25,7 +25,7 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
         ...skipErrorToast,
       })
       // The list endpoint returns a Spring Page wrapper, not a bare array.
-      return data.content.map(toWorkspaceSummary)
+      return (data.content ?? []).map(toWorkspaceSummary)
     },
   })
 }
