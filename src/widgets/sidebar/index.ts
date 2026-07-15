@@ -1,4 +1,6 @@
 export { AppSidebar } from './app-sidebar'
+export { NAV_ITEMS } from './nav'
+export type { NavKey, NavRoute } from './nav'
 export {
   SIDEBAR_WIDTH_STORAGE_KEY,
   clampSidebarWidth,

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { useState } from 'react'
+import { Link, useMatchRoute } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'framer-motion'
 import { GraduationCapIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -13,10 +13,10 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/shared/ui'
-import type { NavKey } from './nav'
 import { NAV_ITEMS } from './nav'
 import { SidebarResizeHandle } from './sidebar-resize-handle'
 import { SidebarUser } from './sidebar-user'
@@ -27,8 +27,9 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
   const { container, item } = useEntranceVariants()
-  // Placeholder navigation (#25): selection is local state, no routes yet.
-  const [activeKey, setActiveKey] = useState<NavKey>('overview')
+  // Route-driven active state: exact match so /workspace/students doesn't
+  // also light up Overview (/workspace).
+  const matchRoute = useMatchRoute()
 
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -52,8 +53,9 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <SidebarGroupContent>
             <motion.div variants={container} initial="hidden" animate="visible">
               <SidebarMenu className="gap-1">
-                {NAV_ITEMS.map(({ key, icon: Icon }) => {
-                  const isActive = activeKey === key
+                {NAV_ITEMS.map(({ key, icon: Icon, to }) => {
+                  const label = t(`workspace.sidebar.nav.${key}`)
+                  const isActive = to ? Boolean(matchRoute({ to, fuzzy: false })) : false
                   return (
                     <SidebarMenuItem key={key}>
                       {isActive && (
@@ -74,16 +76,34 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
                         </>
                       )}
                       <motion.div variants={item}>
-                        <SidebarMenuButton
-                          isActive={isActive}
-                          tooltip={t(`workspace.sidebar.nav.${key}`)}
-                          onClick={() => setActiveKey(key)}
-                          className="data-active:bg-transparent data-active:text-primary data-active:hover:bg-transparent data-active:hover:text-primary data-active:active:bg-transparent"
-                        >
-                          <Icon />
-                          <span>{t(`workspace.sidebar.nav.${key}`)}</span>
-                        </SidebarMenuButton>
+                        {to ? (
+                          <SidebarMenuButton
+                            isActive={isActive}
+                            tooltip={label}
+                            render={<Link to={to} />}
+                            className="data-active:bg-transparent data-active:text-primary data-active:hover:bg-transparent data-active:hover:text-primary data-active:active:bg-transparent"
+                          >
+                            <Icon />
+                            <span>{label}</span>
+                          </SidebarMenuButton>
+                        ) : (
+                          <SidebarMenuButton
+                            aria-disabled
+                            tooltip={label}
+                            // cva turns aria-disabled into pointer-events-none, which
+                            // would kill the tooltip — keep it hoverable, just muted.
+                            className="cursor-default text-sidebar-foreground/50 aria-disabled:pointer-events-auto aria-disabled:opacity-100 hover:bg-transparent hover:text-sidebar-foreground/50 active:bg-transparent"
+                          >
+                            <Icon />
+                            <span>{label}</span>
+                          </SidebarMenuButton>
+                        )}
                       </motion.div>
+                      {!to && (
+                        <SidebarMenuBadge className="top-1.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
+                          {t('workspace.sidebar.soon')}
+                        </SidebarMenuBadge>
+                      )}
                     </SidebarMenuItem>
                   )
                 })}

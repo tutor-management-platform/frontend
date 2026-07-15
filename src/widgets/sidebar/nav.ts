@@ -16,16 +16,19 @@ export type NavKey =
   | 'schedule'
   | 'finances'
 
+export type NavRoute = '/' | '/workspaces' | '/students'
+
 interface NavItem {
   key: NavKey
   icon: LucideIcon
+  // No route yet = module not built; rendered as a disabled placeholder (#28).
+  to?: NavRoute
 }
 
-// Placeholder sections (#25): clickable, but no routes behind them yet.
 export const NAV_ITEMS: readonly NavItem[] = [
-  { key: 'overview', icon: LayoutDashboardIcon },
-  { key: 'workspaces', icon: FolderKanbanIcon },
-  { key: 'students', icon: GraduationCapIcon },
+  { key: 'overview', icon: LayoutDashboardIcon, to: '/' },
+  { key: 'workspaces', icon: FolderKanbanIcon, to: '/workspaces' },
+  { key: 'students', icon: GraduationCapIcon, to: '/students' },
   { key: 'homeworks', icon: NotebookPenIcon },
   { key: 'schedule', icon: CalendarDaysIcon },
   { key: 'finances', icon: WalletIcon },
