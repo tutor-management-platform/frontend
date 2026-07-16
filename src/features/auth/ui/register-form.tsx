@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { BookOpen, EyeIcon, EyeOffIcon, GraduationCap } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
@@ -18,6 +19,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -29,6 +31,8 @@ import {
 } from '@/shared/ui'
 import { registerFormSchema } from '../model/register-schema'
 import { useRegister } from '../api/mutations'
+import { asOAuthRole } from '../model/oauth'
+import { GoogleAuthButton } from './google-auth-button'
 
 const ROLE_OPTIONS = [
   { value: 'TUTOR', label: 'Tutor', description: 'Teach and manage students', icon: GraduationCap },
@@ -54,6 +58,7 @@ function RoleCard({ value, label, description, icon: Icon }: (typeof ROLE_OPTION
 }
 
 export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
+  const { t } = useTranslation()
   const register = useRegister()
   const [showPassword, setShowPassword] = useState(false)
   const { container, item } = useEntranceVariants()
@@ -243,6 +248,21 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                           Create account
                         </Button>
                       )}
+                    </form.Subscribe>
+                  </Field>
+                </motion.div>
+
+                <motion.div variants={item}>
+                  <FieldSeparator>{t('auth.google.divider')}</FieldSeparator>
+                </motion.div>
+
+                <motion.div variants={item}>
+                  <Field>
+                    {/* Role rides along to the OAuth start URL so a brand-new Google
+                        account gets the role picked in the form (backend defaults to
+                        STUDENT when absent). */}
+                    <form.Subscribe selector={(state) => state.values.role}>
+                      {(role) => <GoogleAuthButton userRole={asOAuthRole(role)} />}
                     </form.Subscribe>
                     <FieldDescription className="text-center">
                       Already have an account? <Link to="/login">Sign in</Link>
