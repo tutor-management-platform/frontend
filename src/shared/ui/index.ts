@@ -45,7 +45,14 @@ export {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from './dropdown-menu'
-export { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from './field'
+export {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from './field'
 export { Input } from './input'
 export {
   InputGroup,

@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
@@ -18,6 +19,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
   Input,
   InputGroup,
   InputGroupAddon,
@@ -27,8 +29,10 @@ import {
 } from '@/shared/ui'
 import { loginFormSchema } from '../model/login-schema'
 import { useLogin } from '../api/mutations'
+import { GoogleAuthButton } from './google-auth-button'
 
 export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
+  const { t } = useTranslation()
   const login = useLogin()
   const [showPassword, setShowPassword] = useState(false)
   const { container, item } = useEntranceVariants()
@@ -141,6 +145,16 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
                         </Button>
                       )}
                     </form.Subscribe>
+                  </Field>
+                </motion.div>
+
+                <motion.div variants={item}>
+                  <FieldSeparator>{t('auth.google.divider')}</FieldSeparator>
+                </motion.div>
+
+                <motion.div variants={item}>
+                  <Field>
+                    <GoogleAuthButton />
                     <FieldDescription className="text-center">
                       Don&apos;t have an account? <Link to="/register">Sign up</Link>
                     </FieldDescription>

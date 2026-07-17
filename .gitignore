@@ -28,3 +28,4 @@ src/shared/api/generated
 *.njsproj
 *.sln
 *.sw?
+.playwright-mcp/

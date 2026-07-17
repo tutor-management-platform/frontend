@@ -11,6 +11,16 @@ export const en = {
         STUDENT: 'Student',
       },
     },
+    auth: {
+      google: {
+        divider: 'Or continue with',
+        button: 'Continue with Google',
+      },
+      callback: {
+        loading: 'Signing you in…',
+        failed: 'Google sign-in failed. Please try again.',
+      },
+    },
     workspace: {
       sidebar: {
         groupLabel: 'Main',

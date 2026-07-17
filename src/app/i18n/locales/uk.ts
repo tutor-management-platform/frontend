@@ -13,6 +13,16 @@ export const uk: typeof en = {
         STUDENT: 'Учень',
       },
     },
+    auth: {
+      google: {
+        divider: 'Або продовжте через',
+        button: 'Продовжити з Google',
+      },
+      callback: {
+        loading: 'Виконуємо вхід…',
+        failed: 'Не вдалося увійти через Google. Спробуйте ще раз.',
+      },
+    },
     workspace: {
       sidebar: {
         groupLabel: 'Головне',
