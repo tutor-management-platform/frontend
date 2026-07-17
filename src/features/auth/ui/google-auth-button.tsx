@@ -41,6 +41,7 @@ export function GoogleAuthButton({
     <Button
       variant="outline"
       className={cn('w-full', className)}
+      nativeButton={false}
       render={
         <a href={googleAuthUrl(userRole)}>
           <GoogleIcon />
