@@ -20,6 +20,19 @@
    * Design tokens (DESIGN.md §1): warm neutral canvas, white cards,
    * one saturated accent (blue) per screen.
    */
+  /* Brand accent color — the one knob. Set it to any CSS color: hex,
+   * rgb(), hsl(), oklch(), or a named color. Every saturated accent token
+   * (primary, ring, charts, sidebar accents) derives its chroma + hue from
+   * this via relative color, keeping its own lightness step, across light
+   * and dark. Neutral canvas tints stay decoupled. Each accent also carries
+   * a static fallback (the default blue) for browsers without relative-color
+   * support (Chrome < 119); there, the app shows the default accent.
+   *
+   *   --brand: #4f46e5;                (indigo)
+   *   --brand: oklch(0.7 0.18 150);    (green)
+   *   --brand: tomato;                 (named) */
+  --brand: oklch(0.546 0.19 262);
+
   --background: oklch(1 0 0);
   --foreground: oklch(0.155 0.004 85);
   --card: oklch(1 0 0);
@@ -27,6 +40,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.155 0.004 85);
   --primary: oklch(0.546 0.19 262);
+  --primary: oklch(from var(--brand) 0.546 c h);
   --primary-foreground: oklch(0.985 0.002 262);
   --secondary: oklch(0.967 0.004 85);
   --secondary-foreground: oklch(0.205 0.004 85);
@@ -39,20 +53,26 @@
   --border: oklch(0.92 0.005 85);
   --input: oklch(0.92 0.005 85);
   --ring: oklch(0.646 0.15 262);
+  --ring: oklch(from var(--brand) 0.646 c h);
   --chart-1: oklch(0.546 0.19 262);
+  --chart-1: oklch(from var(--brand) 0.546 c h);
   --chart-2: oklch(0.646 0.15 262);
+  --chart-2: oklch(from var(--brand) 0.646 c h);
   --chart-3: oklch(0.746 0.1 262);
+  --chart-3: oklch(from var(--brand) 0.746 c h);
   --chart-4: oklch(0.552 0.008 85);
   --chart-5: oklch(0.72 0.005 85);
   --radius: 0.625rem;
   --sidebar: oklch(0.961 0.004 85);
   --sidebar-foreground: oklch(0.205 0.004 85);
   --sidebar-primary: oklch(0.546 0.19 262);
+  --sidebar-primary: oklch(from var(--brand) 0.546 c h);
   --sidebar-primary-foreground: oklch(0.985 0.002 262);
   --sidebar-accent: oklch(0.937 0.006 85);
   --sidebar-accent-foreground: oklch(0.185 0.004 85);
   --sidebar-border: oklch(0.917 0.005 85);
   --sidebar-ring: oklch(0.646 0.15 262);
+  --sidebar-ring: oklch(from var(--brand) 0.646 c h);
 }
 
 #root {
@@ -127,6 +147,7 @@
   --popover: oklch(0.235 0.005 262);
   --popover-foreground: oklch(0.985 0.002 262);
   --primary: oklch(0.628 0.21 262);
+  --primary: oklch(from var(--brand) 0.628 c h);
   --primary-foreground: oklch(0.985 0.002 262);
   --secondary: oklch(0.27 0.005 262);
   --secondary-foreground: oklch(0.985 0.002 262);
@@ -139,19 +160,25 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.55 0.18 262);
+  --ring: oklch(from var(--brand) 0.55 c h);
   --chart-1: oklch(0.628 0.21 262);
+  --chart-1: oklch(from var(--brand) 0.628 c h);
   --chart-2: oklch(0.72 0.16 262);
+  --chart-2: oklch(from var(--brand) 0.72 c h);
   --chart-3: oklch(0.8 0.1 262);
+  --chart-3: oklch(from var(--brand) 0.8 c h);
   --chart-4: oklch(0.712 0.008 262);
   --chart-5: oklch(0.5 0.006 262);
   --sidebar: oklch(0.15 0.004 262);
   --sidebar-foreground: oklch(0.985 0.002 262);
   --sidebar-primary: oklch(0.628 0.21 262);
+  --sidebar-primary: oklch(from var(--brand) 0.628 c h);
   --sidebar-primary-foreground: oklch(0.985 0.002 262);
   --sidebar-accent: oklch(0.255 0.006 262);
   --sidebar-accent-foreground: oklch(0.985 0.002 262);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.55 0.18 262);
+  --sidebar-ring: oklch(from var(--brand) 0.55 c h);
 }
 
 /* Translucent chrome fallbacks (DESIGN.md §1.7 / apple-design skill):
