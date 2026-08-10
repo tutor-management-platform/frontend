@@ -12,11 +12,17 @@ import {
 import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { server } from '@/test/mocks/server'
+import { pageResponse, UUID, workspaceResponse, workspaceSummaryResponse } from '@/test/fixtures'
 import { WorkspacesPage } from './index'
 
 const summaries = [
-  { id: 'w1', name: 'Math tutoring', description: 'Algebra & geometry', status: 'ACTIVE' },
-  { id: 'w2', name: 'Physics', description: null, status: 'ARCHIVED' },
+  workspaceSummaryResponse(),
+  workspaceSummaryResponse({
+    id: UUID.otherWorkspace,
+    name: 'Physics',
+    description: null,
+    status: 'ARCHIVED',
+  }),
 ]
 
 function renderWorkspaces() {
@@ -28,32 +34,23 @@ function renderWorkspaces() {
       const status = new URL(request.url).searchParams.get('status')
       requests.push({ status })
       const items = status ? summaries.filter((s) => s.status === status) : summaries
-      return HttpResponse.json({
-        content: items,
-        page: 0,
-        size: 20,
-        totalElements: items.length,
-        totalPages: 1,
-      })
+      return HttpResponse.json(pageResponse(items))
     }),
     http.post('*/api/workspaces', async ({ request }) => {
       const body = await request.json()
       created.push(body)
-      summaries.push({
-        id: 'w3',
-        name: (body as { name: string }).name,
-        description: null,
-        status: 'ACTIVE',
-      })
+      const { name } = body as { name: string }
+      summaries.push(workspaceSummaryResponse({ id: UUID.newWorkspace, name, description: null }))
       return HttpResponse.json(
-        {
-          id: 'w3',
-          tutorId: 't1',
-          name: (body as { name: string }).name,
-          status: 'ACTIVE',
+        workspaceResponse({
+          id: UUID.newWorkspace,
+          name,
+          description: null,
+          lessonPrice: null,
+          currency: null,
           createdAt: '2026-07-14T10:00:00Z',
           updatedAt: '2026-07-14T10:00:00Z',
-        },
+        }),
         { status: 201 },
       )
     }),

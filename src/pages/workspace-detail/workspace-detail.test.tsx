@@ -10,7 +10,9 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
+import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
+import { workspaceResponse } from '@/test/fixtures'
 import {
   ensureWorkspace,
   WorkspaceDetailPage,
@@ -19,39 +21,18 @@ import {
   WorkspaceNotFound,
 } from './index'
 
-interface WorkspaceState {
-  id: string
-  tutorId: string
-  name: string
-  description?: string
-  lessonPrice?: number
-  currency?: string
-  status: string
-  createdAt: string
-  updatedAt: string
-}
-
-function makeWorkspace(overrides: Partial<WorkspaceState> = {}): WorkspaceState {
-  return {
-    id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-    tutorId: 't1',
-    name: 'Math tutoring',
-    description: 'Algebra & geometry',
-    lessonPrice: 25.5,
-    currency: 'EUR',
-    status: 'ACTIVE',
-    createdAt: '2026-07-01T10:00:00Z',
-    updatedAt: '2026-07-02T10:00:00Z',
-    ...overrides,
-  }
+// The API takes a number (or a decimal string) on the way in but always answers
+// with a decimal string, so the fake backend normalises what it stores.
+function toWirePrice(value: UpdateWorkspaceRequest['lessonPrice']): WorkspaceResponse['lessonPrice'] {
+  return value == null ? null : String(value)
 }
 
 function renderDetail(
   initialPath = '/workspaces/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  overrides: Partial<WorkspaceState> = {},
+  overrides: Partial<WorkspaceResponse> = {},
   { serverError = false }: { serverError?: boolean } = {},
 ) {
-  const state = { workspace: makeWorkspace(overrides) as WorkspaceState | null }
+  const state = { workspace: workspaceResponse(overrides) as WorkspaceResponse | null }
   const patches: unknown[] = []
   const actions: string[] = []
 
@@ -73,9 +54,11 @@ function renderDetail(
       return new HttpResponse(null, { status: 204 })
     }),
     http.patch('*/api/workspaces/:id', async ({ request }) => {
-      const body = (await request.json()) as Partial<WorkspaceState>
+      const body = (await request.json()) as UpdateWorkspaceRequest
       patches.push(body)
-      if (state.workspace) Object.assign(state.workspace, body)
+      if (state.workspace) {
+        Object.assign(state.workspace, body, { lessonPrice: toWirePrice(body.lessonPrice) })
+      }
       return HttpResponse.json(state.workspace)
     }),
   )

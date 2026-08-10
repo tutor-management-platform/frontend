@@ -67,12 +67,18 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
     defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', role: '' },
     validators: { onMount: registerFormSchema, onChange: registerFormSchema },
     onSubmit: async ({ value }) => {
+      // `role` starts out empty, so the form's value type is a plain string while
+      // the API demands the Role union. Submit is gated on `canSubmit`, so this
+      // re-parse always succeeds — it only narrows the type, without a cast.
+      const parsed = registerFormSchema.safeParse(value)
+      if (!parsed.success) return
+
       try {
         await register.mutateAsync({
-          fullName: value.fullName,
-          email: value.email,
-          password: value.password,
-          role: value.role,
+          fullName: parsed.data.fullName,
+          email: parsed.data.email,
+          password: parsed.data.password,
+          role: parsed.data.role,
         })
       } catch {
         // handled by mutation's onError
@@ -258,9 +264,9 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
                 <motion.div variants={item}>
                   <Field>
-                    {/* Role rides along to the OAuth start URL so a brand-new Google
-                        account gets the role picked in the form (backend defaults to
-                        STUDENT when absent). */}
+                    {/* Role rides along to the OAuth start URL. The backend does not
+                        read it yet — every Google sign-up becomes a TUTOR — see the
+                        TODO on `googleAuthUrl`. */}
                     <form.Subscribe selector={(state) => state.values.role}>
                       {(role) => <GoogleAuthButton userRole={asOAuthRole(role)} />}
                     </form.Subscribe>

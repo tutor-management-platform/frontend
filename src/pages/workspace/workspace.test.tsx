@@ -11,18 +11,13 @@ import {
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
+import { userResponse } from '@/test/fixtures'
 import { OverviewPage } from '@/pages/overview'
 import { StudentsPage } from '@/pages/students'
 import { WorkspacesPage } from '@/pages/workspaces'
 import { WorkspacePage } from './index'
 
-const me = {
-  id: 'u-1',
-  email: 'ann@example.com',
-  fullName: 'Ann Petrova',
-  role: 'TUTOR',
-  isActive: true,
-}
+const me = userResponse()
 
 function renderWorkspace(initialPath = '/') {
   server.use(http.get('*/api/users/me', () => HttpResponse.json(me)))

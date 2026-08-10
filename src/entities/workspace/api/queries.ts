@@ -1,10 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-// The backend spec has no operationIds yet, so hey-api emits collision-suffixed
-// names (`getAll` = workspaces, `getAll1` = students, …). Alias to readable
-// names here; nothing outside the entity sees them.
 import {
-  getAll as getWorkspacesRequest,
-  getById as getWorkspaceRequest,
+  getWorkspace as getWorkspaceRequest,
+  getWorkspaces as getWorkspacesRequest,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
@@ -24,8 +21,8 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
         throwOnError: true,
         ...skipErrorToast,
       })
-      // The list endpoint returns a Spring Page wrapper, not a bare array.
-      return (data.content ?? []).map(toWorkspaceSummary)
+      // The list endpoint returns a paginated wrapper, not a bare array.
+      return data.content.map(toWorkspaceSummary)
     },
   })
 }
@@ -35,7 +32,7 @@ export function workspaceQueryOptions(id: string) {
     queryKey: queryKeys.workspaces.detail(id),
     queryFn: async () => {
       const { data } = await getWorkspaceRequest({
-        path: { id },
+        path: { workspace_id: id },
         throwOnError: true,
         ...skipErrorToast,
       })

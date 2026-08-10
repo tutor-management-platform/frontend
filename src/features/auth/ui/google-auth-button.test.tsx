@@ -6,7 +6,7 @@ describe('GoogleAuthButton', () => {
     render(<GoogleAuthButton />)
     const link = screen.getByRole('button', { name: /continue with google/i })
     const href = link.getAttribute('href') ?? ''
-    expect(href).toContain('/oauth2/authorization/google')
+    expect(href).toContain('/api/auth/google')
     expect(href).not.toContain('role=')
   })
 

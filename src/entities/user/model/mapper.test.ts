@@ -5,33 +5,35 @@ const valid: UserResponse = {
   id: 'u1',
   email: 'ann@example.com',
   fullName: 'Ann Tutor',
+  phone: null,
+  avatarUrl: null,
+  bio: null,
   role: 'TUTOR',
+  timezone: 'Europe/Kyiv',
+  locale: 'uk',
   isActive: true,
+  createdAt: '2026-07-01T10:00:00Z',
 }
 
 describe('toUser', () => {
   it('maps a valid UserResponse to a domain User', () => {
-    expect(toUser(valid)).toEqual({
+    expect(toUser({ ...valid, phone: '+380671112233', avatarUrl: 'a.png', bio: 'Hi' })).toEqual({
       id: 'u1',
       email: 'ann@example.com',
       fullName: 'Ann Tutor',
       role: 'TUTOR',
-      phone: undefined,
-      avatarUrl: undefined,
-      bio: undefined,
+      phone: '+380671112233',
+      avatarUrl: 'a.png',
+      bio: 'Hi',
       isActive: true,
     })
   })
 
-  it('defaults isActive to false when absent', () => {
-    expect(toUser({ ...valid, isActive: undefined }).isActive).toBe(false)
-  })
+  it('turns the API nulls into optional domain fields', () => {
+    const mapped = toUser(valid)
 
-  it('throws when a required field is missing', () => {
-    expect(() => toUser({ email: 'a@b.co' })).toThrow(/missing required fields/)
-  })
-
-  it('throws on an unknown role', () => {
-    expect(() => toUser({ ...valid, role: 'ADMIN' })).toThrow(/unknown role/)
+    expect(mapped.phone).toBeUndefined()
+    expect(mapped.avatarUrl).toBeUndefined()
+    expect(mapped.bio).toBeUndefined()
   })
 })
