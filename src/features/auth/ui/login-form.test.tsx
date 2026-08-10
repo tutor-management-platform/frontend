@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
+import { userResponse } from '@/test/fixtures'
 import { LoginForm } from './login-form'
 
 const navigateMock = vi.hoisted(() => vi.fn())
@@ -21,7 +22,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   }
 })
 
-const user = { id: 'u1', email: 'ann@example.com', fullName: 'Ann', role: 'TUTOR', isActive: true }
+const user = userResponse({ fullName: 'Ann' })
 
 function renderForm() {
   const queryClient = new QueryClient({

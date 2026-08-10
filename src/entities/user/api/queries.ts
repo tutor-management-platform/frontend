@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { me, queryKeys } from '@/shared/api'
+import { getMe, queryKeys } from '@/shared/api'
 import { toUser } from '../model/mapper'
 
 // Session query: the current user (GET /api/users/me) as a clean domain `User`.
@@ -10,7 +10,7 @@ export function sessionQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.session,
     queryFn: async () => {
-      const { data } = await me({ throwOnError: true })
+      const { data } = await getMe({ throwOnError: true })
       return toUser(data)
     },
     staleTime: Infinity,

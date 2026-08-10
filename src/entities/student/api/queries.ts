@@ -1,9 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-// Collision-suffixed generated names (no operationIds in the backend spec yet):
-// the `…1` variants are the /api/students endpoints. Aliased here only.
 import {
-  getAll1 as getStudentsRequest,
-  getById1 as getStudentRequest,
+  getStudent as getStudentRequest,
+  getStudents as getStudentsRequest,
   queryKeys,
 } from '@/shared/api'
 import type { StudentStatus } from '../model/types'
@@ -18,8 +16,8 @@ export function studentsQueryOptions(status?: StudentStatus) {
         query: status ? { status } : undefined,
         throwOnError: true,
       })
-      // The list endpoint returns a Spring Page wrapper, not a bare array.
-      return (data.content ?? []).map(toRosterStudent)
+      // The list endpoint returns a paginated wrapper, not a bare array.
+      return data.content.map(toRosterStudent)
     },
   })
 }
@@ -28,7 +26,10 @@ export function studentQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.students.detail(id),
     queryFn: async () => {
-      const { data } = await getStudentRequest({ path: { id }, throwOnError: true })
+      const { data } = await getStudentRequest({
+        path: { tutor_student_id: id },
+        throwOnError: true,
+      })
       return toRosterStudent(data)
     },
   })

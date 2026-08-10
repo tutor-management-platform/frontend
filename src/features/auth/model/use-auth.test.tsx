@@ -4,6 +4,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
+import { userResponse } from '@/test/fixtures'
 import { emitSessionExpired } from '@/shared/api'
 import { useAuth, useSessionExpiry } from '@/features/auth'
 
@@ -13,7 +14,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   return { ...actual, useNavigate: () => navigateMock }
 })
 
-const user = { id: 'u1', email: 'ann@example.com', fullName: 'Ann', role: 'TUTOR', isActive: true }
+const user = userResponse({ fullName: 'Ann' })
 
 const unauthMe = http.get('*/api/users/me', () => new HttpResponse(null, { status: 401 }))
 const refreshFails = http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 }))

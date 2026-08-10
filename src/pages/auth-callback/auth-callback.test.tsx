@@ -10,6 +10,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
+import { userResponse } from '@/test/fixtures'
 import { AuthCallbackPage } from '@/pages/auth-callback'
 
 function renderCallback(path: string) {
@@ -53,13 +54,7 @@ describe('AuthCallbackPage', () => {
   it('resolves the session and forwards to the app on success', async () => {
     server.use(
       http.get('/api/users/me', () =>
-        HttpResponse.json({
-          id: '1',
-          email: 'tutor@example.com',
-          fullName: 'Test Tutor',
-          role: 'TUTOR',
-          isActive: true,
-        }),
+        HttpResponse.json(userResponse({ email: 'tutor@example.com' })),
       ),
     )
 

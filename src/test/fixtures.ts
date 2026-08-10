@@ -1,0 +1,93 @@
+import type {
+  StudentResponse,
+  UserResponse,
+  WorkspaceResponse,
+  WorkspaceSummaryResponse,
+} from '@/shared/api'
+
+// Wire-shaped fixtures for MSW handlers. The generated SDK validates every
+// response against the spec's Zod schema, so a handler that returns a partial
+// DTO — or a stand-in id like 'u-1' where the spec says `format: uuid` — fails
+// the request instead of the assertion. Build payloads from these factories
+// rather than hand-writing object literals. Note that money crosses the wire as
+// a decimal string.
+
+export const UUID = {
+  user: '11111111-1111-4111-8111-111111111111',
+  workspace: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  otherWorkspace: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  newWorkspace: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  rosterEntry: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  student: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+} as const
+
+export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
+  return {
+    id: UUID.user,
+    email: 'ann@example.com',
+    fullName: 'Ann Petrova',
+    phone: null,
+    avatarUrl: null,
+    bio: null,
+    role: 'TUTOR',
+    timezone: 'Europe/Kyiv',
+    locale: 'uk',
+    isActive: true,
+    createdAt: '2026-07-01T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function workspaceResponse(overrides: Partial<WorkspaceResponse> = {}): WorkspaceResponse {
+  return {
+    id: UUID.workspace,
+    tutorId: UUID.user,
+    name: 'Math tutoring',
+    description: 'Algebra & geometry',
+    lessonPrice: '25.50',
+    currency: 'EUR',
+    status: 'ACTIVE',
+    createdAt: '2026-07-01T10:00:00Z',
+    updatedAt: '2026-07-02T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function workspaceSummaryResponse(
+  overrides: Partial<WorkspaceSummaryResponse> = {},
+): WorkspaceSummaryResponse {
+  return {
+    id: UUID.workspace,
+    name: 'Math tutoring',
+    description: 'Algebra & geometry',
+    status: 'ACTIVE',
+    ...overrides,
+  }
+}
+
+export function studentResponse(overrides: Partial<StudentResponse> = {}): StudentResponse {
+  return {
+    id: UUID.rosterEntry,
+    studentId: UUID.student,
+    fullName: 'Ivan Student',
+    email: 'ivan@example.com',
+    avatarUrl: null,
+    notes: null,
+    customPrice: null,
+    currency: null,
+    status: 'ACTIVE',
+    createdAt: '2026-07-01T10:00:00Z',
+    updatedAt: '2026-07-02T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function pageResponse<T>(content: T[]) {
+  return {
+    content,
+    page: 0,
+    size: 20,
+    totalElements: content.length,
+    totalPages: content.length === 0 ? 0 : 1,
+  }
+}

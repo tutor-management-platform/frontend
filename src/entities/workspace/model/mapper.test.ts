@@ -1,7 +1,7 @@
-import type { WorkspaceResponse, WorkspaceSummary as WorkspaceSummaryDto } from '@/shared/api'
+import type { WorkspaceResponse, WorkspaceSummaryResponse } from '@/shared/api'
 import { toWorkspace, toWorkspaceSummary } from './mapper'
 
-const validSummary: WorkspaceSummaryDto = {
+const validSummary: WorkspaceSummaryResponse = {
   id: 'w1',
   name: 'Math tutoring',
   description: 'Algebra & geometry',
@@ -13,7 +13,8 @@ const validResponse: WorkspaceResponse = {
   tutorId: 't1',
   name: 'Math tutoring',
   description: 'Algebra & geometry',
-  lessonPrice: 25.5,
+  // The API serialises money as a decimal string, not a number.
+  lessonPrice: '25.50',
   currency: 'EUR',
   status: 'ACTIVE',
   createdAt: '2026-07-01T10:00:00Z',
@@ -21,7 +22,7 @@ const validResponse: WorkspaceResponse = {
 }
 
 describe('toWorkspaceSummary', () => {
-  it('maps a valid WorkspaceSummary DTO to the domain summary', () => {
+  it('maps a valid WorkspaceSummaryResponse to the domain summary', () => {
     expect(toWorkspaceSummary(validSummary)).toEqual({
       id: 'w1',
       name: 'Math tutoring',
@@ -30,16 +31,8 @@ describe('toWorkspaceSummary', () => {
     })
   })
 
-  it('keeps description optional', () => {
-    expect(toWorkspaceSummary({ ...validSummary, description: undefined }).description).toBeUndefined()
-  })
-
-  it('throws when a required field is missing', () => {
-    expect(() => toWorkspaceSummary({ id: 'w1' })).toThrow(/missing required fields/)
-  })
-
-  it('throws on an unknown status', () => {
-    expect(() => toWorkspaceSummary({ ...validSummary, status: 'DRAFT' })).toThrow(/unknown status/)
+  it('turns a null description into an optional one', () => {
+    expect(toWorkspaceSummary({ ...validSummary, description: null }).description).toBeUndefined()
   })
 })
 
@@ -59,18 +52,15 @@ describe('toWorkspace', () => {
   })
 
   it('keeps pricing optional', () => {
-    const mapped = toWorkspace({ ...validResponse, lessonPrice: undefined, currency: undefined })
+    const mapped = toWorkspace({ ...validResponse, lessonPrice: null, currency: null })
+
     expect(mapped.lessonPrice).toBeUndefined()
     expect(mapped.currency).toBeUndefined()
   })
 
-  it('throws when a required field is missing', () => {
-    expect(() => toWorkspace({ ...validResponse, tutorId: undefined })).toThrow(
-      /missing required fields/,
+  it('throws when the price is not a decimal string', () => {
+    expect(() => toWorkspace({ ...validResponse, lessonPrice: 'free' })).toThrow(
+      /expected a decimal string/,
     )
-  })
-
-  it('throws on an unknown status', () => {
-    expect(() => toWorkspace({ ...validResponse, status: 'PAUSED' })).toThrow(/unknown status/)
   })
 })
