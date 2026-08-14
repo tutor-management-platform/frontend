@@ -7,6 +7,7 @@ import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
 import { useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
+import { AddStudentDialog } from '@/features/student-add'
 import {
   Avatar,
   AvatarFallback,
@@ -126,10 +127,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
           <ToggleGroupItem value="ARCHIVED" variant="outline" size="sm">Archived</ToggleGroupItem>
         </ToggleGroup>
         
-        <Button disabled>
-          <PlusIcon data-icon="inline-start" />
-          Add student
-        </Button>
+        <AddStudentDialog />
       </motion.div>
 
       <motion.div variants={item}>

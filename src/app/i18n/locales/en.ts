@@ -132,5 +132,19 @@ export const en = {
         },
       },
     },
+    students: {
+      add: {
+        trigger: 'Add student',
+        title: 'Add a new student',
+        description: 'Enter the email address of the student to add them to your roster.',
+        fields: {
+          email: 'Student email',
+          emailPlaceholder: 'student@example.com',
+        },
+        submit: 'Add student',
+        cancel: 'Cancel',
+        success: 'Student added successfully',
+      },
+    },
   },
 }
