@@ -15,6 +15,10 @@ import {
   TooltipProvider,
 } from '@/shared/ui'
 
+// Імпортуємо наші нові кнопки
+import { ThemeToggle } from '@/shared/ui/theme-toggle'
+import { LanguageToggle } from '@/shared/ui/language-toggle'
+
 function storedSidebarStyle(): CSSProperties | undefined {
   try {
     const stored = Number.parseInt(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY) ?? '', 10)
@@ -52,9 +56,20 @@ export function WorkspacePage() {
           >
             <SidebarTrigger className="-ml-1 text-muted-foreground" />
             <span className="text-sm font-medium">
-              {t(`workspace.sidebar.nav.${activeItem?.key ?? 'overview'}`)}
+              {/* Додали as any, щоб TS не сварився на динамічний рядок зі скріншота */}
+              {t(`workspace.sidebar.nav.${activeItem?.key ?? 'overview'}` as any)}
             </span>
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{today}</span>
+            
+            {/* Групуємо дату та кнопки справа */}
+            <div className="ml-auto flex items-center gap-4">
+              <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline-block">
+                {today}
+              </span>
+              <div className="flex items-center gap-1">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
+            </div>
           </header>
           <Outlet />
         </SidebarInset>
