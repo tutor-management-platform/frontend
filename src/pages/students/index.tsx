@@ -183,7 +183,8 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
                             <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
                           </Avatar>
                           <Link 
-                            to="/students" 
+                            to="/students/$studentId" 
+                            params={{ studentId: student.id } as any}
                             className="font-medium outline-none focus-visible:underline before:absolute before:inset-0"
                           >
                             {student.fullName}

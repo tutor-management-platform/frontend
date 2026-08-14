@@ -145,6 +145,26 @@ export const en = {
         cancel: 'Cancel',
         success: 'Student added successfully',
       },
+      detail: {
+        back: 'Back to students',
+        price: {
+          label: 'Custom lesson price',
+          empty: 'Workspace default',
+        },
+        notes: {
+          label: 'Notes',
+          empty: 'No notes yet',
+        },
+        meta: {
+          label: 'Details',
+          added: 'Added',
+          updated: 'Updated',
+        },
+        notFound: {
+          title: 'Student not found',
+          description: 'This student may have been removed, or the link is incorrect.',
+        },
     },
   },
+}
 }
