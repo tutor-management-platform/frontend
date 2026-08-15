@@ -42,7 +42,7 @@ export function WorkspacePage() {
     }).format(new Date())
   }, [i18n.language])
 
-  const navKey = `workspace.sidebar.nav.${activeItem?.key ?? 'overview'}`
+  const navKey = `workspace.sidebar.nav.${activeItem?.key ?? 'overview'}` as 'workspace.sidebar.nav.overview'
 
   return (
     <TooltipProvider>
@@ -55,7 +55,6 @@ export function WorkspacePage() {
           >
             <SidebarTrigger className="-ml-1 text-muted-foreground" />
             <span className="text-sm font-medium">
-              {/* @ts-expect-error - Dynamic key for i18n */}
               {t(navKey)}
             </span>
             
