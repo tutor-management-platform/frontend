@@ -57,9 +57,9 @@ export function StudentDetailPage({ studentId }: { studentId: string }) {
       className={cn('flex flex-1 flex-col gap-6 p-4 md:p-6', student.status === 'ARCHIVED' && 'opacity-90')}
     >
       <motion.div variants={item}>
-        <Link to="/students" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
+        <Link to="/students" search={{ page: 0 }} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
           <ArrowLeftIcon data-icon="inline-start" />
-          {t('students.detail.back' as any)}
+          {t('students.detail.back')}
         </Link>
       </motion.div>
 
@@ -88,24 +88,24 @@ export function StudentDetailPage({ studentId }: { studentId: string }) {
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
         <motion.div variants={item}>
-          <ValueWell label={t('students.detail.price.label' as any)} icon={<BanknoteIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
+          <ValueWell label={t('students.detail.price.label')} icon={<BanknoteIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
             {price ? (
               <span className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{price}</span>
             ) : (
-              <span className="text-sm text-muted-foreground">{t('students.detail.price.empty' as any)}</span>
+              <span className="text-sm text-muted-foreground">{t('students.detail.price.empty')}</span>
             )}
           </ValueWell>
         </motion.div>
 
         <motion.div variants={item}>
-          <ValueWell label={t('students.detail.meta.label' as any)}>
+          <ValueWell label={t('students.detail.meta.label')}>
             <div className="flex flex-col gap-1.5 text-sm">
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-muted-foreground">{t('students.detail.meta.added' as any)}</span>
+                <span className="text-muted-foreground">{t('students.detail.meta.added')}</span>
                 <span className="font-medium tabular-nums">{formatDate(student.createdAt)}</span>
               </div>
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-muted-foreground">{t('students.detail.meta.updated' as any)}</span>
+                <span className="text-muted-foreground">{t('students.detail.meta.updated')}</span>
                 <span className="font-medium tabular-nums">{formatDate(student.updatedAt)}</span>
               </div>
             </div>
@@ -113,11 +113,11 @@ export function StudentDetailPage({ studentId }: { studentId: string }) {
         </motion.div>
 
         <motion.div variants={item} className="sm:col-span-2">
-          <ValueWell label={t('students.detail.notes.label' as any)} icon={<FileTextIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
+          <ValueWell label={t('students.detail.notes.label')} icon={<FileTextIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
             {student.notes ? (
               <p className="text-sm whitespace-pre-wrap">{student.notes}</p>
             ) : (
-              <span className="text-sm text-muted-foreground">{t('students.detail.notes.empty' as any)}</span>
+              <span className="text-sm text-muted-foreground">{t('students.detail.notes.empty')}</span>
             )}
           </ValueWell>
         </motion.div>
@@ -154,12 +154,12 @@ export function StudentNotFound() {
         <UserXIcon className="size-5" />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium">{t('students.detail.notFound.title' as any)}</p>
-        <p className="max-w-sm text-sm text-muted-foreground">{t('students.detail.notFound.description' as any)}</p>
+        <p className="text-sm font-medium">{t('students.detail.notFound.title')}</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{t('students.detail.notFound.description')}</p>
       </div>
-      <Link to="/students" className={cn(buttonVariants({ variant: 'outline' }))}>
+      <Link to="/students" search={{ page: 0 }} className={cn(buttonVariants({ variant: 'outline' }))}>
         <ArrowLeftIcon data-icon="inline-start" />
-        {t('students.detail.back' as any)}
+        {t('students.detail.back')}
       </Link>
     </div>
   )

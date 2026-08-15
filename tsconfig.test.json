@@ -13,6 +13,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "erasableSyntaxOnly": true,
+    "strict": true,
     "paths": {
       "@/*": ["./src/*"]
     }

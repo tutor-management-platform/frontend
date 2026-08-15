@@ -1,33 +1,25 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import { Button } from '@/shared/ui'
 
 export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false)
-
-  
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains('dark'))
-  }, [])
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === 'undefined') return false
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark')
+      return true
+    }
+    return document.documentElement.classList.contains('dark')
+  })
 
   const toggleTheme = () => {
     const root = document.documentElement
     root.classList.toggle('dark')
     const isNowDark = root.classList.contains('dark')
     setIsDark(isNowDark)
-    
-    
     localStorage.setItem('theme', isNowDark ? 'dark' : 'light')
   }
-
-  
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme')
-    if (savedTheme === 'dark') {
-      document.documentElement.classList.add('dark')
-      setIsDark(true)
-    }
-  }, [])
 
   return (
     <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">

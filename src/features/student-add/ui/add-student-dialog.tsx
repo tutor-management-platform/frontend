@@ -38,7 +38,7 @@ export function AddStudentDialog() {
     onSubmit: async ({ value }) => {
       try {
         await addStudent.mutateAsync({ email: value.email.trim() })
-        toast.success(t('students.add.success' as any))
+        toast.success(t('students.add.success'))
         setOpen(false)
         form.reset()
       } catch (error) {
@@ -59,14 +59,14 @@ export function AddStudentDialog() {
         render={
           <Button>
             <PlusIcon data-icon="inline-start" />
-            {t('students.add.trigger' as any)}
+            {t('students.add.trigger')}
           </Button>
         }
       />
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{t('students.add.title' as any)}</DialogTitle>
-          <DialogDescription>{t('students.add.description' as any)}</DialogDescription>
+          <DialogTitle>{t('students.add.title')}</DialogTitle>
+          <DialogDescription>{t('students.add.description')}</DialogDescription>
         </DialogHeader>
         <form
           noValidate
@@ -83,13 +83,13 @@ export function AddStudentDialog() {
                 return (
                   <Field data-invalid={invalid || undefined}>
                     <FieldLabel htmlFor={field.name}>
-                      {t('students.add.fields.email' as any)}
+                      {t('students.add.fields.email')}
                     </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
                       type="email"
-                      placeholder={t('students.add.fields.emailPlaceholder' as any)}
+                      placeholder={t('students.add.fields.emailPlaceholder')}
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
@@ -104,13 +104,13 @@ export function AddStudentDialog() {
 
           <DialogFooter className="mt-6">
             <DialogClose render={<Button variant="outline" type="button" />}>
-              {t('students.add.cancel' as any)}
+              {t('students.add.cancel')}
             </DialogClose>
             <form.Subscribe selector={(state) => state.canSubmit}>
               {(canSubmit) => (
                 <Button type="submit" disabled={!canSubmit || addStudent.isPending}>
                   {addStudent.isPending && <Spinner data-icon="inline-start" />}
-                  {t('students.add.submit' as any)}
+                  {t('students.add.submit')}
                 </Button>
               )}
             </form.Subscribe>

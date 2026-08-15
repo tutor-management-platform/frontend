@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
 import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
 import { useEntranceVariants } from '@/shared/lib'
@@ -103,7 +103,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
       studentsQuery.data.totalElements > 0 && 
       page > 0
     ) {
-      void navigate({ to: '/students', search: { status, page: page - 1 } as any })
+      void navigate({ to: '/students', search: { status, page: page - 1 } })
     }
   }, [studentsQuery.isSuccess, studentsQuery.data, page, status, navigate])
 
@@ -127,18 +127,18 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
       search: {
         page: 0,
         status: next === 'ALL' ? undefined : (next as StudentStatus),
-      } as any, 
+      }, 
     })
   }
 
   const currentFilter = status ?? 'ALL'
   const totalPages = studentsQuery.data?.totalPages ?? 0
 
-  const errorData = studentsQuery.error as any
+  const errorData = studentsQuery.error as { response?: { status?: number; data?: { message?: string } } } | null
   const errorStatus = errorData?.response?.status
   const errorMessage = errorData?.response?.data?.message
   const is403 = errorStatus === 403
-  const is4xx = errorStatus >= 400 && errorStatus < 500 && errorStatus !== 403
+  const is4xx = errorStatus && errorStatus >= 400 && errorStatus < 500 && errorStatus !== 403
   const displayErrorMessage = is4xx && errorMessage ? errorMessage : 'Could not load students.'
 
   return (
@@ -239,7 +239,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
                           </Avatar>
                           <Link 
                             to="/students/$studentId" 
-                            params={{ studentId: student.id } as any}
+                            params={{ studentId: student.id }}
                             className="font-medium outline-none focus-visible:underline before:absolute before:inset-0"
                           >
                             {student.fullName}
@@ -277,7 +277,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
               variant="outline"
               size="sm"
               disabled={page === 0}
-              onClick={() => void navigate({ to: '/students', search: { status, page: page - 1 } as any })}
+              onClick={() => void navigate({ to: '/students', search: { status, page: page - 1 } })}
             >
               <ChevronLeftIcon data-icon="inline-start" />
               Previous
@@ -286,7 +286,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
               variant="outline"
               size="sm"
               disabled={page >= totalPages - 1}
-              onClick={() => void navigate({ to: '/students', search: { status, page: page + 1 } as any })}
+              onClick={() => void navigate({ to: '/students', search: { status, page: page + 1 } })}
             >
               Next
               <ChevronRightIcon data-icon="inline-end" />
