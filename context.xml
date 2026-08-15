@@ -36,6 +36,9 @@ This is the source code of a React + TypeScript + Vite + Tailwind + TanStack Rou
 ./src/features/auth/api
 ./src/features/auth/model
 ./src/features/auth/ui
+./src/features/student-add
+./src/features/student-add/api
+./src/features/student-add/ui
 ./src/features/workspace-archive
 ./src/features/workspace-archive/api
 ./src/features/workspace-archive/ui
@@ -52,6 +55,7 @@ This is the source code of a React + TypeScript + Vite + Tailwind + TanStack Rou
 ./src/pages/login
 ./src/pages/overview
 ./src/pages/register
+./src/pages/student-detail
 ./src/pages/students
 ./src/pages/workspace
 ./src/pages/workspace-detail
@@ -602,6 +606,8 @@ export default defineConfig({
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "msw": "^2.14.6",
+    "prettier": "^3.9.6",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "shadcn": "^4.13.0",
     "tailwindcss": "^4.3.2",
     "typescript": "~6.0.2",
@@ -805,6 +811,7 @@ import { Route as AuthenticatedWorkspaceIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedWorkspaceWorkspacesRouteImport } from './routes/_authenticated/_workspace/workspaces'
 import { Route as AuthenticatedWorkspaceStudentsRouteImport } from './routes/_authenticated/_workspace/students'
 import { Route as AuthenticatedWorkspaceWorkspacesWorkspaceIdRouteImport } from './routes/_authenticated/_workspace/workspaces_.$workspaceId'
+import { Route as AuthenticatedWorkspaceStudentsStudentIdRouteImport } from './routes/_authenticated/_workspace/students_.$studentId'
 
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
@@ -853,6 +860,12 @@ const AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute =
     path: '/workspaces/$workspaceId',
     getParentRoute: () => AuthenticatedWorkspaceRoute,
   } as any)
+const AuthenticatedWorkspaceStudentsStudentIdRoute =
+  AuthenticatedWorkspaceStudentsStudentIdRouteImport.update({
+    id: '/students_/$studentId',
+    path: '/students/$studentId',
+    getParentRoute: () => AuthenticatedWorkspaceRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedWorkspaceIndexRoute
@@ -861,6 +874,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/students': typeof AuthenticatedWorkspaceStudentsRoute
   '/workspaces': typeof AuthenticatedWorkspaceWorkspacesRoute
+  '/students/$studentId': typeof AuthenticatedWorkspaceStudentsStudentIdRoute
   '/workspaces/$workspaceId': typeof AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute
 }
 export interface FileRoutesByTo {
@@ -870,6 +884,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/students': typeof AuthenticatedWorkspaceStudentsRoute
   '/workspaces': typeof AuthenticatedWorkspaceWorkspacesRoute
+  '/students/$studentId': typeof AuthenticatedWorkspaceStudentsStudentIdRoute
   '/workspaces/$workspaceId': typeof AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute
 }
 export interface FileRoutesById {
@@ -882,6 +897,7 @@ export interface FileRoutesById {
   '/_authenticated/_workspace/students': typeof AuthenticatedWorkspaceStudentsRoute
   '/_authenticated/_workspace/workspaces': typeof AuthenticatedWorkspaceWorkspacesRoute
   '/_authenticated/_workspace/': typeof AuthenticatedWorkspaceIndexRoute
+  '/_authenticated/_workspace/students_/$studentId': typeof AuthenticatedWorkspaceStudentsStudentIdRoute
   '/_authenticated/_workspace/workspaces_/$workspaceId': typeof AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute
 }
 export interface FileRouteTypes {
@@ -893,6 +909,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/students'
     | '/workspaces'
+    | '/students/$studentId'
     | '/workspaces/$workspaceId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -902,6 +919,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/students'
     | '/workspaces'
+    | '/students/$studentId'
     | '/workspaces/$workspaceId'
   id:
     | '__root__'
@@ -913,6 +931,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_workspace/students'
     | '/_authenticated/_workspace/workspaces'
     | '/_authenticated/_workspace/'
+    | '/_authenticated/_workspace/students_/$studentId'
     | '/_authenticated/_workspace/workspaces_/$workspaceId'
   fileRoutesById: FileRoutesById
 }
@@ -988,6 +1007,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkspaceWorkspacesWorkspaceIdRouteImport
       parentRoute: typeof AuthenticatedWorkspaceRoute
     }
+    '/_authenticated/_workspace/students_/$studentId': {
+      id: '/_authenticated/_workspace/students_/$studentId'
+      path: '/students/$studentId'
+      fullPath: '/students/$studentId'
+      preLoaderRoute: typeof AuthenticatedWorkspaceStudentsStudentIdRouteImport
+      parentRoute: typeof AuthenticatedWorkspaceRoute
+    }
   }
 }
 
@@ -995,6 +1021,7 @@ interface AuthenticatedWorkspaceRouteChildren {
   AuthenticatedWorkspaceStudentsRoute: typeof AuthenticatedWorkspaceStudentsRoute
   AuthenticatedWorkspaceWorkspacesRoute: typeof AuthenticatedWorkspaceWorkspacesRoute
   AuthenticatedWorkspaceIndexRoute: typeof AuthenticatedWorkspaceIndexRoute
+  AuthenticatedWorkspaceStudentsStudentIdRoute: typeof AuthenticatedWorkspaceStudentsStudentIdRoute
   AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute: typeof AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute
 }
 
@@ -1004,6 +1031,8 @@ const AuthenticatedWorkspaceRouteChildren: AuthenticatedWorkspaceRouteChildren =
     AuthenticatedWorkspaceWorkspacesRoute:
       AuthenticatedWorkspaceWorkspacesRoute,
     AuthenticatedWorkspaceIndexRoute: AuthenticatedWorkspaceIndexRoute,
+    AuthenticatedWorkspaceStudentsStudentIdRoute:
+      AuthenticatedWorkspaceStudentsStudentIdRoute,
     AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute:
       AuthenticatedWorkspaceWorkspacesWorkspaceIdRoute,
   }
@@ -1245,7 +1274,41 @@ export const en = {
         },
       },
     },
+    students: {
+      add: {
+        trigger: 'Add student',
+        title: 'Add a new student',
+        description: 'Enter the email address of the student to add them to your roster.',
+        fields: {
+          email: 'Student email',
+          emailPlaceholder: 'student@example.com',
+        },
+        submit: 'Add student',
+        cancel: 'Cancel',
+        success: 'Student added successfully',
+      },
+      detail: {
+        back: 'Back to students',
+        price: {
+          label: 'Custom lesson price',
+          empty: 'Workspace default',
+        },
+        notes: {
+          label: 'Notes',
+          empty: 'No notes yet',
+        },
+        meta: {
+          label: 'Details',
+          added: 'Added',
+          updated: 'Updated',
+        },
+        notFound: {
+          title: 'Student not found',
+          description: 'This student may have been removed, or the link is incorrect.',
+        },
+    },
   },
+}
 }
 
 ]]>
@@ -1388,7 +1451,41 @@ export const uk: typeof en = {
         },
       },
     },
-  },
+    students: {
+      add: {
+        trigger: 'Додати учня',
+        title: 'Додати нового учня',
+        description: 'Введіть email учня, щоб додати його до вашого списку.',
+        fields: {
+          email: 'Email учня',
+          emailPlaceholder: 'student@example.com',
+        },
+        submit: 'Додати',
+        cancel: 'Скасувати',
+        success: 'Учня успішно додано',
+      },
+      detail: {
+        back: 'До учнів',
+        price: {
+          label: 'Індивідуальна ціна',
+          empty: 'Типова для простору',
+        },
+        notes: {
+          label: 'Нотатки',
+          empty: 'Нотаток поки немає',
+        },
+        meta: {
+          label: 'Деталі',
+          added: 'Додано',
+          updated: 'Оновлено',
+        },
+        notFound: {
+          title: 'Учня не знайдено',
+          description: 'Можливо, його було видалено, або посилання хибне.',
+        },
+      },
+    },
+  }, 
 }
 
 ]]>
@@ -1882,27 +1979,31 @@ export {
 <file path="./src/entities/student/api/queries.ts">
 <![CDATA[
 import { queryOptions, useQuery } from '@tanstack/react-query'
-// Collision-suffixed generated names (no operationIds in the backend spec yet):
-// the `…1` variants are the /api/students endpoints. Aliased here only.
 import {
   getAll1 as getStudentsRequest,
   getById1 as getStudentRequest,
   queryKeys,
+  skipErrorToast,
 } from '@/shared/api'
 import type { StudentStatus } from '../model/types'
 import { toRosterStudent } from '../model/mapper'
 
-// Exposed as `queryOptions` so route loaders can `ensureQueryData` the same query.
-export function studentsQueryOptions(status?: StudentStatus) {
+export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
   return queryOptions({
-    queryKey: queryKeys.students.list(status),
+    queryKey: queryKeys.students.list(status, page),
     queryFn: async () => {
       const { data } = await getStudentsRequest({
-        query: status ? { status } : undefined,
+        query: { page, size: 20, ...(status ? { status } : {}) },
         throwOnError: true,
+        ...skipErrorToast, // Сторінка сама обробляє 5xx помилки (FR-8)
       })
-      // The list endpoint returns a Spring Page wrapper, not a bare array.
-      return (data.content ?? []).map(toRosterStudent)
+      
+      return {
+        content: (data.content ?? []).map(toRosterStudent),
+        page: data.page ?? 0,
+        totalPages: data.totalPages ?? 0,
+        totalElements: data.totalElements ?? 0,
+      }
     },
   })
 }
@@ -1917,8 +2018,8 @@ export function studentQueryOptions(id: string) {
   })
 }
 
-export function useStudents(status?: StudentStatus) {
-  return useQuery(studentsQueryOptions(status))
+export function useStudents(page: number = 0, status?: StudentStatus) {
+  return useQuery(studentsQueryOptions(page, status))
 }
 
 export function useStudent(id: string) {
@@ -3678,6 +3779,159 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
 ]]>
 </file>
+<file path="./src/features/student-add/index.ts">
+<![CDATA[
+export { AddStudentDialog } from './ui/add-student-dialog'
+export { useAddStudent } from './api/mutations'
+
+]]>
+</file>
+<file path="./src/features/student-add/api/mutations.ts">
+<![CDATA[
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { AddStudentRequest } from '@/shared/api'
+import { add as addStudentRequest, queryKeys } from '@/shared/api'
+
+export function useAddStudent() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (body: AddStudentRequest) =>
+      addStudentRequest({ body, throwOnError: true }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.students.all })
+    },
+  })
+}
+
+]]>
+</file>
+<file path="./src/features/student-add/ui/add-student-dialog.tsx">
+<![CDATA[
+import { useState } from 'react'
+import { useForm } from '@tanstack/react-form'
+import { PlusIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  Input,
+  Spinner,
+} from '@/shared/ui'
+import { useAddStudent } from '../api/mutations'
+
+export function AddStudentDialog() {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const addStudent = useAddStudent()
+
+  const form = useForm({
+    defaultValues: { email: '' },
+    validators: {
+      onChange: z.object({
+        email: z.string().trim().min(1, 'Email is required').email('Enter a valid email'),
+      }),
+    },
+    onSubmit: async ({ value }) => {
+      try {
+        await addStudent.mutateAsync({ email: value.email.trim() })
+        toast.success(t('students.add.success' as any))
+        setOpen(false)
+        form.reset()
+      } catch (error) {
+        console.error('Failed to add student:', error)
+      }
+    },
+  })
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+        if (!nextOpen) form.reset()
+      }}
+    >
+      <DialogTrigger
+        render={
+          <Button>
+            <PlusIcon data-icon="inline-start" />
+            {t('students.add.trigger' as any)}
+          </Button>
+        }
+      />
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t('students.add.title' as any)}</DialogTitle>
+          <DialogDescription>{t('students.add.description' as any)}</DialogDescription>
+        </DialogHeader>
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            void form.handleSubmit()
+          }}
+        >
+          <FieldGroup>
+            <form.Field name="email">
+              {(field) => {
+                const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0
+                return (
+                  <Field data-invalid={invalid || undefined}>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('students.add.fields.email' as any)}
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="email"
+                      placeholder={t('students.add.fields.emailPlaceholder' as any)}
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                      aria-invalid={invalid || undefined}
+                    />
+                    {invalid && <FieldError errors={field.state.meta.errors} />}
+                  </Field>
+                )
+              }}
+            </form.Field>
+          </FieldGroup>
+
+          <DialogFooter className="mt-6">
+            <DialogClose render={<Button variant="outline" type="button" />}>
+              {t('students.add.cancel' as any)}
+            </DialogClose>
+            <form.Subscribe selector={(state) => state.canSubmit}>
+              {(canSubmit) => (
+                <Button type="submit" disabled={!canSubmit || addStudent.isPending}>
+                  {addStudent.isPending && <Spinner data-icon="inline-start" />}
+                  {t('students.add.submit' as any)}
+                </Button>
+              )}
+            </form.Subscribe>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+]]>
+</file>
 <file path="./src/features/workspace-archive/index.ts">
 <![CDATA[
 export { WorkspaceArchiveActions } from './ui/workspace-archive-actions'
@@ -4674,31 +4928,459 @@ export function RegisterPage() {
 
 ]]>
 </file>
-<file path="./src/pages/students/index.tsx">
+<file path="./src/pages/student-detail/index.tsx">
 <![CDATA[
+import type { QueryClient } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Link, notFound, useRouter } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
+import { ArrowLeftIcon, BanknoteIcon, FileTextIcon, RefreshCwIcon, UserXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { studentQueryOptions } from '@/entities/student'
+import { isNotFoundError } from '@/shared/api'
 import { useEntranceVariants } from '@/shared/lib'
-import { Badge } from '@/shared/ui'
+import { cn } from '@/shared/lib/utils'
+import { Avatar, AvatarFallback, AvatarImage, Badge, Button, buttonVariants, Card, Skeleton } from '@/shared/ui'
 
-// Temporary stub — replaced by the real student roster in #31.
-export function StudentsPage() {
-  const { t } = useTranslation()
+export async function ensureStudent(queryClient: QueryClient, id: string) {
+  try {
+    await queryClient.ensureQueryData(studentQueryOptions(id))
+  } catch (error) {
+    if (isNotFoundError(error)) throw notFound()
+    throw error
+  }
+}
+
+function ValueWell({ label, icon, children }: { label: string; icon?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Card className="rounded-2xl p-2">
+      <div className="rounded-xl bg-muted/60 p-1.5">
+        <div className="flex items-center justify-between px-2.5 py-1.5">
+          <span className="text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
+            {label}
+          </span>
+          {icon}
+        </div>
+        <div className="rounded-lg bg-card px-3 py-3 shadow-xs">{children}</div>
+      </div>
+    </Card>
+  )
+}
+
+export function StudentDetailPage({ studentId }: { studentId: string }) {
+  const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
+  const { data: student } = useSuspenseQuery(studentQueryOptions(studentId))
+
+  const formatDate = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
+    
+  const price = student.customPrice != null && student.currency
+    ? new Intl.NumberFormat(i18n.language, { style: 'currency', currency: student.currency }).format(student.customPrice)
+    : null
+
+  const getInitials = (name: string) => name.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
 
   return (
     <motion.div
       variants={container}
       initial="hidden"
       animate="visible"
-      className="flex flex-1 items-center justify-center p-6"
+      className={cn('flex flex-1 flex-col gap-6 p-4 md:p-6', student.status === 'ARCHIVED' && 'opacity-90')}
     >
-      <motion.div variants={item} className="flex flex-col items-center gap-2 text-center">
-        <Badge variant="secondary" className="rounded-full border-transparent bg-primary/10 text-primary">
-          {t('workspace.welcome.coming')}
-        </Badge>
-        <p className="max-w-prose text-sm text-muted-foreground">{t('workspace.stub.description')}</p>
+      <motion.div variants={item}>
+        <Link to="/students" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
+          <ArrowLeftIcon data-icon="inline-start" />
+          {t('students.detail.back' as any)}
+        </Link>
       </motion.div>
+
+      <motion.div variants={item} className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex items-center gap-4">
+          <Avatar size="lg" className="size-16 text-lg">
+            {student.avatarUrl && <AvatarImage src={student.avatarUrl} alt="" />}
+            <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-xl font-semibold tracking-tight md:text-2xl">{student.fullName}</h1>
+              <Badge variant="secondary" className={cn('rounded-full border-transparent', student.status === 'ACTIVE' ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground')}>
+                {student.status === 'ACTIVE' ? 'Active' : 'Archived'}
+              </Badge>
+            </div>
+            <p className="text-sm text-muted-foreground">{student.email}</p>
+          </div>
+        </div>
+        
+        <div className="flex shrink-0 items-center gap-2">
+           <Button variant="outline" disabled>Edit</Button>
+           <Button variant="destructive" disabled>Archive</Button>
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+        <motion.div variants={item}>
+          <ValueWell label={t('students.detail.price.label' as any)} icon={<BanknoteIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
+            {price ? (
+              <span className="text-2xl leading-none font-semibold tracking-tight tabular-nums">{price}</span>
+            ) : (
+              <span className="text-sm text-muted-foreground">{t('students.detail.price.empty' as any)}</span>
+            )}
+          </ValueWell>
+        </motion.div>
+
+        <motion.div variants={item}>
+          <ValueWell label={t('students.detail.meta.label' as any)}>
+            <div className="flex flex-col gap-1.5 text-sm">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-muted-foreground">{t('students.detail.meta.added' as any)}</span>
+                <span className="font-medium tabular-nums">{formatDate(student.createdAt)}</span>
+              </div>
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-muted-foreground">{t('students.detail.meta.updated' as any)}</span>
+                <span className="font-medium tabular-nums">{formatDate(student.updatedAt)}</span>
+              </div>
+            </div>
+          </ValueWell>
+        </motion.div>
+
+        <motion.div variants={item} className="sm:col-span-2">
+          <ValueWell label={t('students.detail.notes.label' as any)} icon={<FileTextIcon aria-hidden className="size-3.5 text-muted-foreground" />}>
+            {student.notes ? (
+              <p className="text-sm whitespace-pre-wrap">{student.notes}</p>
+            ) : (
+              <span className="text-sm text-muted-foreground">{t('students.detail.notes.empty' as any)}</span>
+            )}
+          </ValueWell>
+        </motion.div>
+      </div>
+    </motion.div>
+  )
+}
+
+export function StudentDetailSkeleton() {
+  return (
+    <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <Skeleton className="h-7 w-32" />
+      <div className="flex items-center gap-4">
+        <Skeleton className="size-16 rounded-full" />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-7 w-64" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4">
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl" />
+        <Skeleton className="h-28 rounded-2xl sm:col-span-2" />
+      </div>
+    </div>
+  )
+}
+
+export function StudentNotFound() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <UserXIcon className="size-5" />
+      </div>
+      <div className="flex flex-col gap-1">
+        <p className="text-sm font-medium">{t('students.detail.notFound.title' as any)}</p>
+        <p className="max-w-sm text-sm text-muted-foreground">{t('students.detail.notFound.description' as any)}</p>
+      </div>
+      <Link to="/students" className={cn(buttonVariants({ variant: 'outline' }))}>
+        <ArrowLeftIcon data-icon="inline-start" />
+        {t('students.detail.back' as any)}
+      </Link>
+    </div>
+  )
+}
+
+export function StudentLoadError() {
+  const router = useRouter()
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+      <p className="text-sm text-muted-foreground">Could not load student.</p>
+      <Button variant="outline" onClick={() => void router.invalidate()}>
+        <RefreshCwIcon data-icon="inline-start" />
+        Retry
+      </Button>
+    </div>
+  )
+}
+
+]]>
+</file>
+<file path="./src/pages/students/index.tsx">
+<![CDATA[
+import { useEffect } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
+import type { StudentStatus, RosterStudent } from '@/entities/student'
+import { useStudents } from '@/entities/student'
+import { useEntranceVariants } from '@/shared/lib'
+import { cn } from '@/shared/lib/utils'
+import { AddStudentDialog } from '@/features/student-add'
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Badge,
+  Button,
+  Card,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@/shared/ui'
+
+interface StudentsPageProps {
+  page: number
+  status?: StudentStatus
+}
+
+function StudentStatusPill({ status }: { status: StudentStatus }) {
+  const isActive = status === 'ACTIVE'
+  return (
+    <Badge
+      variant="secondary"
+      className={cn(
+        'rounded-full border-transparent',
+        isActive ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'
+      )}
+    >
+      {isActive ? 'Active' : 'Archived'}
+    </Badge>
+  )
+}
+
+function TableSkeleton() {
+  return (
+    <div className="flex flex-col gap-4">
+      {Array.from({ length: 5 }).map((_, i) => (
+        <div key={i} className="flex items-center gap-4 px-4 py-3">
+          <Skeleton className="size-8 rounded-full shrink-0" />
+          <div className="flex flex-col gap-1.5 flex-1">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-48" />
+          </div>
+          <Skeleton className="h-5 w-16 rounded-full" />
+          <Skeleton className="h-4 w-12" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function StudentsPage({ page, status }: StudentsPageProps) {
+  const { i18n } = useTranslation()
+  const navigate = useNavigate()
+  const { container, item } = useEntranceVariants()
+  
+  const queryStatus = status ?? undefined
+  const studentsQuery = useStudents(page, queryStatus)
+
+  useEffect(() => {
+    if (
+      studentsQuery.isSuccess && 
+      studentsQuery.data.content.length === 0 && 
+      studentsQuery.data.totalElements > 0 && 
+      page > 0
+    ) {
+      void navigate({ to: '/students', search: { status, page: page - 1 } as any })
+    }
+  }, [studentsQuery.isSuccess, studentsQuery.data, page, status, navigate])
+
+  const formatDate = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short' }).format(new Date(iso))
+
+  const formatPrice = (price?: number, currency?: string) => {
+    if (price == null || !currency) return '—'
+    return new Intl.NumberFormat(i18n.language, {
+      style: 'currency',
+      currency: currency,
+    }).format(price)
+  }
+
+  const getInitials = (name: string) =>
+    name.split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
+
+  const setFilter = (next: string) => {
+    void navigate({
+      to: '/students',
+      search: {
+        page: 0,
+        status: next === 'ALL' ? undefined : (next as StudentStatus),
+      } as any, 
+    })
+  }
+
+  const currentFilter = status ?? 'ALL'
+  const totalPages = studentsQuery.data?.totalPages ?? 0
+
+  // Логіка розбору помилок за ТЗ (FR-8 та 403)
+  const errorData = studentsQuery.error as any
+  const errorStatus = errorData?.response?.status
+  const errorMessage = errorData?.response?.data?.message
+  const is403 = errorStatus === 403
+  const is4xx = errorStatus >= 400 && errorStatus < 500 && errorStatus !== 403
+  const displayErrorMessage = is4xx && errorMessage ? errorMessage : 'Could not load students.'
+
+  return (
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="visible"
+      className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
+    >
+      <motion.div variants={item} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <ToggleGroup
+          value={[currentFilter]}
+          onValueChange={(val) => setFilter(val.at(0) ?? 'ALL')}
+        >
+          <ToggleGroupItem value="ALL" variant="outline" size="sm">All</ToggleGroupItem>
+          <ToggleGroupItem value="ACTIVE" variant="outline" size="sm">Active</ToggleGroupItem>
+          <ToggleGroupItem value="ARCHIVED" variant="outline" size="sm">Archived</ToggleGroupItem>
+        </ToggleGroup>
+        
+        <AddStudentDialog />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <Card className="overflow-hidden">
+          {studentsQuery.isPending && <TableSkeleton />}
+
+          {studentsQuery.isError && (
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+              {is403 ? (
+                <>
+                  <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                    <ShieldAlertIcon className="size-5" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-medium">Access Denied</p>
+                    <p className="max-w-sm text-sm text-muted-foreground">
+                      You need tutor privileges to view this roster.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">{displayErrorMessage}</p>
+                  <Button variant="outline" onClick={() => void studentsQuery.refetch()}>
+                    <RefreshCwIcon data-icon="inline-start" />
+                    Retry
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
+          {studentsQuery.isSuccess && studentsQuery.data.totalElements === 0 && (
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+              <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <UsersIcon className="size-5" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium">You don't have any students yet</p>
+                <p className="max-w-sm text-sm text-muted-foreground">
+                  Your roster is currently empty. Add a student to start tracking.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {studentsQuery.isSuccess && studentsQuery.data.content.length > 0 && (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead>Student</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Price</TableHead>
+                    <TableHead className="text-right">Added</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {studentsQuery.data.content.map((student: RosterStudent) => (
+                    <TableRow 
+                      key={student.id}
+                      className="group transition-colors hover:bg-muted/30"
+                    >
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar size="sm">
+                            {student.avatarUrl && <AvatarImage src={student.avatarUrl} alt="" />}
+                            <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
+                          </Avatar>
+                          <Link 
+                            to="/students/$studentId" 
+                            params={{ studentId: student.id } as any}
+                            className="font-medium outline-none focus-visible:underline before:absolute before:inset-0"
+                          >
+                            {student.fullName}
+                          </Link>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {student.email}
+                      </TableCell>
+                      <TableCell>
+                        <StudentStatusPill status={student.status} />
+                      </TableCell>
+                      <TableCell className="tabular-nums text-muted-foreground">
+                        {formatPrice(student.customPrice, student.currency)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {formatDate(student.createdAt)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </Card>
+      </motion.div>
+
+      {totalPages > 1 && (
+        <motion.div variants={item} className="flex items-center justify-between px-2">
+          <p className="text-xs text-muted-foreground">
+            Page {page + 1} of {totalPages}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page === 0}
+              // @ts-ignore
+              onClick={() => void navigate({ to: '/students', search: { status, page: page - 1 } as any })}
+            >
+              <ChevronLeftIcon data-icon="inline-start" />
+              Previous
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages - 1}
+              // @ts-ignore
+              onClick={() => void navigate({ to: '/students', search: { status, page: page + 1 } as any })}
+            >
+              Next
+              <ChevronRightIcon data-icon="inline-end" />
+            </Button>
+          </div>
+        </motion.div>
+      )}
     </motion.div>
   )
 }
@@ -4723,6 +5405,10 @@ import {
   SidebarTrigger,
   TooltipProvider,
 } from '@/shared/ui'
+
+// Імпортуємо наші нові кнопки
+import { ThemeToggle } from '@/shared/ui/theme-toggle'
+import { LanguageToggle } from '@/shared/ui/language-toggle'
 
 function storedSidebarStyle(): CSSProperties | undefined {
   try {
@@ -4761,9 +5447,20 @@ export function WorkspacePage() {
           >
             <SidebarTrigger className="-ml-1 text-muted-foreground" />
             <span className="text-sm font-medium">
-              {t(`workspace.sidebar.nav.${activeItem?.key ?? 'overview'}`)}
+              {/* Додали as any, щоб TS не сварився на динамічний рядок зі скріншота */}
+              {t(`workspace.sidebar.nav.${activeItem?.key ?? 'overview'}` as any)}
             </span>
-            <span className="ml-auto text-xs text-muted-foreground tabular-nums">{today}</span>
+            
+            {/* Групуємо дату та кнопки справа */}
+            <div className="ml-auto flex items-center gap-4">
+              <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline-block">
+                {today}
+              </span>
+              <div className="flex items-center gap-1">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
+            </div>
           </header>
           <Outlet />
         </SidebarInset>
@@ -5675,11 +6372,49 @@ export const Route = createFileRoute('/_authenticated/_workspace/')({
 <file path="./src/routes/_authenticated/_workspace/students.tsx">
 <![CDATA[
 import { createFileRoute } from '@tanstack/react-router'
+import { z } from 'zod'
 import { StudentsPage } from '@/pages/students'
 
-export const Route = createFileRoute('/_authenticated/_workspace/students')({
-  component: StudentsPage,
+const studentsSearchSchema = z.object({
+  page: z.number().catch(0),
+  status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
 })
+
+export const Route = createFileRoute('/_authenticated/_workspace/students')({
+  validateSearch: studentsSearchSchema,
+  component: StudentsRoute,
+})
+
+function StudentsRoute() {
+  const { page, status } = Route.useSearch()
+  return <StudentsPage page={page} status={status} />
+}
+
+]]>
+</file>
+<file path="./src/routes/_authenticated/_workspace/students_.$studentId.tsx">
+<![CDATA[
+import { createFileRoute } from '@tanstack/react-router'
+import {
+  ensureStudent,
+  StudentDetailPage,
+  StudentDetailSkeleton,
+  StudentLoadError,
+  StudentNotFound,
+} from '@/pages/student-detail'
+
+export const Route = createFileRoute('/_authenticated/_workspace/students_/$studentId')({
+  loader: ({ context, params }) => ensureStudent(context.queryClient, params.studentId),
+  pendingComponent: StudentDetailSkeleton,
+  notFoundComponent: StudentNotFound,
+  errorComponent: StudentLoadError,
+  component: StudentDetailRoute,
+})
+
+function StudentDetailRoute() {
+  const { studentId } = Route.useParams()
+  return <StudentDetailPage studentId={studentId} />
+}
 
 ]]>
 </file>
@@ -5907,7 +6642,7 @@ export const queryKeys = {
   },
   students: {
     all: ['students'] as const,
-    list: (status?: string) => ['students', { status: status ?? null }] as const,
+    list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
     detail: (id: string) => ['students', id] as const,
   },
 } as const
@@ -7703,6 +8438,16 @@ export { Textarea } from './textarea'
 export { Toggle, toggleVariants } from './toggle'
 export { ToggleGroup, ToggleGroupItem } from './toggle-group'
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './tooltip'
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from './table'
 
 ]]>
 </file>
@@ -7907,6 +8652,31 @@ function Label({ className, ...props }: React.ComponentProps<"label">) {
 }
 
 export { Label }
+
+]]>
+</file>
+<file path="./src/shared/ui/language-toggle.tsx">
+<![CDATA[
+import { LanguagesIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@/shared/ui'
+
+export function LanguageToggle() {
+  const { i18n } = useTranslation()
+
+  const toggleLanguage = () => {
+    const nextLang = i18n.language === 'uk' ? 'en' : 'uk'
+    void i18n.changeLanguage(nextLang)
+    
+    localStorage.setItem('i18nextLng', nextLang)
+  }
+
+  return (
+    <Button variant="ghost" size="icon" onClick={toggleLanguage} className="rounded-full">
+      <LanguagesIcon className="size-5" />
+    </Button>
+  )
+}
 
 ]]>
 </file>
@@ -9089,6 +9859,125 @@ export { Spinner }
 
 ]]>
 </file>
+<file path="./src/shared/ui/table.tsx">
+<![CDATA[
+import * as React from "react"
+
+import { cn } from "@/shared/lib/utils"
+
+function Table({ className, ...props }: React.ComponentProps<"table">) {
+  return (
+    <div
+      data-slot="table-container"
+      className="relative w-full overflow-x-auto"
+    >
+      <table
+        data-slot="table"
+        className={cn("w-full caption-bottom text-sm", className)}
+        {...props}
+      />
+    </div>
+  )
+}
+
+function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
+  return (
+    <thead
+      data-slot="table-header"
+      className={cn("[&_tr]:border-b", className)}
+      {...props}
+    />
+  )
+}
+
+function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+  return (
+    <tbody
+      data-slot="table-body"
+      className={cn("[&_tr:last-child]:border-0", className)}
+      {...props}
+    />
+  )
+}
+
+function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
+  return (
+    <tfoot
+      data-slot="table-footer"
+      className={cn(
+        "border-t bg-muted/50 font-medium [&>tr]:last:border-b-0",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
+  return (
+    <tr
+      data-slot="table-row"
+      className={cn(
+        "border-b transition-colors hover:bg-muted/50 has-aria-expanded:bg-muted/50 data-[state=selected]:bg-muted",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableHead({ className, ...props }: React.ComponentProps<"th">) {
+  return (
+    <th
+      data-slot="table-head"
+      className={cn(
+        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+  return (
+    <td
+      data-slot="table-cell"
+      className={cn(
+        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function TableCaption({
+  className,
+  ...props
+}: React.ComponentProps<"caption">) {
+  return (
+    <caption
+      data-slot="table-caption"
+      className={cn("mt-4 text-sm text-muted-foreground", className)}
+      {...props}
+    />
+  )
+}
+
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+}
+
+]]>
+</file>
 <file path="./src/shared/ui/textarea.tsx">
 <![CDATA[
 import * as React from "react"
@@ -9109,6 +9998,48 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
 }
 
 export { Textarea }
+
+]]>
+</file>
+<file path="./src/shared/ui/theme-toggle.tsx">
+<![CDATA[
+import { useEffect, useState } from 'react'
+import { MoonIcon, SunIcon } from 'lucide-react'
+import { Button } from '@/shared/ui'
+
+export function ThemeToggle() {
+  const [isDark, setIsDark] = useState(false)
+
+  
+  useEffect(() => {
+    setIsDark(document.documentElement.classList.contains('dark'))
+  }, [])
+
+  const toggleTheme = () => {
+    const root = document.documentElement
+    root.classList.toggle('dark')
+    const isNowDark = root.classList.contains('dark')
+    setIsDark(isNowDark)
+    
+    
+    localStorage.setItem('theme', isNowDark ? 'dark' : 'light')
+  }
+
+  
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme === 'dark') {
+      document.documentElement.classList.add('dark')
+      setIsDark(true)
+    }
+  }, [])
+
+  return (
+    <Button variant="ghost" size="icon" onClick={toggleTheme} className="rounded-full">
+      {isDark ? <SunIcon className="size-5 text-yellow-500" /> : <MoonIcon className="size-5" />}
+    </Button>
+  )
+}
 
 ]]>
 </file>

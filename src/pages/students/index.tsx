@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon, UsersIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
 import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
 import { useEntranceVariants } from '@/shared/lib'
@@ -48,18 +48,42 @@ function StudentStatusPill({ status }: { status: StudentStatus }) {
 
 function TableSkeleton() {
   return (
-    <div className="flex flex-col gap-4">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-4 py-3">
-          <Skeleton className="size-8 rounded-full shrink-0" />
-          <div className="flex flex-col gap-1.5 flex-1">
-            <Skeleton className="h-4 w-32" />
-            <Skeleton className="h-3 w-48" />
-          </div>
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-4 w-12" />
-        </div>
-      ))}
+    <div className="overflow-x-auto">
+      <Table>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead>Student</TableHead>
+            <TableHead>Email</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead>Price</TableHead>
+            <TableHead className="text-right">Added</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <TableRow key={i}>
+              <TableCell>
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-8 shrink-0 rounded-full" />
+                  <Skeleton className="h-4 w-32" />
+                </div>
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-40" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-5 w-16 rounded-full" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-16" />
+              </TableCell>
+              <TableCell className="text-right">
+                <Skeleton className="ml-auto h-4 w-20" />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
     </div>
   )
 }
@@ -110,6 +134,13 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
   const currentFilter = status ?? 'ALL'
   const totalPages = studentsQuery.data?.totalPages ?? 0
 
+  const errorData = studentsQuery.error as any
+  const errorStatus = errorData?.response?.status
+  const errorMessage = errorData?.response?.data?.message
+  const is403 = errorStatus === 403
+  const is4xx = errorStatus >= 400 && errorStatus < 500 && errorStatus !== 403
+  const displayErrorMessage = is4xx && errorMessage ? errorMessage : 'Could not load students.'
+
   return (
     <motion.div
       variants={container}
@@ -135,17 +166,41 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
           {studentsQuery.isPending && <TableSkeleton />}
 
           {studentsQuery.isError && (
-            <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
-              <p className="text-sm text-muted-foreground">Could not load students.</p>
-              <Button variant="outline" onClick={() => void studentsQuery.refetch()}>
-                <RefreshCwIcon data-icon="inline-start" />
-                Retry
-              </Button>
+            <div 
+              role="alert" 
+              aria-live="assertive" 
+              className="flex flex-col items-center justify-center gap-3 p-12 text-center"
+            >
+              {is403 ? (
+                <>
+                  <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                    <ShieldAlertIcon className="size-5" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-sm font-medium">Access Denied</p>
+                    <p className="max-w-sm text-sm text-muted-foreground">
+                      You need tutor privileges to view this roster.
+                    </p>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">{displayErrorMessage}</p>
+                  <Button variant="outline" onClick={() => void studentsQuery.refetch()}>
+                    <RefreshCwIcon data-icon="inline-start" />
+                    Retry
+                  </Button>
+                </>
+              )}
             </div>
           )}
 
           {studentsQuery.isSuccess && studentsQuery.data.totalElements === 0 && (
-            <div className="flex flex-col items-center justify-center gap-3 p-12 text-center">
+            <div 
+              role="status" 
+              aria-live="polite" 
+              className="flex flex-col items-center justify-center gap-3 p-12 text-center"
+            >
               <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                 <UsersIcon className="size-5" />
               </div>
@@ -222,7 +277,6 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
               variant="outline"
               size="sm"
               disabled={page === 0}
-              // @ts-ignore
               onClick={() => void navigate({ to: '/students', search: { status, page: page - 1 } as any })}
             >
               <ChevronLeftIcon data-icon="inline-start" />
@@ -232,7 +286,6 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
               variant="outline"
               size="sm"
               disabled={page >= totalPages - 1}
-              // @ts-ignore
               onClick={() => void navigate({ to: '/students', search: { status, page: page + 1 } as any })}
             >
               Next
