@@ -98,6 +98,22 @@ export function minutesIntoDay(instant: string | Date, timezone: string): number
   return zoned.getHours() * 60 + zoned.getMinutes()
 }
 
+/**
+ * Wall-clock 'YYYY-MM-DD' + 'HH:mm' in a zone → UTC instant.
+ * Returns null for local times that don't exist (DST spring-forward gap):
+ * TZDate resolves the gap by shifting the clock, so a round-trip mismatch
+ * means the user picked a time that never happens on that date.
+ */
+export function wallClockToInstant(dateKey: string, time: string, timezone: string): Date | null {
+  const [year, month, day] = dateKey.split('-').map(Number)
+  const [hours, minutes] = time.split(':').map(Number)
+  const zoned = new TZDate(year, month - 1, day, hours, minutes, 0, 0, timezone)
+  if (zoned.getHours() !== hours || zoned.getMinutes() !== minutes || zoned.getDate() !== day) {
+    return null
+  }
+  return new Date(zoned.getTime())
+}
+
 export function formatTime(instant: string | Date, timezone: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, {
     hour: 'numeric',

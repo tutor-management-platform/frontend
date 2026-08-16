@@ -9,5 +9,6 @@ export {
   minutesIntoDay,
   shiftAnchor,
   visibleRange,
+  wallClockToInstant,
 } from './datetime'
 export type { CalendarView, Range, WeekStart } from './datetime'

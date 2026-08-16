@@ -7,6 +7,7 @@ import {
   minutesIntoDay,
   shiftAnchor,
   visibleRange,
+  wallClockToInstant,
 } from './datetime'
 
 const WARSAW = 'Europe/Warsaw'
@@ -85,6 +86,20 @@ describe('minutesIntoDay', () => {
   it('measures wall-clock minutes in the given zone', () => {
     expect(minutesIntoDay('2026-09-01T17:00:00Z', WARSAW)).toBe(19 * 60)
     expect(minutesIntoDay('2026-09-01T17:30:00Z', 'UTC')).toBe(17 * 60 + 30)
+  })
+})
+
+describe('wallClockToInstant', () => {
+  it('converts a wall-clock date+time in a zone to a UTC instant', () => {
+    expect(wallClockToInstant('2026-09-01', '19:00', WARSAW)?.toISOString()).toBe(
+      '2026-09-01T17:00:00.000Z',
+    )
+  })
+
+  it('rejects a nonexistent local time inside the DST spring-forward gap', () => {
+    // Warsaw jumps 02:00 → 03:00 on Mar 29 2026; 02:30 never happens.
+    expect(wallClockToInstant('2026-03-29', '02:30', WARSAW)).toBeNull()
+    expect(wallClockToInstant('2026-03-29', '03:30', WARSAW)).not.toBeNull()
   })
 })
 
