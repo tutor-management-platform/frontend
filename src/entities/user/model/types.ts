@@ -8,5 +8,9 @@ export interface User {
   phone?: string
   avatarUrl?: string
   bio?: string
+  /** IANA zone (e.g. 'Europe/Warsaw') — drives all calendar time math. */
+  timezone: string
+  /** BCP-47 tag — language, time format and first day of week. Not a timezone. */
+  locale: string
   isActive: boolean
 }
