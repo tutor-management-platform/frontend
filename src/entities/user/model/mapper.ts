@@ -12,7 +12,7 @@ export function toUser(dto: UserResponse): User {
     fullName: dto.fullName,
     role: dto.role,
     phone: dto.phone ?? undefined,
-    avatarUrl: dto.avatarUrl ?? undefined,
+    avatarUrl: dto.photoUrl ?? undefined,
     bio: dto.bio ?? undefined,
     isActive: dto.isActive,
   }

@@ -6,7 +6,7 @@ const valid: UserResponse = {
   email: 'ann@example.com',
   fullName: 'Ann Tutor',
   phone: null,
-  avatarUrl: null,
+  photoUrl: null,
   bio: null,
   role: 'TUTOR',
   timezone: 'Europe/Kyiv',
@@ -17,7 +17,7 @@ const valid: UserResponse = {
 
 describe('toUser', () => {
   it('maps a valid UserResponse to a domain User', () => {
-    expect(toUser({ ...valid, phone: '+380671112233', avatarUrl: 'a.png', bio: 'Hi' })).toEqual({
+    expect(toUser({ ...valid, phone: '+380671112233', photoUrl: 'a.png', bio: 'Hi' })).toEqual({
       id: 'u1',
       email: 'ann@example.com',
       fullName: 'Ann Tutor',
