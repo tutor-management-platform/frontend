@@ -25,6 +25,8 @@ describe('toUser', () => {
       phone: '+380671112233',
       avatarUrl: 'a.png',
       bio: 'Hi',
+      timezone: 'Europe/Kyiv',
+      locale: 'uk',
       isActive: true,
     })
   })
