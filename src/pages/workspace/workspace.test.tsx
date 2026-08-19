@@ -64,10 +64,10 @@ function renderWorkspace(initialPath = '/') {
 describe('WorkspacePage', () => {
   it('renders nav: links for built sections, disabled placeholders for the rest', async () => {
     renderWorkspace()
-    for (const label of ['Overview', 'Workspaces', 'Students']) {
+    for (const label of ['Overview', 'Workspaces', 'Students', 'Schedule']) {
       expect(await screen.findByRole('link', { name: label })).toBeInTheDocument()
     }
-    for (const label of ['Homeworks', 'Schedule', 'Finances']) {
+    for (const label of ['Homeworks', 'Finances']) {
       const stub = await screen.findByRole('button', { name: label })
       expect(stub).toHaveAttribute('aria-disabled', 'true')
     }
