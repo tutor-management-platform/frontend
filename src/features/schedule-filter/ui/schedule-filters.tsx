@@ -35,7 +35,13 @@ export function ScheduleFilters({ workspaceId, onWorkspaceChange }: ScheduleFilt
         size="sm"
         className="w-full min-w-40 sm:w-auto"
       >
-        <SelectValue />
+        <SelectValue>
+          {(value: unknown) =>
+            value === ALL
+              ? t('schedule.filters.allWorkspaces')
+              : ((workspaces ?? []).find((workspace) => workspace.id === value)?.name ?? '')
+          }
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL}>{t('schedule.filters.allWorkspaces')}</SelectItem>

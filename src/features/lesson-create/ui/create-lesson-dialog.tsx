@@ -202,7 +202,11 @@ export function CreateLessonDialog({
                       onValueChange={(value) => field.handleChange(Number(value))}
                     >
                       <SelectTrigger id={field.name} className="w-full">
-                        <SelectValue />
+                        <SelectValue>
+                          {(value: unknown) =>
+                            t('schedule.create.fields.durationOption', { count: Number(value) })
+                          }
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {LESSON_DURATIONS.map((minutes) => (
@@ -229,7 +233,14 @@ export function CreateLessonDialog({
                       }
                     >
                       <SelectTrigger id={field.name} className="w-full">
-                        <SelectValue />
+                        <SelectValue>
+                          {(value: unknown) =>
+                            value === NO_WORKSPACE
+                              ? t('schedule.create.fields.noWorkspace')
+                              : ((workspaces ?? []).find((workspace) => workspace.id === value)
+                                  ?.name ?? '')
+                          }
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value={NO_WORKSPACE}>
