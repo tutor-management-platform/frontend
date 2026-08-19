@@ -17,7 +17,7 @@ export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
         throwOnError: true,
         ...skipErrorToast, // Сторінка сама обробляє 5xx помилки (FR-8)
       })
-      
+
       return {
         content: (data.content ?? []).map(toRosterStudent),
         page: data.page ?? 0,
@@ -32,7 +32,7 @@ export function studentQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.students.detail(id),
     queryFn: async () => {
-      const { data } = await getStudentRequest({ path: { id }, throwOnError: true })
+      const { data } = await getStudentRequest({ path: { tutor_student_id: id }, throwOnError: true })
       return toRosterStudent(data)
     },
   })

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { AddStudentRequest } from '@/shared/api'
-import { add as addStudentRequest, queryKeys } from '@/shared/api'
+import { addStudent as addStudentRequest, queryKeys } from '@/shared/api'
 
 export function useAddStudent() {
   const queryClient = useQueryClient()
