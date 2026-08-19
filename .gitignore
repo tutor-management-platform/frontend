@@ -33,3 +33,4 @@ src/shared/api/generated
 *.sln
 *.sw?
 .playwright-mcp/
+context.xml

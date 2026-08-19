@@ -134,6 +134,40 @@ export const uk: typeof en = {
         },
       },
     },
+    students: {
+      add: {
+        trigger: 'Додати учня',
+        title: 'Додати нового учня',
+        description: 'Введіть email учня, щоб додати його до вашого списку.',
+        fields: {
+          email: 'Email учня',
+          emailPlaceholder: 'student@example.com',
+        },
+        submit: 'Додати',
+        cancel: 'Скасувати',
+        success: 'Учня успішно додано',
+      },
+      detail: {
+        back: 'До учнів',
+        price: {
+          label: 'Індивідуальна ціна',
+          empty: 'Типова для простору',
+        },
+        notes: {
+          label: 'Нотатки',
+          empty: 'Нотаток поки немає',
+        },
+        meta: {
+          label: 'Деталі',
+          added: 'Додано',
+          updated: 'Оновлено',
+        },
+        notFound: {
+          title: 'Учня не знайдено',
+          description: 'Можливо, його було видалено, або посилання хибне.',
+        },
+      },
+    },
     schedule: {
       header: {
         today: 'Сьогодні',

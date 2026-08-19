@@ -10,7 +10,7 @@ export const queryKeys = {
   },
   students: {
     all: ['students'] as const,
-    list: (status?: string) => ['students', { status: status ?? null }] as const,
+    list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
     detail: (id: string) => ['students', id] as const,
   },
   lessons: {
