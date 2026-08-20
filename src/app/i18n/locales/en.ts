@@ -44,7 +44,7 @@ export const en = {
       welcome: {
         title: 'Welcome to Lumen',
         description:
-          'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
+            'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
         coming: 'Coming soon',
       },
       stub: {
@@ -100,7 +100,7 @@ export const en = {
         trigger: 'Archive',
         confirmTitle: 'Archive this workspace?',
         confirmDescription:
-          '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
+            '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
         confirm: 'Archive workspace',
         cancel: 'Cancel',
         success: 'Workspace archived',
@@ -228,7 +228,7 @@ export const en = {
           title: 'Student not found',
           description: 'This student may have been removed, or the link is incorrect.',
         },
+      },
     },
   },
-},
 }
