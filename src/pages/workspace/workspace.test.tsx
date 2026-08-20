@@ -20,7 +20,12 @@ import { WorkspacePage } from './index'
 const me = userResponse()
 
 function renderWorkspace(initialPath = '/') {
-  server.use(http.get('*/api/users/me', () => HttpResponse.json(me)))
+  server.use(
+    http.get('*/api/users/me', () => HttpResponse.json(me)),
+    // Мокаємо запити для нових сторінок, щоб вони рендерили пустий стан
+    http.get('*/api/workspaces', () => HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 })),
+    http.get('*/api/students', () => HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }))
+  )
 
   // Mirrors src/routes: pathless shell layout, flat section URLs.
   const rootRoute = createRootRoute({ component: Outlet })
@@ -42,7 +47,7 @@ function renderWorkspace(initialPath = '/') {
   const studentsRoute = createRoute({
     getParentRoute: () => shellRoute,
     path: '/students',
-    component: StudentsPage,
+    component: () => <StudentsPage page={0} />,
   })
   const routeTree = rootRoute.addChildren([
     shellRoute.addChildren([overviewRoute, workspacesRoute, studentsRoute]),
@@ -92,14 +97,16 @@ describe('WorkspacePage', () => {
     const students = await screen.findByRole('link', { name: 'Students' })
     await user.click(students)
 
-    expect(await screen.findByText(/under construction/i)).toBeInTheDocument()
+    // Перевіряємо реальний пустий стан StudentsPage замість стабу
+    expect(await screen.findByText(/You don't have any students yet/i)).toBeInTheDocument()
     expect(students).toHaveAttribute('data-active')
     expect(screen.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('data-active')
   })
 
   it('renders the correct section directly from a deep URL', async () => {
     renderWorkspace('/students')
-    expect(await screen.findByText(/under construction/i)).toBeInTheDocument()
+    // Перевіряємо реальний пустий стан StudentsPage замість стабу
+    expect(await screen.findByText(/You don't have any students yet/i)).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: 'Students' })).toHaveAttribute('data-active')
   })
 })

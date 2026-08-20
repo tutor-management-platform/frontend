@@ -132,5 +132,39 @@ export const en = {
         },
       },
     },
+    students: {
+      add: {
+        trigger: 'Add student',
+        title: 'Add a new student',
+        description: 'Enter the email address of the student to add them to your roster.',
+        fields: {
+          email: 'Student email',
+          emailPlaceholder: 'student@example.com',
+        },
+        submit: 'Add student',
+        cancel: 'Cancel',
+        success: 'Student added successfully',
+      },
+      detail: {
+        back: 'Back to students',
+        price: {
+          label: 'Custom lesson price',
+          empty: 'Workspace default',
+        },
+        notes: {
+          label: 'Notes',
+          empty: 'No notes yet',
+        },
+        meta: {
+          label: 'Details',
+          added: 'Added',
+          updated: 'Updated',
+        },
+        notFound: {
+          title: 'Student not found',
+          description: 'This student may have been removed, or the link is incorrect.',
+        },
+    },
   },
+}
 }
