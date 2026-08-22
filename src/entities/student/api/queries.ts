@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import {
-  getStudents as getStudentsRequest,
-  getStudent as getStudentRequest,
+  getStudents as getStudents,
+  getStudent as getStudent,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
@@ -12,7 +12,7 @@ export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
   return queryOptions({
     queryKey: queryKeys.students.list(status, page),
     queryFn: async () => {
-      const { data } = await getStudentsRequest({
+      const { data } = await getStudents({
         query: { page, size: 20, ...(status ? { status } : {}) },
         throwOnError: true,
         ...skipErrorToast, // Сторінка сама обробляє 5xx помилки (FR-8)
@@ -32,7 +32,7 @@ export function studentQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.students.detail(id),
     queryFn: async () => {
-      const { data } = await getStudentRequest({ path: { tutor_student_id: id }, throwOnError: true })
+      const { data } = await getStudent({ path: { tutor_student_id: id }, throwOnError: true })
       return toRosterStudent(data)
     },
   })

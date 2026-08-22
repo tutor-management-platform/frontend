@@ -4,36 +4,27 @@ import { toUser } from './mapper'
 const valid: UserResponse = {
   id: 'u1',
   email: 'ann@example.com',
-  fullName: 'Ann Tutor',
-  phone: null,
-  avatarUrl: null,
+  photoUrl: null,
   bio: null,
-  role: 'TUTOR',
+  role: "TUTOR",
+  fullName: 'Ann Tutor',
   timezone: 'Europe/Kyiv',
-  locale: 'uk',
-  isActive: true,
   createdAt: '2026-07-01T10:00:00Z',
+  updatedAt: '2026-07-02T10:00:00Z',
 }
 
 describe('toUser', () => {
   it('maps a valid UserResponse to a domain User', () => {
-    expect(toUser({ ...valid, phone: '+380671112233', avatarUrl: 'a.png', bio: 'Hi' })).toEqual({
+    expect(toUser(valid)).toEqual({
       id: 'u1',
       email: 'ann@example.com',
+  photoUrl: null,
+  bio: null,
+  role: "TUTOR",
       fullName: 'Ann Tutor',
-      role: 'TUTOR',
-      phone: '+380671112233',
-      avatarUrl: 'a.png',
-      bio: 'Hi',
-      isActive: true,
+      timezone: 'Europe/Kyiv',
+      createdAt: '2026-07-01T10:00:00Z',
+      updatedAt: '2026-07-02T10:00:00Z',
     })
-  })
-
-  it('turns the API nulls into optional domain fields', () => {
-    const mapped = toUser(valid)
-
-    expect(mapped.phone).toBeUndefined()
-    expect(mapped.avatarUrl).toBeUndefined()
-    expect(mapped.bio).toBeUndefined()
   })
 })

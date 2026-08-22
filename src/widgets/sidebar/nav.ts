@@ -16,7 +16,7 @@ export type NavKey =
   | 'schedule'
   | 'finances'
 
-export type NavRoute = '/' | '/workspaces' | '/students'
+export type NavRoute = '/' | '/workspaces' | '/students' | '/homeworks'
 
 interface NavItem {
   key: NavKey
@@ -32,7 +32,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'overview', icon: LayoutDashboardIcon, to: '/', exact: true },
   { key: 'workspaces', icon: FolderKanbanIcon, to: '/workspaces' },
   { key: 'students', icon: GraduationCapIcon, to: '/students' },
-  { key: 'homeworks', icon: NotebookPenIcon },
+  { key: 'homeworks', icon: NotebookPenIcon, to: '/homeworks' },
   { key: 'schedule', icon: CalendarDaysIcon },
   { key: 'finances', icon: WalletIcon },
 ]
