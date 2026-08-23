@@ -69,10 +69,10 @@ function renderWorkspace(initialPath = '/') {
 describe('WorkspacePage', () => {
   it('renders nav: links for built sections, disabled placeholders for the rest', async () => {
     renderWorkspace()
-    for (const label of ['Overview', 'Workspaces', 'Students']) {
+    for (const label of ['Overview', 'Workspaces', 'Students', 'Homeworks']) {
       expect(await screen.findByRole('link', { name: label })).toBeInTheDocument()
     }
-    for (const label of ['Homeworks', 'Schedule', 'Finances']) {
+    for (const label of ['Schedule', 'Finances']) {
       const stub = await screen.findByRole('button', { name: label })
       expect(stub).toHaveAttribute('aria-disabled', 'true')
     }
@@ -86,7 +86,7 @@ describe('WorkspacePage', () => {
 
   it('shows the current user (name + role) from /api/users/me', async () => {
     renderWorkspace()
-    expect(await screen.findByText('Ann Petrova')).toBeInTheDocument()
+    expect(await screen.findByText('John Doe')).toBeInTheDocument()
     expect(screen.getByText('Tutor')).toBeInTheDocument()
   })
 

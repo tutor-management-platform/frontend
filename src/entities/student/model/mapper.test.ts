@@ -22,8 +22,6 @@ describe('toRosterStudent', () => {
       studentId: 's1',
       fullName: 'Ivan Student',
       email: 'ivan@example.com',
-  photoUrl: null,
-  customLessonPrice: null,
       notes: 'Prefers evening lessons',
       currency: 'EUR',
       status: 'ACTIVE',
