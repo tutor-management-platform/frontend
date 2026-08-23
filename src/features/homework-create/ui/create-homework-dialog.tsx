@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form'
 import { PlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { z } from 'zod'
 import {
   Button,
   Dialog,
@@ -48,6 +49,13 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
       status: 'TODO' as HomeworkStatus,
       dueDate: '',
     },
+    validators: {
+      onChange({ value }) {
+        if (!value.title) return 'Title is required'
+        if (!value.tutorStudentId) return 'Student is required'
+        return undefined
+      },
+    },
     onSubmit: async ({ value }) => {
       try {
         await createMutation.mutateAsync({
@@ -55,7 +63,7 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
           description: value.description || undefined,
           tutorStudentId: value.tutorStudentId,
           status: value.status,
-          dueDate: value.dueDate || undefined,
+          dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
         })
         setOpen(false)
         form.reset()
@@ -108,7 +116,14 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
                       onValueChange={(value) => field.handleChange(value as string)}
                     >
                       <SelectTrigger id={field.name} className="w-full">
-                        <SelectValue placeholder="Select a student" />
+                        <span data-slot="select-value" className="flex flex-1 text-left line-clamp-1 items-center gap-1.5">
+                          {(() => {
+                            const val = field.state.value;
+                            if (!val) return <span className="text-muted-foreground">Select a student</span>;
+                            const student = studentsQuery.data?.content.find((s) => s.id === val);
+                            return student ? student.fullName : val;
+                          })()}
+                        </span>
                       </SelectTrigger>
                       <SelectContent>
                         {studentsQuery.data?.content.map((student) => (
@@ -216,13 +231,20 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
             <DialogClose render={<Button variant="outline" type="button" />}>
               Cancel
             </DialogClose>
-            <form.Subscribe selector={(state) => state.canSubmit}>
-              {(canSubmit) => (
-                <Button type="submit" disabled={!canSubmit || createMutation.isPending}>
-                  {createMutation.isPending && <Spinner data-icon="inline-start" />}
-                  Assign
-                </Button>
-              )}
+            <form.Subscribe selector={(state) => ({
+              isSubmitting: state.isSubmitting,
+              title: state.values.title,
+              tutorStudentId: state.values.tutorStudentId
+            })}>
+              {({ isSubmitting, title, tutorStudentId }) => {
+                const isValid = title.trim().length > 0 && tutorStudentId.trim().length > 0;
+                return (
+                  <Button type="submit" disabled={!isValid || isSubmitting || createMutation.isPending}>
+                    {(isSubmitting || createMutation.isPending) && <Spinner data-icon="inline-start" />}
+                    Assign
+                  </Button>
+                )
+              }}
             </form.Subscribe>
           </DialogFooter>
         </form>

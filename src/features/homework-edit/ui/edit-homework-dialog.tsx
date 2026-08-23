@@ -44,7 +44,13 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
       title: homework.title,
       description: homework.description || '',
       status: homework.status,
-      dueDate: homework.dueDate || '',
+      dueDate: homework.dueDate ? homework.dueDate.slice(0, 10) : '',
+    },
+    validators: {
+      onChange({ value }) {
+        if (!value.title) return 'Title is required'
+        return undefined
+      },
     },
     onSubmit: async ({ value }) => {
       try {
@@ -54,7 +60,7 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
             title: value.title,
             description: value.description || undefined,
             status: value.status,
-            dueDate: value.dueDate || undefined,
+            dueDate: value.dueDate ? `${value.dueDate.slice(0, 10)}T00:00:00Z` : undefined,
           },
         })
         setOpen(false)
@@ -74,7 +80,7 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
             title: homework.title,
             description: homework.description || '',
             status: homework.status,
-            dueDate: homework.dueDate || '',
+            dueDate: homework.dueDate ? homework.dueDate.slice(0, 10) : '',
           })
         }
       }}
@@ -194,13 +200,19 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
             <DialogClose render={<Button variant="outline" type="button" />}>
               Cancel
             </DialogClose>
-            <form.Subscribe selector={(state) => state.canSubmit}>
-              {(canSubmit) => (
-                <Button type="submit" disabled={!canSubmit || editMutation.isPending}>
-                  {editMutation.isPending && <Spinner data-icon="inline-start" />}
-                  Save
-                </Button>
-              )}
+            <form.Subscribe selector={(state) => ({
+              isSubmitting: state.isSubmitting,
+              title: state.values.title
+            })}>
+              {({ isSubmitting, title }) => {
+                const isValid = title.trim().length > 0;
+                return (
+                  <Button type="submit" disabled={!isValid || isSubmitting || editMutation.isPending}>
+                    {(isSubmitting || editMutation.isPending) && <Spinner data-icon="inline-start" />}
+                    Save Changes
+                  </Button>
+                )
+              }}
             </form.Subscribe>
           </DialogFooter>
         </form>

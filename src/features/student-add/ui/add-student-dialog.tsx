@@ -3,7 +3,6 @@ import { useForm } from '@tanstack/react-form'
 import { PlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import {
   Button,
   Dialog,
@@ -31,9 +30,11 @@ export function AddStudentDialog() {
   const form = useForm({
     defaultValues: { email: '' },
     validators: {
-      onChange: z.object({
-        email: z.string().trim().min(1, 'Email is required').email('Enter a valid email'),
-      }),
+      onChange({ value }) {
+        if (!value.email || !value.email.trim()) return 'Email is required'
+        if (!/^\S+@\S+\.\S+$/.test(value.email)) return 'Enter a valid email'
+        return undefined
+      },
     },
     onSubmit: async ({ value }) => {
       try {
@@ -106,13 +107,19 @@ export function AddStudentDialog() {
             <DialogClose render={<Button variant="outline" type="button" />}>
               {t('students.add.cancel')}
             </DialogClose>
-            <form.Subscribe selector={(state) => state.canSubmit}>
-              {(canSubmit) => (
-                <Button type="submit" disabled={!canSubmit || addStudent.isPending}>
-                  {addStudent.isPending && <Spinner data-icon="inline-start" />}
-                  {t('students.add.submit')}
-                </Button>
-              )}
+            <form.Subscribe selector={(state) => ({
+              isSubmitting: state.isSubmitting,
+              email: state.values.email
+            })}>
+              {({ isSubmitting, email }) => {
+                const isValid = email.trim().length > 0 && /^\S+@\S+\.\S+$/.test(email);
+                return (
+                  <Button type="submit" disabled={!isValid || isSubmitting || addStudent.isPending}>
+                    {(isSubmitting || addStudent.isPending) && <Spinner data-icon="inline-start" />}
+                    {t('students.add.submit')}
+                  </Button>
+                )
+              }}
             </form.Subscribe>
           </DialogFooter>
         </form>
