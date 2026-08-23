@@ -113,12 +113,11 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
                     >
                       <SelectTrigger id={field.name} className="w-full">
                         <span data-slot="select-value" className="flex flex-1 text-left line-clamp-1 items-center gap-1.5">
-                          {(() => {
-                            const val = field.state.value;
-                            if (!val) return <span className="text-muted-foreground">Select a workspace</span>;
-                            const workspace = workspacesQuery.data?.find((w) => w.id === val);
-                            return workspace ? workspace.name : val;
-                          })()}
+                          {!field.state.value ? (
+                            <span className="text-muted-foreground">Select a workspace</span>
+                          ) : (
+                            workspacesQuery.data?.find((w) => w.id === field.state.value)?.name || field.state.value
+                          )}
                         </span>
                       </SelectTrigger>
                       <SelectContent>

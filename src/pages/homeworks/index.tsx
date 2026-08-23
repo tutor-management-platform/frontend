@@ -63,7 +63,8 @@ function TableSkeleton({ isStudent }: { isStudent: boolean }) {
         </TableHeader>
         <TableBody>
           {Array.from({ length: 5 }).map((_, i) => (
-            <TableRow key={i}>
+            // eslint-disable-next-line @eslint-react/no-array-index-key
+            <TableRow key={`skeleton-${i}`}>
               <TableCell>
                 <Skeleton className="h-4 w-40" />
               </TableCell>
