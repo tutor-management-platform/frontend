@@ -7,6 +7,7 @@ import type { HomeworkStatus, Homework } from '@/entities/homework'
 import { useHomeworks } from '@/entities/homework'
 import { useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
+import { useSession } from '@/entities/user'
 import {
   Badge,
   Button,
@@ -46,18 +47,18 @@ function HomeworkStatusPill({ status }: { status: HomeworkStatus }) {
   )
 }
 
-function TableSkeleton() {
+function TableSkeleton({ isStudent }: { isStudent: boolean }) {
   return (
     <div className="overflow-x-auto">
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow>
             <TableHead>Title</TableHead>
-            <TableHead>Student</TableHead>
+            <TableHead>{isStudent ? 'Tutor' : 'Student'}</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Due Date</TableHead>
             <TableHead className="text-right">Created</TableHead>
-            <TableHead className="w-24 text-right">Actions</TableHead>
+            {!isStudent && <TableHead className="w-24 text-right">Actions</TableHead>}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -78,9 +79,11 @@ function TableSkeleton() {
               <TableCell className="text-right">
                 <Skeleton className="ml-auto h-4 w-24" />
               </TableCell>
-              <TableCell>
-                <Skeleton className="ml-auto h-8 w-16" />
-              </TableCell>
+              {!isStudent && (
+                <TableCell>
+                  <Skeleton className="ml-auto h-8 w-16" />
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>
@@ -94,6 +97,9 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
   const navigate = useNavigate()
   const { container, item } = useEntranceVariants()
   
+  const { data: session } = useSession()
+  const isStudent = session?.role === 'STUDENT'
+
   const queryStatus = status ?? undefined
   const homeworksQuery = useHomeworks({ page, status: queryStatus })
 
@@ -145,17 +151,19 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
           <ToggleGroupItem value="COMPLETED" variant="outline" size="sm">Completed</ToggleGroupItem>
         </ToggleGroup>
         
-        <CreateHomeworkDialog>
-          <Button size="sm">
-            <PlusIcon data-icon="inline-start" />
-            Add Homework
-          </Button>
-        </CreateHomeworkDialog>
+        {!isStudent && (
+          <CreateHomeworkDialog>
+            <Button size="sm">
+              <PlusIcon data-icon="inline-start" />
+              Add Homework
+            </Button>
+          </CreateHomeworkDialog>
+        )}
       </motion.div>
 
       <motion.div variants={item}>
         <Card className="overflow-hidden">
-          {homeworksQuery.isPending && <TableSkeleton />}
+          {homeworksQuery.isPending && <TableSkeleton isStudent={isStudent} />}
 
           {isError && (
             <div 
@@ -183,7 +191,9 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
               <div className="flex flex-col gap-1">
                 <p className="text-sm font-medium">No homeworks found</p>
                 <p className="max-w-sm text-sm text-muted-foreground">
-                  You haven't assigned any homeworks yet.
+                  {isStudent 
+                    ? "You don't have any homeworks yet."
+                    : "You haven't assigned any homeworks yet."}
                 </p>
               </div>
             </div>
@@ -195,11 +205,11 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
                 <TableHeader className="bg-muted/50">
                   <TableRow>
                     <TableHead>Title</TableHead>
-                    <TableHead>Student</TableHead>
+                    <TableHead>{isStudent ? 'Tutor' : 'Student'}</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead className="text-right">Created</TableHead>
-                    <TableHead className="w-24 text-right">Actions</TableHead>
+                    {!isStudent && <TableHead className="w-24 text-right">Actions</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -223,12 +233,14 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
                       <TableCell className="text-right tabular-nums text-muted-foreground">
                         {formatDate(homework.createdAt)}
                       </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                          <EditHomeworkDialog homework={homework} />
-                          <DeleteHomeworkDialog homework={homework} />
-                        </div>
-                      </TableCell>
+                      {!isStudent && (
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                            <EditHomeworkDialog homework={homework} />
+                            <DeleteHomeworkDialog homework={homework} />
+                          </div>
+                        </TableCell>
+                      )}
                     </TableRow>
                   ))}
                 </TableBody>
