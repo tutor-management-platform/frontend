@@ -1,13 +1,13 @@
 import type { HomeworkStatus } from '@/shared/api'
 
-export type Homework = {
+export interface Homework {
   id: string
-  tutorStudentId: string
-  studentName: string | undefined
+  workspaceId: string
   title: string
-  description: string | undefined
-  dueDate: string | undefined
+  description: string
+  dueDate?: string
   status: HomeworkStatus
+  workspaceName?: string
   createdAt: string
   updatedAt: string
 }

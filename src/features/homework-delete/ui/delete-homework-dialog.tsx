@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Trash2Icon } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 
 import {
   Button,
@@ -35,11 +34,11 @@ export function DeleteHomeworkDialog({ homework, children }: DeleteHomeworkDialo
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          children || (
+          (children || (
             <Button variant="ghost" size="icon" className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive">
               <Trash2Icon className="size-4" />
             </Button>
-          )
+          )) as React.ReactElement
         }
       />
       <DialogContent className="sm:max-w-[425px]">

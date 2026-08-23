@@ -10,7 +10,9 @@ const valid: UserResponse = {
   fullName: 'Ann Tutor',
   timezone: 'Europe/Kyiv',
   createdAt: '2026-07-01T10:00:00Z',
-  updatedAt: '2026-07-02T10:00:00Z',
+  phone: null,
+  locale: 'en',
+  isActive: true,
 }
 
 describe('toUser', () => {

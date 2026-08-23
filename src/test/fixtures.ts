@@ -25,16 +25,17 @@ export function userResponse(overrides: Partial<UserResponse> = {}): UserRespons
   return {
     id: UUID.user,
     email: 'ann@example.com',
-    fullName: 'Ann Petrova',
-    phone: null,
-    bio: null,
+    fullName: 'John Doe',
+    phone: '+1234567890',
+    photoUrl: null,
+    bio: 'Experienced tutor',
     role: 'TUTOR',
     timezone: 'Europe/Kyiv',
     locale: 'uk',
     isActive: true,
     createdAt: '2026-07-01T10:00:00Z',
     ...overrides,
-  }
+  } as UserResponse
 }
 
 export function workspaceResponse(overrides: Partial<WorkspaceResponse> = {}): WorkspaceResponse {
@@ -76,7 +77,7 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
     createdAt: '2026-07-01T10:00:00Z',
     updatedAt: '2026-07-02T10:00:00Z',
     ...overrides,
-  }
+  } as StudentResponse
 }
 
 export function pageResponse<T>(content: T[]) {

@@ -7,8 +7,7 @@ export function useEditHomework() {
 
   return useMutation({
     mutationFn: async (data: Parameters<typeof updateHomework>[0]) => {
-      const { data: response, error } = await updateHomework(data)
-      if (error) throw error
+      const { data: response } = await updateHomework({ ...data, throwOnError: true })
       return response
     },
     onSuccess: () => {

@@ -1,5 +1,4 @@
 import type { StudentResponse } from '@/shared/api'
-import { toAmount } from '@/shared/lib'
 import type { RosterStudent } from './types'
 
 // wire → domain boundary, same contract as `toUser`/`toWorkspace`: the generated

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon, BookOpenIcon, PlusIcon } from 'lucide-react'
 import type { HomeworkStatus, Homework } from '@/entities/homework'
 import { useHomeworks } from '@/entities/homework'
@@ -54,7 +54,7 @@ function TableSkeleton({ isStudent }: { isStudent: boolean }) {
         <TableHeader className="bg-muted/50">
           <TableRow>
             <TableHead>Title</TableHead>
-            <TableHead>{isStudent ? 'Tutor' : 'Student'}</TableHead>
+            <TableHead>Workspace</TableHead>
             <TableHead>Status</TableHead>
             <TableHead>Due Date</TableHead>
             <TableHead className="text-right">Created</TableHead>
@@ -205,7 +205,7 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
                 <TableHeader className="bg-muted/50">
                   <TableRow>
                     <TableHead>Title</TableHead>
-                    <TableHead>{isStudent ? 'Tutor' : 'Student'}</TableHead>
+                    <TableHead>Workspace</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Due Date</TableHead>
                     <TableHead className="text-right">Created</TableHead>
@@ -222,7 +222,7 @@ export function HomeworksPage({ page, status }: HomeworksPageProps) {
                         <span className="font-medium">{homework.title}</span>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {homework.studentName || '—'}
+                        {homework.workspaceName || '—'}
                       </TableCell>
                       <TableCell>
                         <HomeworkStatusPill status={homework.status} />

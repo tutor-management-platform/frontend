@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { Edit2Icon } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 import {
   Button,
   Dialog,
@@ -35,7 +33,6 @@ interface EditHomeworkDialogProps {
 }
 
 export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogProps) {
-  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const editMutation = useEditHomework()
 
@@ -87,17 +84,17 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
     >
       <DialogTrigger
         render={
-          children || (
+          (children || (
             <Button variant="ghost" size="icon" className="size-8">
               <Edit2Icon className="size-4" />
             </Button>
-          )
+          )) as React.ReactElement
         }
       />
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Edit Homework</DialogTitle>
-          <DialogDescription>Update homework details for {homework.studentName || 'this student'}.</DialogDescription>
+          <DialogDescription>Update homework details for {homework.workspaceName || 'this workspace'}.</DialogDescription>
         </DialogHeader>
         <form
           noValidate

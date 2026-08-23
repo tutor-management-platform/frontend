@@ -1,9 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
 import { PlusIcon } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
-import { z } from 'zod'
 import {
   Button,
   Dialog,
@@ -27,7 +24,7 @@ import {
   Spinner,
   Textarea,
 } from '@/shared/ui'
-import { useStudents } from '@/entities/student'
+import { useWorkspaces } from '@/entities/workspace'
 import { useCreateHomework } from '../api/mutations'
 import type { HomeworkStatus } from '@/entities/homework'
 
@@ -36,23 +33,22 @@ interface CreateHomeworkDialogProps {
 }
 
 export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
-  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const createMutation = useCreateHomework()
-  const studentsQuery = useStudents(0)
+  const workspacesQuery = useWorkspaces('ACTIVE')
 
   const form = useForm({
     defaultValues: {
       title: '',
       description: '',
-      tutorStudentId: '',
+      workspaceId: '',
       status: 'TODO' as HomeworkStatus,
       dueDate: '',
     },
     validators: {
       onChange({ value }) {
         if (!value.title) return 'Title is required'
-        if (!value.tutorStudentId) return 'Student is required'
+        if (!value.workspaceId) return 'Workspace is required'
         return undefined
       },
     },
@@ -60,8 +56,8 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
       try {
         await createMutation.mutateAsync({
           title: value.title,
-          description: value.description || undefined,
-          tutorStudentId: value.tutorStudentId,
+          description: value.description || '',
+          workspaceId: value.workspaceId,
           status: value.status,
           dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
         })
@@ -83,18 +79,18 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
     >
       <DialogTrigger
         render={
-          children || (
+          (children || (
             <Button size="sm">
               <PlusIcon data-icon="inline-start" />
               Add Homework
             </Button>
-          )
+          )) as React.ReactElement
         }
       />
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Add Homework</DialogTitle>
-          <DialogDescription>Assign a new homework to a student.</DialogDescription>
+          <DialogDescription>Assign a new homework to a workspace.</DialogDescription>
         </DialogHeader>
         <form
           noValidate
@@ -105,12 +101,12 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
           }}
         >
           <FieldGroup>
-            <form.Field name="tutorStudentId">
+            <form.Field name="workspaceId">
               {(field) => {
                 const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0
                 return (
                   <Field data-invalid={invalid || undefined}>
-                    <FieldLabel htmlFor={field.name}>Student</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Workspace</FieldLabel>
                     <Select
                       value={field.state.value}
                       onValueChange={(value) => field.handleChange(value as string)}
@@ -119,16 +115,16 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
                         <span data-slot="select-value" className="flex flex-1 text-left line-clamp-1 items-center gap-1.5">
                           {(() => {
                             const val = field.state.value;
-                            if (!val) return <span className="text-muted-foreground">Select a student</span>;
-                            const student = studentsQuery.data?.content.find((s) => s.id === val);
-                            return student ? student.fullName : val;
+                            if (!val) return <span className="text-muted-foreground">Select a workspace</span>;
+                            const workspace = workspacesQuery.data?.find((w) => w.id === val);
+                            return workspace ? workspace.name : val;
                           })()}
                         </span>
                       </SelectTrigger>
                       <SelectContent>
-                        {studentsQuery.data?.content.map((student) => (
-                          <SelectItem key={student.id} value={student.id}>
-                            {student.fullName}
+                        {workspacesQuery.data?.map((workspace) => (
+                          <SelectItem key={workspace.id} value={workspace.id}>
+                            {workspace.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -234,10 +230,10 @@ export function CreateHomeworkDialog({ children }: CreateHomeworkDialogProps) {
             <form.Subscribe selector={(state) => ({
               isSubmitting: state.isSubmitting,
               title: state.values.title,
-              tutorStudentId: state.values.tutorStudentId
+              workspaceId: state.values.workspaceId
             })}>
-              {({ isSubmitting, title, tutorStudentId }) => {
-                const isValid = title.trim().length > 0 && tutorStudentId.trim().length > 0;
+              {({ isSubmitting, title, workspaceId }) => {
+                const isValid = title.trim().length > 0 && workspaceId.trim().length > 0;
                 return (
                   <Button type="submit" disabled={!isValid || isSubmitting || createMutation.isPending}>
                     {(isSubmitting || createMutation.isPending) && <Spinner data-icon="inline-start" />}
