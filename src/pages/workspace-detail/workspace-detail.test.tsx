@@ -12,7 +12,7 @@ import {
 import { http, HttpResponse } from 'msw'
 import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
-import { workspaceResponse } from '@/test/fixtures'
+import { pageResponse, userResponse, workspaceResponse } from '@/test/fixtures'
 import {
   ensureWorkspace,
   WorkspaceDetailPage,
@@ -61,6 +61,9 @@ function renderDetail(
       }
       return HttpResponse.json(state.workspace)
     }),
+    http.get('*/api/users/me', () => HttpResponse.json(userResponse())),
+    http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([]))),
+    http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
   )
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })

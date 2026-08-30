@@ -61,7 +61,8 @@ function TableSkeleton() {
         </TableHeader>
         <TableBody>
           {Array.from({ length: 5 }).map((_, i) => (
-            <TableRow key={i}>
+            // eslint-disable-next-line @eslint-react/no-array-index-key
+            <TableRow key={`skeleton-${i}`}>
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Skeleton className="size-8 shrink-0 rounded-full" />

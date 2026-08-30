@@ -1,6 +1,6 @@
 import type { StudentResponse } from '@/shared/api'
-import { toAmount } from '@/shared/lib'
 import type { RosterStudent } from './types'
+import { toAmount } from '@/shared/lib'
 
 // wire → domain boundary, same contract as `toUser`/`toWorkspace`: the generated
 // Zod response validator guarantees the shape, so this only maps nullable fields

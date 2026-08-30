@@ -13,6 +13,11 @@ export const queryKeys = {
     list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
     detail: (id: string) => ['students', id] as const,
   },
+  homework: {
+    all: ['homework'] as const,
+    list: (params: Record<string, unknown> = {}) =>
+      [...queryKeys.homework.all, 'list', params] as const,
+  },
   lessons: {
     all: ['lessons'] as const,
     // The visible window is part of the key: navigating back to an already

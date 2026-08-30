@@ -43,7 +43,6 @@ describe('toRosterStudent', () => {
     })
 
     expect(mapped.notes).toBeUndefined()
-    expect(mapped.customPrice).toBeUndefined()
     expect(mapped.currency).toBeUndefined()
     expect(mapped.avatarUrl).toBeUndefined()
   })

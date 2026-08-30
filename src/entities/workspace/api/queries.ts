@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import {
-  getWorkspace as getWorkspaceRequest,
-  getWorkspaces as getWorkspacesRequest,
+  getWorkspace,
+  getWorkspaces,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
@@ -16,7 +16,7 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
   return queryOptions({
     queryKey: queryKeys.workspaces.list(status),
     queryFn: async () => {
-      const { data } = await getWorkspacesRequest({
+      const { data } = await getWorkspaces({
         query: status ? { status } : undefined,
         throwOnError: true,
         ...skipErrorToast,
@@ -31,7 +31,7 @@ export function workspaceQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.workspaces.detail(id),
     queryFn: async () => {
-      const { data } = await getWorkspaceRequest({
+      const { data } = await getWorkspace({
         path: { workspace_id: id },
         throwOnError: true,
         ...skipErrorToast,

@@ -11,6 +11,7 @@ import { isNotFoundError } from '@/shared/api'
 import { useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import { Button, buttonVariants, Card, Skeleton } from '@/shared/ui'
+import { HomeworksPage } from '@/pages/homeworks'
 
 // Shared loader for the detail route (and its test). Only an unknown/foreign id
 // (403/404) becomes a not-found page; every other failure propagates to the
@@ -134,6 +135,10 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
           </ValueWell>
         </motion.div>
       </div>
+
+      <motion.div variants={item} className="mt-4">
+        <HomeworksPage workspaceId={workspaceId} />
+      </motion.div>
     </motion.div>
   )
 }
