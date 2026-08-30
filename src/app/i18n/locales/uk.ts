@@ -134,6 +134,70 @@ export const uk: typeof en = {
         },
       },
     },
+    schedule: {
+      header: {
+        today: 'Сьогодні',
+        previous: 'Попередній період',
+        next: 'Наступний період',
+      },
+      view: {
+        day: 'День',
+        week: 'Тиждень',
+        month: 'Місяць',
+      },
+      filters: {
+        workspace: 'Простір',
+        allWorkspaces: 'Усі простори',
+      },
+      grid: {
+        more: 'ще {{count}}',
+        allDay: 'Уроки',
+        noTitle: 'Урок',
+        nowLine: 'Поточний час',
+      },
+      empty: {
+        title: 'У цьому періоді немає уроків',
+        cta: 'Додати урок',
+      },
+      error: {
+        title: 'Не вдалося завантажити уроки',
+        retry: 'Спробувати ще раз',
+      },
+      create: {
+        trigger: 'Додати урок',
+        title: 'Новий урок',
+        description: 'Час вводиться у вашому часовому поясі ({{timezone}}).',
+        fields: {
+          date: 'Дата',
+          time: 'Початок',
+          duration: 'Тривалість',
+          durationOption: '{{count}} хв',
+          workspace: 'Простір',
+          noWorkspace: 'Без простору',
+          title: 'Назва',
+          titlePlaceholder: 'Past simple',
+          description: 'Опис',
+          descriptionPlaceholder: 'Про що цей урок?',
+          meetingUrl: 'Посилання на зустріч',
+          meetingUrlPlaceholder: 'https://meet.example.com/…',
+          price: 'Ціна',
+          currency: 'Валюта',
+        },
+        priceFromWorkspace: 'Ціна візьметься з простору: {{price}}',
+        submit: 'Створити урок',
+        cancel: 'Скасувати',
+        success: 'Урок створено',
+        errors: {
+          dateRequired: 'Оберіть дату.',
+          timeRequired: 'Оберіть час початку.',
+          titleMax: 'Назва має бути не довшою за 255 символів.',
+          meetingUrlInvalid: 'Введіть коректне посилання.',
+          priceInvalid: 'Ціна має бути додатним числом.',
+          priceNeedsCurrency: 'Ціна і валюта — лише разом.',
+          nonexistentTime: 'Такого часу в цю дату не існує (переведення годинника).',
+        },
+      },
+    },
     students: {
       add: {
         trigger: 'Додати учня',
@@ -168,5 +232,6 @@ export const uk: typeof en = {
         },
       },
     },
-  }, 
+  }
 }
+

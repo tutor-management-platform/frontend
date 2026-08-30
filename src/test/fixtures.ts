@@ -1,4 +1,5 @@
 import type {
+  LessonResponse,
   StudentResponse,
   UserResponse,
   WorkspaceResponse,
@@ -19,6 +20,7 @@ export const UUID = {
   newWorkspace: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
   rosterEntry: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   student: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+  lesson: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -71,13 +73,34 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
     studentId: UUID.student,
     fullName: 'Ivan Student',
     email: 'ivan@example.com',
+    photoUrl: null,
     notes: null,
+    customLessonPrice: null,
     currency: null,
     status: 'ACTIVE',
     createdAt: '2026-07-01T10:00:00Z',
     updatedAt: '2026-07-02T10:00:00Z',
     ...overrides,
   } as StudentResponse
+}
+
+export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonResponse {
+  return {
+    id: UUID.lesson,
+    tutorId: UUID.user,
+    workspaceId: null,
+    title: null,
+    description: null,
+    meetingUrl: null,
+    scheduledStart: '2026-09-01T17:00:00Z',
+    durationMinutes: 60,
+    status: 'SCHEDULED',
+    price: null,
+    currency: null,
+    createdAt: '2026-08-16T10:00:00Z',
+    updatedAt: '2026-08-16T10:00:00Z',
+    ...overrides,
+  }
 }
 
 export function pageResponse<T>(content: T[]) {

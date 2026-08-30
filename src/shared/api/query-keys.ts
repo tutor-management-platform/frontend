@@ -18,4 +18,11 @@ export const queryKeys = {
     list: (params: Record<string, unknown> = {}) =>
       [...queryKeys.homework.all, 'list', params] as const,
   },
+  lessons: {
+    all: ['lessons'] as const,
+    // The visible window is part of the key: navigating back to an already
+    // fetched period serves instantly from cache.
+    range: (from: string, to: string, status?: string, workspaceId?: string) =>
+      ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
+  },
 } as const

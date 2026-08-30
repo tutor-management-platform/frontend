@@ -1,0 +1,35 @@
+import { queryOptions, useQuery } from '@tanstack/react-query'
+import { getLessons as getLessonsRequest, queryKeys, skipErrorToast } from '@/shared/api'
+import { toLesson } from '../model/mapper'
+
+export interface LessonsFilter {
+  /** UTC ISO, inclusive. */
+  from: string
+  /** UTC ISO, exclusive. */
+  to: string
+  /** Plumbed through for when the backend grows more statuses; no UI yet. */
+  status?: 'SCHEDULED'
+  workspaceId?: string
+}
+
+// The calendar owns its error UI (inline retry), so the global toast is skipped.
+export function lessonsQueryOptions({ from, to, status, workspaceId }: LessonsFilter) {
+  return queryOptions({
+    queryKey: queryKeys.lessons.range(from, to, status, workspaceId),
+    queryFn: async () => {
+      const { data } = await getLessonsRequest({
+        query: { from, to, status, workspaceId },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
+      return data.map(toLesson)
+    },
+    // Lessons change rarely mid-session; 30s keeps view switching snappy
+    // without going stale for long.
+    staleTime: 30_000,
+  })
+}
+
+export function useLessons(filter: LessonsFilter) {
+  return useQuery(lessonsQueryOptions(filter))
+}
