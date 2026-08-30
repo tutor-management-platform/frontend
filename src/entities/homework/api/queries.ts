@@ -18,7 +18,7 @@ export function useHomeworks(options: GetHomeworksOptions = {}) {
       queryFn: async ({ signal }) => {
         const { data, error } = await getHomeworksRequest({
           query: {
-            workspace_id: options.workspaceId,
+            workspaceId: options.workspaceId,
             status: options.status,
             page: options.page ?? 0,
             size: options.size ?? 20,

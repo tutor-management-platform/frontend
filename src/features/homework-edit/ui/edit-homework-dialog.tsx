@@ -94,7 +94,7 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>Edit Homework</DialogTitle>
-          <DialogDescription>Update homework details for {homework.workspaceName || 'this workspace'}.</DialogDescription>
+          <DialogDescription>Update homework details for this workspace.</DialogDescription>
         </DialogHeader>
         <form
           noValidate
