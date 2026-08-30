@@ -7,7 +7,6 @@ export interface Homework {
   description: string
   dueDate?: string
   status: HomeworkStatus
-  workspaceName?: string
   createdAt: string
   updatedAt: string
 }

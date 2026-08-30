@@ -4,7 +4,6 @@ import {
   FolderKanbanIcon,
   GraduationCapIcon,
   LayoutDashboardIcon,
-  NotebookPenIcon,
   WalletIcon,
 } from 'lucide-react'
 
@@ -12,11 +11,10 @@ export type NavKey =
   | 'overview'
   | 'workspaces'
   | 'students'
-  | 'homeworks'
   | 'schedule'
   | 'finances'
 
-export type NavRoute = '/' | '/workspaces' | '/students' | '/homeworks'
+export type NavRoute = '/' | '/workspaces' | '/students'
 
 interface NavItem {
   key: NavKey
@@ -32,7 +30,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'overview', icon: LayoutDashboardIcon, to: '/', exact: true },
   { key: 'workspaces', icon: FolderKanbanIcon, to: '/workspaces' },
   { key: 'students', icon: GraduationCapIcon, to: '/students' },
-  { key: 'homeworks', icon: NotebookPenIcon, to: '/homeworks' },
   { key: 'schedule', icon: CalendarDaysIcon },
   { key: 'finances', icon: WalletIcon },
 ]

@@ -69,7 +69,7 @@ function renderWorkspace(initialPath = '/') {
 describe('WorkspacePage', () => {
   it('renders nav: links for built sections, disabled placeholders for the rest', async () => {
     renderWorkspace()
-    for (const label of ['Overview', 'Workspaces', 'Students', 'Homeworks']) {
+    for (const label of ['Overview', 'Workspaces', 'Students']) {
       expect(await screen.findByRole('link', { name: label })).toBeInTheDocument()
     }
     for (const label of ['Schedule', 'Finances']) {
