@@ -18,6 +18,33 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
   })
 }
 
+// Node 22+ exposes its own global `localStorage`, inert unless the process was
+// started with a valid `--localstorage-file`. In the jsdom environment `window`
+// IS `globalThis`, so that inert object shadows jsdom's Storage and any bare
+// `localStorage.getItem(...)` in a component throws. Install an in-memory
+// Storage when the global one has no working API.
+function createMemoryStorage(): Storage {
+  const entries = new Map<string, string>()
+  return {
+    get length() {
+      return entries.size
+    },
+    key: (index: number) => [...entries.keys()][index] ?? null,
+    getItem: (key: string) => entries.get(key) ?? null,
+    setItem: (key: string, value: string) => void entries.set(key, String(value)),
+    removeItem: (key: string) => void entries.delete(key),
+    clear: () => entries.clear(),
+  }
+}
+
+if (typeof globalThis.localStorage?.getItem !== 'function') {
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: createMemoryStorage(),
+    configurable: true,
+    writable: true,
+  })
+}
+
 beforeAll(async () => {
   server.listen({ onUnhandledRequest: 'warn' })
   // Deterministic locale in tests regardless of the runner's navigator language.
@@ -26,5 +53,6 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup()
   server.resetHandlers()
+  localStorage.clear()
 })
 afterAll(() => server.close())
