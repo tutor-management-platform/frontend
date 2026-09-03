@@ -18,6 +18,10 @@ src/routeTree.gen.ts
 src/shared/api/generated
 .tanstack
 
+# Agent config — skills are shared, local machine state is not
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -30,3 +34,4 @@ src/shared/api/generated
 *.sw?
 .playwright-mcp/
 context.xml
+docs/

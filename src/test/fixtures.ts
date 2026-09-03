@@ -1,4 +1,5 @@
 import type {
+  LessonResponse,
   StudentResponse,
   UserResponse,
   WorkspaceResponse,
@@ -19,23 +20,24 @@ export const UUID = {
   newWorkspace: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
   rosterEntry: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   student: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+  lesson: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
   return {
     id: UUID.user,
     email: 'ann@example.com',
-    fullName: 'Ann Petrova',
-    phone: null,
-    avatarUrl: null,
-    bio: null,
+    fullName: 'John Doe',
+    phone: '+1234567890',
+    photoUrl: null,
+    bio: 'Experienced tutor',
     role: 'TUTOR',
     timezone: 'Europe/Kyiv',
     locale: 'uk',
     isActive: true,
     createdAt: '2026-07-01T10:00:00Z',
     ...overrides,
-  }
+  } as UserResponse
 }
 
 export function workspaceResponse(overrides: Partial<WorkspaceResponse> = {}): WorkspaceResponse {
@@ -71,13 +73,32 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
     studentId: UUID.student,
     fullName: 'Ivan Student',
     email: 'ivan@example.com',
-    avatarUrl: null,
+    photoUrl: null,
     notes: null,
-    customPrice: null,
+    customLessonPrice: null,
     currency: null,
     status: 'ACTIVE',
     createdAt: '2026-07-01T10:00:00Z',
     updatedAt: '2026-07-02T10:00:00Z',
+    ...overrides,
+  } as StudentResponse
+}
+
+export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonResponse {
+  return {
+    id: UUID.lesson,
+    tutorId: UUID.user,
+    workspaceId: null,
+    title: null,
+    description: null,
+    meetingUrl: null,
+    scheduledStart: '2026-09-01T17:00:00Z',
+    durationMinutes: 60,
+    status: 'SCHEDULED',
+    price: null,
+    currency: null,
+    createdAt: '2026-08-16T10:00:00Z',
+    updatedAt: '2026-08-16T10:00:00Z',
     ...overrides,
   }
 }

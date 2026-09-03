@@ -44,7 +44,7 @@ export const en = {
       welcome: {
         title: 'Welcome to Lumen',
         description:
-          'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
+            'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
         coming: 'Coming soon',
       },
       stub: {
@@ -100,7 +100,7 @@ export const en = {
         trigger: 'Archive',
         confirmTitle: 'Archive this workspace?',
         confirmDescription:
-          '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
+            '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
         confirm: 'Archive workspace',
         cancel: 'Cancel',
         success: 'Workspace archived',
@@ -129,6 +129,70 @@ export const en = {
           nameMax: 'Name must be 255 characters or fewer.',
           descriptionMax: 'Description must be 2000 characters or fewer.',
           priceInvalid: 'Price must be a positive number.',
+        },
+      },
+    },
+    schedule: {
+      header: {
+        today: 'Today',
+        previous: 'Previous period',
+        next: 'Next period',
+      },
+      view: {
+        day: 'Day',
+        week: 'Week',
+        month: 'Month',
+      },
+      filters: {
+        workspace: 'Workspace',
+        allWorkspaces: 'All workspaces',
+      },
+      grid: {
+        more: '+{{count}} more',
+        allDay: 'Lessons',
+        noTitle: 'Lesson',
+        nowLine: 'Current time',
+      },
+      empty: {
+        title: 'No lessons in this period',
+        cta: 'Add lesson',
+      },
+      error: {
+        title: 'Could not load lessons',
+        retry: 'Retry',
+      },
+      create: {
+        trigger: 'Add lesson',
+        title: 'New lesson',
+        description: 'Time is entered in your timezone ({{timezone}}).',
+        fields: {
+          date: 'Date',
+          time: 'Start time',
+          duration: 'Duration',
+          durationOption: '{{count}} min',
+          workspace: 'Workspace',
+          noWorkspace: 'No workspace',
+          title: 'Title',
+          titlePlaceholder: 'Past simple',
+          description: 'Description',
+          descriptionPlaceholder: 'What is this lesson about?',
+          meetingUrl: 'Meeting link',
+          meetingUrlPlaceholder: 'https://meet.example.com/…',
+          price: 'Price',
+          currency: 'Currency',
+        },
+        priceFromWorkspace: 'Price will come from the workspace: {{price}}',
+        submit: 'Create lesson',
+        cancel: 'Cancel',
+        success: 'Lesson created',
+        errors: {
+          dateRequired: 'Pick a date.',
+          timeRequired: 'Pick a start time.',
+          titleMax: 'Title must be 255 characters or fewer.',
+          meetingUrlInvalid: 'Enter a valid link.',
+          priceInvalid: 'Price must be a positive number.',
+          priceNeedsCurrency: 'Price and currency go together.',
+          nonexistentTime: 'This time does not exist on that date (clocks jump forward).',
         },
       },
     },
@@ -164,7 +228,7 @@ export const en = {
           title: 'Student not found',
           description: 'This student may have been removed, or the link is incorrect.',
         },
+      },
     },
   },
-}
 }

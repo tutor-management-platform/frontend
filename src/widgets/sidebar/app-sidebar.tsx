@@ -20,6 +20,7 @@ import {
 import { NAV_ITEMS } from './nav'
 import { SidebarResizeHandle } from './sidebar-resize-handle'
 import { SidebarUser } from './sidebar-user'
+import { useSession } from '@/entities/user'
 
 // Critically damped (DESIGN.md §1.7): the pill was clicked, not thrown — no overshoot.
 const indicatorSpring = { type: 'spring', visualDuration: 0.3, bounce: 0 } as const
@@ -29,9 +30,12 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   const reducedMotion = useReducedMotion() ?? false
   const { container, item } = useEntranceVariants()
   // Route-driven active state. Section items match fuzzily so nested pages
+  // Route-driven active state. Section items match fuzzily so nested pages
   // (/workspaces/$id) keep their section lit; items flagged `exact` (Overview)
   // match exactly. The exact/fuzzy rule lives on the nav model (nav.ts).
   const matchRoute = useMatchRoute()
+  const { data: session } = useSession()
+  const isStudent = session?.role === 'STUDENT'
 
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -56,6 +60,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
             <motion.div variants={container} initial="hidden" animate="visible">
               <SidebarMenu className="gap-1">
                 {NAV_ITEMS.map(({ key, icon: Icon, to, exact }) => {
+                  if (key === 'students' && isStudent) return null
                   const label = t(`workspace.sidebar.nav.${key}`)
                   const isActive = to ? Boolean(matchRoute({ to, fuzzy: !exact })) : false
                   return (

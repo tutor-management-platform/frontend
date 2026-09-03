@@ -1,6 +1,6 @@
 import type { StudentResponse } from '@/shared/api'
-import { toAmount } from '@/shared/lib'
 import type { RosterStudent } from './types'
+import { toAmount } from '@/shared/lib'
 
 // wire → domain boundary, same contract as `toUser`/`toWorkspace`: the generated
 // Zod response validator guarantees the shape, so this only maps nullable fields
@@ -11,9 +11,9 @@ export function toRosterStudent(dto: StudentResponse): RosterStudent {
     studentId: dto.studentId,
     fullName: dto.fullName,
     email: dto.email,
-    avatarUrl: dto.avatarUrl ?? undefined,
+    avatarUrl: dto.photoUrl ?? undefined,
     notes: dto.notes ?? undefined,
-    customPrice: toAmount(dto.customPrice),
+    customPrice: toAmount(dto.customLessonPrice),
     currency: dto.currency ?? undefined,
     status: dto.status,
     createdAt: dto.createdAt,

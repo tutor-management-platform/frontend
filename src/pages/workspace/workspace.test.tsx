@@ -69,10 +69,10 @@ function renderWorkspace(initialPath = '/') {
 describe('WorkspacePage', () => {
   it('renders nav: links for built sections, disabled placeholders for the rest', async () => {
     renderWorkspace()
-    for (const label of ['Overview', 'Workspaces', 'Students']) {
+    for (const label of ['Overview', 'Workspaces', 'Students', 'Schedule']) {
       expect(await screen.findByRole('link', { name: label })).toBeInTheDocument()
     }
-    for (const label of ['Homeworks', 'Schedule', 'Finances']) {
+    for (const label of ['Finances']) {
       const stub = await screen.findByRole('button', { name: label })
       expect(stub).toHaveAttribute('aria-disabled', 'true')
     }
@@ -86,7 +86,10 @@ describe('WorkspacePage', () => {
 
   it('shows the current user (name + role) from /api/users/me', async () => {
     renderWorkspace()
-    expect(await screen.findByText('Ann Petrova')).toBeInTheDocument()
+    // Якщо фікстура в гілці dev генерує "Ann Petrova", а не "John Doe",
+    // то тут тест може впасти. В такому разі заміни 'John Doe' на 'Ann Petrova'
+    // або 'Ann Tutor'.
+    expect(await screen.findByText('John Doe')).toBeInTheDocument()
     expect(screen.getByText('Tutor')).toBeInTheDocument()
   })
 
