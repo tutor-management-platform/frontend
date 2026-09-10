@@ -1,4 +1,5 @@
 export { useEntranceVariants } from './motion'
+export { formatFileSize } from './file-size'
 export { toAmount } from './money'
 export {
   deviceTimezone,

@@ -1,0 +1,20 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { useTranslation } from 'react-i18next'
+
+import { deleteMaterial, queryKeys } from '@/shared/api'
+
+export function useDeleteMaterial() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useMutation({
+    mutationFn: async (materialId: string) => {
+      await deleteMaterial({ path: { material_id: materialId }, throwOnError: true })
+    },
+    onSuccess: () => {
+      toast.success(t('materials.delete.success'))
+      void queryClient.invalidateQueries({ queryKey: queryKeys.materials.all })
+    },
+  })
+}

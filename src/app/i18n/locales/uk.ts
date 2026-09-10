@@ -6,6 +6,8 @@ export const uk: typeof en = {
     common: {
       appName: 'Lumen',
       tagline: 'Платформа для репетиторів',
+      cancel: 'Скасувати',
+      retry: 'Спробувати ще',
     },
     user: {
       role: {
@@ -32,6 +34,7 @@ export const uk: typeof en = {
           students: 'Учні',
           homeworks: 'Домашні завдання',
           schedule: 'Розклад',
+          materials: 'Матеріали',
           finances: 'Фінанси',
         },
         userMenu: {
@@ -132,6 +135,88 @@ export const uk: typeof en = {
           descriptionMax: 'Опис має бути не довшим за 2000 символів.',
           priceInvalid: 'Ціна має бути додатним числом.',
         },
+      },
+    },
+    materials: {
+      header: {
+        title: 'Матеріали',
+        count_one: '{{count}} файл',
+        count_few: '{{count}} файли',
+        count_many: '{{count}} файлів',
+        count_other: '{{count}} файлів',
+      },
+      fields: {
+        title: 'Назва',
+        description: 'Опис',
+        descriptionHint: 'Необов’язково — для чого цей файл.',
+      },
+      card: {
+        noDescription: 'Опису ще немає',
+      },
+      view: {
+        label: 'Вибрати вигляд списку матеріалів',
+        grid: 'Картками',
+        list: 'Списком',
+      },
+      actions: {
+        menu: 'Дії для {{title}}',
+        open: 'Відкрити',
+        download: 'Завантажити',
+        edit: 'Змінити',
+        delete: 'Видалити',
+      },
+      upload: {
+        trigger: 'Завантажити файл',
+        title: 'Завантажити матеріал',
+        description: 'Виберіть файл, дайте йому назву — і він у вашій бібліотеці.',
+        dropzone: 'Перетягніть файл сюди',
+        submit: 'Завантажити',
+        uploading: 'Завантаження {{percent}}%',
+        success: '{{title}} завантажено',
+        failed: 'Не вдалося завантажити файл. Перевірте зʼєднання та спробуйте ще.',
+        fields: {
+          file: 'Файл',
+          choose: 'Вибрати файл',
+          clear: 'Прибрати вибраний файл',
+        },
+        errors: {
+          titleRequired: 'Додайте назву матеріалу',
+        },
+      },
+      edit: {
+        title: 'Змінити матеріал',
+        description: 'Перейменуйте {{fileName}} або змініть опис.',
+        submit: 'Зберегти зміни',
+        success: 'Матеріал оновлено',
+        errors: {
+          titleRequired: 'Додайте назву матеріалу',
+        },
+      },
+      delete: {
+        title: 'Видалити матеріал',
+        description: '{{title}} і сам файл буде видалено назавжди.',
+        submit: 'Видалити',
+        success: 'Матеріал видалено',
+      },
+      open: {
+        blocked: 'Браузер заблокував нову вкладку. Дозвольте попап-вікна для цього сайту.',
+        failed: 'Не вдалося відкрити файл. Завантажте його замість цього.',
+      },
+      download: {
+        failed: 'Не вдалося створити посилання на завантаження. Спробуйте ще.',
+      },
+      empty: {
+        title: 'Матеріалів ще немає',
+        description: 'Завантажте конспекти, презентації або записи, щоб поділитися з учнями.',
+      },
+      error: {
+        title: 'Матеріали не завантажилися',
+        description: 'Запит не вдався. Перевірте зʼєднання та спробуйте ще.',
+      },
+      pagination: {
+        position: 'Сторінка {{page}} з {{total}}',
+        previous: 'Назад',
+        next: 'Далі',
       },
     },
     schedule: {

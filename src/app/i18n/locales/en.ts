@@ -4,6 +4,8 @@ export const en = {
     common: {
       appName: 'Lumen',
       tagline: 'Tutor management platform',
+      cancel: 'Cancel',
+      retry: 'Try again',
     },
     user: {
       role: {
@@ -30,6 +32,7 @@ export const en = {
           students: 'Students',
           homeworks: 'Homeworks',
           schedule: 'Schedule',
+          materials: 'Materials',
           finances: 'Finances',
         },
         userMenu: {
@@ -130,6 +133,90 @@ export const en = {
           descriptionMax: 'Description must be 2000 characters or fewer.',
           priceInvalid: 'Price must be a positive number.',
         },
+      },
+    },
+    materials: {
+      header: {
+        title: 'Materials',
+        count_one: '{{count}} file',
+        // Ukrainian needs the few/many forms; English reuses the plural so the
+        // fallback locale stays complete for every plural category.
+        count_few: '{{count}} files',
+        count_many: '{{count}} files',
+        count_other: '{{count}} files',
+      },
+      fields: {
+        title: 'Title',
+        description: 'Description',
+        descriptionHint: 'Optional — what this file is for.',
+      },
+      card: {
+        noDescription: 'No description yet',
+      },
+      view: {
+        label: 'Choose how materials are laid out',
+        grid: 'Card view',
+        list: 'List view',
+      },
+      actions: {
+        menu: 'Actions for {{title}}',
+        open: 'Open',
+        download: 'Download',
+        edit: 'Edit',
+        delete: 'Delete',
+      },
+      upload: {
+        trigger: 'Upload file',
+        title: 'Upload material',
+        description: 'Pick a file, name it, and it lands in your library.',
+        dropzone: 'Drop a file here',
+        submit: 'Upload',
+        uploading: 'Uploading {{percent}}%',
+        success: '{{title}} uploaded',
+        failed: 'The file could not be uploaded. Check your connection and try again.',
+        fields: {
+          file: 'File',
+          choose: 'Choose file',
+          clear: 'Remove the selected file',
+        },
+        errors: {
+          titleRequired: 'Give the material a title',
+        },
+      },
+      edit: {
+        title: 'Edit material',
+        description: 'Rename {{fileName}} or change what it says.',
+        submit: 'Save changes',
+        success: 'Material updated',
+        errors: {
+          titleRequired: 'Give the material a title',
+        },
+      },
+      delete: {
+        title: 'Delete material',
+        description: '{{title}} and its file are removed for good.',
+        submit: 'Delete',
+        success: 'Material deleted',
+      },
+      open: {
+        blocked: 'Your browser blocked the new tab. Allow pop-ups for this site to open files.',
+        failed: 'The file could not be opened. Download it instead.',
+      },
+      download: {
+        failed: 'The download link could not be created. Try again.',
+      },
+      empty: {
+        title: 'No materials yet',
+        description: 'Upload worksheets, slides or recordings to share them with your students.',
+      },
+      error: {
+        title: 'Materials did not load',
+        description: 'The request failed. Check your connection and try again.',
+      },
+      pagination: {
+        position: 'Page {{page}} of {{total}}',
+        previous: 'Previous',
+        next: 'Next',
       },
     },
     schedule: {
