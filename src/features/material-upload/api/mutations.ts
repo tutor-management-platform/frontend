@@ -17,8 +17,6 @@ export function useUploadMaterial() {
   const { t } = useTranslation()
 
   return useMutation({
-    // Two steps behind one mutation: the row is created to reserve a signed
-    // upload ticket, then the bytes go straight to storage.
     mutationFn: async ({ file, title, description, categoryId, onProgress }: UploadMaterialInput) => {
       const { data } = await createMaterial({
         body: {

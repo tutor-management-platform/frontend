@@ -9,7 +9,6 @@ import { materialResponse, materialSummaryResponse, materialsPageResponse } from
 import { MaterialsPage } from './index'
 
 function renderPage() {
-  // A per-test client: retries off so an error state shows up immediately.
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
@@ -90,8 +89,6 @@ describe('MaterialsPage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'List view' }))
 
-    // A row is scannable: file name, type and size — the description belongs to
-    // the card view.
     expect(screen.getByText('present-perfect.pdf')).toBeInTheDocument()
     expect(screen.queryByText('Bring the workbook')).not.toBeInTheDocument()
     expect(localStorage.getItem('materials.view')).toBe('list')
@@ -131,8 +128,6 @@ describe('MaterialsPage', () => {
     await userEvent.type(title, 'Past simple')
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    // Only the changed field travels: an untouched description is not sent as
-    // null, which would clear it server-side.
     await vi.waitFor(() => expect(patched).toEqual({ title: 'Past simple' }))
   })
 

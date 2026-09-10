@@ -42,13 +42,10 @@ export function EditMaterialDialog({ material, open, onOpenChange }: EditMateria
         return undefined
       },
     },
-    onSubmit: async ({ value }) => {
+    onSubmit: ({ value }) => {
       const title = value.title.trim()
       const description = value.description.trim()
 
-      // PATCH semantics: an omitted field keeps its value, an explicit null
-      // clears it. Only what actually changed is sent, so saving an untouched
-      // form can never wipe a description.
       const body: UpdateMaterialRequest = {}
       if (title !== material.title) body.title = title
       if (description !== material.description) body.description = description || null
@@ -58,12 +55,10 @@ export function EditMaterialDialog({ material, open, onOpenChange }: EditMateria
         return
       }
 
-      try {
-        await editMutation.mutateAsync({ path: { material_id: material.id }, body })
-        onOpenChange(false)
-      } catch {
-        // Reported by the global error toast.
-      }
+      editMutation.mutate(
+        { path: { material_id: material.id }, body },
+        { onSuccess: () => onOpenChange(false) },
+      )
     },
   })
 

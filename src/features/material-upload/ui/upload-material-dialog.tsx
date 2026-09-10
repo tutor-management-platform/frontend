@@ -35,7 +35,6 @@ interface UploadMaterialDialogProps {
   children?: ReactNode
 }
 
-/** "report.final.pdf" → "report.final", so the title starts as a readable name. */
 function titleFromFileName(fileName: string): string {
   const withoutExtension = fileName.replace(/\.[^./\\]+$/, '')
   return (withoutExtension || fileName).slice(0, 255)
@@ -72,7 +71,6 @@ export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
         })
         closeAndReset(false)
       } catch {
-        // Reported by the mutation's onError toast.
         setProgress(0)
       }
     },

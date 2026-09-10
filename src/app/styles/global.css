@@ -50,9 +50,6 @@
   --accent-foreground: oklch(0.205 0.004 85);
   --destructive: oklch(0.577 0.245 27.325);
   --success: oklch(0.578 0.148 152);
-  /* File-type hues (§1.2 keeps one accent per screen; these are information,
-   * not decoration: the icon tint is how a PDF reads as a PDF at a glance).
-   * Muted enough to sit under the primary accent, one step darker on light. */
   --file-pdf: oklch(0.577 0.21 27);
   --file-document: oklch(0.53 0.16 255);
   --file-spreadsheet: oklch(0.55 0.15 150);
@@ -178,8 +175,6 @@
   --accent-foreground: oklch(0.985 0.002 262);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.72 0.17 152);
-  /* Re-lit for dark (§1.5): lighter and a touch more vivid so the tint reads
-   * against a near-black canvas. */
   --file-pdf: oklch(0.7 0.19 27);
   --file-document: oklch(0.7 0.15 255);
   --file-spreadsheet: oklch(0.72 0.16 150);

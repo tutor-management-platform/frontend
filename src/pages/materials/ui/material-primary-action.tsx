@@ -10,10 +10,6 @@ interface MaterialPrimaryActionProps {
   material: Material
 }
 
-/**
- * One-tap action on the card: previewable files open in a tab, the rest
- * download. The full set lives in the kebab menu.
- */
 export function MaterialPrimaryAction({ material }: MaterialPrimaryActionProps) {
   const { t } = useTranslation()
   const { open, download, pendingId } = useMaterialFile()

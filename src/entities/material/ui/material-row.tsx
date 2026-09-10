@@ -14,7 +14,6 @@ interface MaterialRowProps {
   primaryAction?: ReactNode
 }
 
-/** One file per row: the dense view for a library you scan rather than browse. */
 export function MaterialRow({ material, actions, primaryAction }: MaterialRowProps) {
   const { i18n } = useTranslation()
 

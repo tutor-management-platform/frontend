@@ -21,7 +21,6 @@ export function useMaterials(options: GetMaterialsOptions = {}) {
             size: options.size ?? 12,
           },
           signal,
-          // The page owns its error state, so the global toast stays quiet.
           ...skipErrorToast,
         })
 

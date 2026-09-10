@@ -2,8 +2,6 @@ import { cn } from '@/shared/lib/utils'
 import { FILE_KIND_ICONS, fileKindOf } from '../model/file-kind'
 import type { FileKind } from '../model/file-kind'
 
-// Tint per kind, from the --file-* theme tokens (light + dark). The type of a
-// file is information, so it gets colour; everything around it stays neutral.
 const TINTS: Record<FileKind, string> = {
   pdf: 'bg-file-pdf/10 text-file-pdf',
   document: 'bg-file-document/10 text-file-document',
@@ -22,10 +20,6 @@ interface FileTypeIconProps {
   className?: string
 }
 
-/**
- * The file's marker: a thin-line type icon inside a rounded-square well
- * (DESIGN.md §1.4), tinted by kind.
- */
 export function FileTypeIcon({ mimeType, className }: FileTypeIconProps) {
   const kind = fileKindOf(mimeType)
   const Icon = FILE_KIND_ICONS[kind]

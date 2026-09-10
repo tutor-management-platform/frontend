@@ -42,8 +42,6 @@ const VIEW_STORAGE_KEY = 'materials.view'
 
 type MaterialsView = 'grid' | 'list'
 
-// The chosen view is a preference, not state: it survives a reload rather than
-// snapping back to cards every visit.
 function storedView(): MaterialsView {
   return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid'
 }

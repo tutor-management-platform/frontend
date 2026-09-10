@@ -57,8 +57,6 @@ export const FILE_KIND_ICONS: Record<FileKind, LucideIcon> = {
   other: PaperclipIcon,
 }
 
-// Kinds a browser renders on its own. Everything else (docx, xlsx, archives)
-// can only be downloaded — offering "open" for those would just download twice.
 const PREVIEWABLE: ReadonlySet<FileKind> = new Set<FileKind>([
   'pdf',
   'image',
@@ -83,7 +81,6 @@ export function isPreviewable(mimeType: string): boolean {
   return PREVIEWABLE.has(fileKindOf(mimeType))
 }
 
-/** Short uppercase extension for the type pill — "PDF", "DOCX", "PNG". */
 export function fileExtensionOf(fileName: string): string | undefined {
   const parts = fileName.split('.')
   if (parts.length < 2) return undefined

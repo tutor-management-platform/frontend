@@ -15,9 +15,6 @@ export function toMaterial(dto: MaterialResponse): Material {
   }
 }
 
-// The list endpoint returns a summary — same fields minus tutorId/updatedAt.
-// Both shapes render through the same card, so the summary widens into the
-// same type.
 export function toMaterialFromSummary(dto: MaterialSummaryResponse): Material {
   return {
     id: dto.id,

@@ -5,9 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { fetchAsObjectUrl, getMaterialDownloadUrl } from '@/shared/api'
 import type { Material } from '@/entities/material'
 
-// A blob URL stays alive until it is revoked; the new tab needs it for as long
-// as the browser takes to render the file, so it is released on a delay rather
-// than immediately after handing it over.
 const OBJECT_URL_TTL_MS = 60_000
 
 async function signedUrlFor(materialId: string): Promise<string> {
@@ -23,8 +20,6 @@ export function useMaterialFile() {
   const [pendingId, setPendingId] = useState<string>()
 
   async function open(material: Material) {
-    // The tab is opened before awaiting: popup blockers only trust a window
-    // opened straight from the click.
     const tab = window.open('', '_blank')
 
     setPendingId(material.id)

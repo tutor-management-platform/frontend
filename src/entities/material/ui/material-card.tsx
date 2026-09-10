@@ -10,9 +10,7 @@ import { FileTypeIcon } from './file-type-icon'
 
 interface MaterialCardProps {
   material: Material
-  /** Feature-owned controls (edit, delete, ...) — kept out of the entity. */
   actions?: ReactNode
-  /** The card's one-tap action (open or download). */
   footerAction?: ReactNode
 }
 
@@ -46,7 +44,10 @@ export function MaterialCard({ material, actions, footerAction }: MaterialCardPr
           {actions}
         </div>
 
-        <p className="line-clamp-2 min-h-8 text-sm text-muted-foreground">
+        <p
+          className="line-clamp-2 min-h-8 text-sm text-muted-foreground"
+          title={material.description || undefined}
+        >
           {material.description || t('materials.card.noDescription')}
         </p>
 

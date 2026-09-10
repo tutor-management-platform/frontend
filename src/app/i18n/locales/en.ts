@@ -139,8 +139,6 @@ export const en = {
       header: {
         title: 'Materials',
         count_one: '{{count}} file',
-        // Ukrainian needs the few/many forms; English reuses the plural so the
-        // fallback locale stays complete for every plural category.
         count_few: '{{count}} files',
         count_many: '{{count}} files',
         count_other: '{{count}} files',
