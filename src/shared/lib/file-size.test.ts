@@ -7,6 +7,11 @@ describe('formatFileSize', () => {
     expect(formatFileSize(512, 'en')).toBe('512 byte')
   })
 
+  it('stays in bytes right below the unit boundary', () => {
+    expect(formatFileSize(1023, 'en')).toBe('1,023 byte')
+    expect(formatFileSize(1024, 'en')).toBe('1 kB')
+  })
+
   it('steps up to the largest fitting unit', () => {
     expect(formatFileSize(24_576, 'en')).toBe('24 kB')
     expect(formatFileSize(5_242_880, 'en')).toBe('5 MB')

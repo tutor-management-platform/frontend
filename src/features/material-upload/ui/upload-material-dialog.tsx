@@ -25,8 +25,6 @@ import {
   FieldLabel,
   Input,
   Progress,
-  ProgressIndicator,
-  ProgressTrack,
   Select,
   SelectContent,
   SelectItem,
@@ -295,11 +293,7 @@ export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
             )}
 
             {isUploading && (
-              <Progress value={progress}>
-                <ProgressTrack>
-                  <ProgressIndicator />
-                </ProgressTrack>
-              </Progress>
+              <Progress value={progress} />
             )}
           </FieldGroup>
 

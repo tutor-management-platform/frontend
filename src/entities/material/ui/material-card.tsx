@@ -31,7 +31,7 @@ export function MaterialCard({
 
   return (
     <motion.div
-      layout
+      layout={!reducedMotion}
       whileHover={reducedMotion ? undefined : { y: -2 }}
       transition={{ type: 'spring', visualDuration: 0.25, bounce: 0 }}
       className="h-full"
