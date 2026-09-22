@@ -12,9 +12,15 @@ interface MaterialRowProps {
   material: Material
   actions?: ReactNode
   primaryAction?: ReactNode
+  categoryLabel?: ReactNode
 }
 
-export function MaterialRow({ material, actions, primaryAction }: MaterialRowProps) {
+export function MaterialRow({
+  material,
+  actions,
+  primaryAction,
+  categoryLabel,
+}: MaterialRowProps) {
   const { i18n } = useTranslation()
 
   const extension = fileExtensionOf(material.fileName)
@@ -37,6 +43,8 @@ export function MaterialRow({ material, actions, primaryAction }: MaterialRowPro
           {material.fileName}
         </p>
       </div>
+
+      {categoryLabel && <span className="hidden sm:inline">{categoryLabel}</span>}
 
       {extension && (
         <Badge

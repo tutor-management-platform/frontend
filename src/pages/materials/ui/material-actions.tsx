@@ -5,13 +5,14 @@ import {
   ExternalLinkIcon,
   MoreVerticalIcon,
   PencilIcon,
+  TagIcon,
   Trash2Icon,
 } from 'lucide-react'
 
 import type { Material } from '@/entities/material'
 import { isPreviewable } from '@/entities/material'
 import { DeleteMaterialDialog } from '@/features/material-delete'
-import { EditMaterialDialog } from '@/features/material-edit'
+import { EditMaterialDialog, MaterialCategoryItems } from '@/features/material-edit'
 import { useMaterialFile } from '@/features/material-open'
 import {
   Button,
@@ -20,6 +21,9 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Spinner,
 } from '@/shared/ui'
@@ -68,6 +72,15 @@ export function MaterialActions({ material }: MaterialActionsProps) {
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <TagIcon />
+                {t('materials.category.trigger')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="w-52">
+                <MaterialCategoryItems material={material} />
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <PencilIcon />
               {t('materials.actions.edit')}

@@ -2,6 +2,7 @@ import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 
 import type { Material } from '@/entities/material'
+import { CategoryDot, useMaterialCategories } from '@/entities/material-category'
 import type { UpdateMaterialRequest } from '@/shared/api'
 import {
   Button,
@@ -17,10 +18,17 @@ import {
   FieldGroup,
   FieldLabel,
   Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Textarea,
 } from '@/shared/ui'
 import { useEditMaterial } from '../api/mutations'
+
+const NO_CATEGORY = 'NONE'
 
 interface EditMaterialDialogProps {
   material: Material
@@ -31,8 +39,13 @@ interface EditMaterialDialogProps {
 export function EditMaterialDialog({ material, open, onOpenChange }: EditMaterialDialogProps) {
   const { t } = useTranslation()
   const editMutation = useEditMaterial()
+  const categoriesQuery = useMaterialCategories()
 
-  const defaultValues = { title: material.title, description: material.description }
+  const defaultValues = {
+    title: material.title,
+    description: material.description,
+    categoryId: material.categoryId ?? NO_CATEGORY,
+  }
 
   const form = useForm({
     defaultValues,
@@ -46,9 +59,12 @@ export function EditMaterialDialog({ material, open, onOpenChange }: EditMateria
       const title = value.title.trim()
       const description = value.description.trim()
 
+      const categoryId = value.categoryId === NO_CATEGORY ? null : value.categoryId
+
       const body: UpdateMaterialRequest = {}
       if (title !== material.title) body.title = title
       if (description !== material.description) body.description = description || null
+      if (categoryId !== (material.categoryId ?? null)) body.categoryId = categoryId
 
       if (Object.keys(body).length === 0) {
         onOpenChange(false)
@@ -124,6 +140,53 @@ export function EditMaterialDialog({ material, open, onOpenChange }: EditMateria
                 </Field>
               )}
             </form.Field>
+            {categoriesQuery.data && categoriesQuery.data.length > 0 && (
+              <form.Field name="categoryId">
+                {(field) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('materials.fields.category')}
+                    </FieldLabel>
+                    <Select
+                      value={field.state.value}
+                      onValueChange={(value) => field.handleChange(value as string)}
+                    >
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue>
+                          {(value: unknown) => {
+                            const selected = categoriesQuery.data?.find(
+                              (category) => category.id === value,
+                            )
+
+                            return selected ? (
+                              <span className="flex items-center gap-2">
+                                <CategoryDot color={selected.color} />
+                                {selected.name}
+                              </span>
+                            ) : (
+                              t('materials.fields.categoryNone')
+                            )
+                          }}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NO_CATEGORY}>
+                          {t('materials.fields.categoryNone')}
+                        </SelectItem>
+                        {categoriesQuery.data.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            <span className="flex items-center gap-2">
+                              <CategoryDot color={category.color} />
+                              {category.name}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              </form.Field>
+            )}
           </FieldGroup>
 
           <DialogFooter className="mt-6">

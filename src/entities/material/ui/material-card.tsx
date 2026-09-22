@@ -12,9 +12,15 @@ interface MaterialCardProps {
   material: Material
   actions?: ReactNode
   footerAction?: ReactNode
+  categoryLabel?: ReactNode
 }
 
-export function MaterialCard({ material, actions, footerAction }: MaterialCardProps) {
+export function MaterialCard({
+  material,
+  actions,
+  footerAction,
+  categoryLabel,
+}: MaterialCardProps) {
   const { t, i18n } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
 
@@ -68,6 +74,7 @@ export function MaterialCard({ material, actions, footerAction }: MaterialCardPr
               ·
             </span>
             <span className="text-xs tabular-nums text-muted-foreground">{createdAt}</span>
+            {categoryLabel && <span className="ml-auto">{categoryLabel}</span>}
           </div>
           {footerAction}
         </div>
