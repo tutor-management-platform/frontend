@@ -4318,6 +4318,10 @@
             "maxLength": 100,
             "minLength": 1,
             "title": "Name"
+          },
+          "color": {
+            "$ref": "#/components/schemas/MaterialCategoryColor",
+            "default": "SLATE"
           }
         },
         "type": "object",
@@ -4395,6 +4399,9 @@
             "type": "string",
             "title": "Name"
           },
+          "color": {
+            "$ref": "#/components/schemas/MaterialCategoryColor"
+          },
           "createdAt": {
             "type": "string",
             "title": "Createdat"
@@ -4408,6 +4415,7 @@
         "required": [
           "id",
           "name",
+          "color",
           "createdAt",
           "updatedAt"
         ],
@@ -4620,16 +4628,30 @@
       "UpdateMaterialCategoryRequest": {
         "properties": {
           "name": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MaterialCategoryColor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
-        "required": [
-          "name"
-        ],
         "title": "UpdateMaterialCategoryRequest"
       },
       "UpdateMaterialRequest": {
@@ -4699,6 +4721,20 @@
           "expiresAt"
         ],
         "title": "UploadTargetResponse"
+      },
+      "MaterialCategoryColor": {
+        "type": "string",
+        "enum": [
+          "SLATE",
+          "RED",
+          "AMBER",
+          "GREEN",
+          "TEAL",
+          "BLUE",
+          "VIOLET",
+          "PINK"
+        ],
+        "title": "MaterialCategoryColor"
       }
     }
   }

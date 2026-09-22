@@ -147,9 +147,68 @@ export const en = {
         title: 'Title',
         description: 'Description',
         descriptionHint: 'Optional — what this file is for.',
+        category: 'Category',
+        categoryNone: 'No category',
       },
       card: {
         noDescription: 'No description yet',
+      },
+      category: {
+        trigger: 'Category',
+        change: 'Change the category of {{title}}',
+        none: 'No category',
+        set: 'Set category',
+        moved: 'Moved to {{name}}',
+        cleared: 'Category removed',
+        empty: 'No categories yet',
+      },
+      filter: {
+        label: 'Filter materials by category',
+        all: 'All',
+      },
+      categories: {
+        trigger: 'Categories',
+        title: 'Categories',
+        description: 'Group materials so they are easy to find later.',
+        empty: 'No categories yet. Add the first one below.',
+        add: 'Add category',
+        save: 'Save',
+        cancel: 'Cancel',
+        fields: {
+          name: 'Category name',
+          newName: 'New category',
+        },
+        color: 'Colour',
+        colorNew: 'Colour of the new category',
+        colorFor: 'Colour of {{name}}',
+        colors: {
+          SLATE: 'Slate',
+          RED: 'Red',
+          AMBER: 'Amber',
+          GREEN: 'Green',
+          TEAL: 'Teal',
+          BLUE: 'Blue',
+          VIOLET: 'Violet',
+          PINK: 'Pink',
+        },
+        actions: {
+          rename: 'Rename {{name}}',
+          delete: 'Delete {{name}}',
+        },
+        create: {
+          success: '{{name}} added',
+        },
+        rename: {
+          success: 'Category renamed',
+        },
+        delete: {
+          confirm: 'Delete {{name}}? Its materials keep their files and lose the category.',
+          submit: 'Delete',
+          success: 'Category deleted',
+        },
+        errors: {
+          nameRequired: 'Give the category a name',
+        },
       },
       view: {
         label: 'Choose how materials are laid out',

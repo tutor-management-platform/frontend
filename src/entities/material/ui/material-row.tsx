@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 
 import { Badge } from '@/shared/ui'
@@ -12,10 +12,17 @@ interface MaterialRowProps {
   material: Material
   actions?: ReactNode
   primaryAction?: ReactNode
+  categoryLabel?: ReactNode
 }
 
-export function MaterialRow({ material, actions, primaryAction }: MaterialRowProps) {
+export function MaterialRow({
+  material,
+  actions,
+  primaryAction,
+  categoryLabel,
+}: MaterialRowProps) {
   const { i18n } = useTranslation()
+  const reducedMotion = useReducedMotion() ?? false
 
   const extension = fileExtensionOf(material.fileName)
   const createdAt = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
@@ -24,7 +31,7 @@ export function MaterialRow({ material, actions, primaryAction }: MaterialRowPro
 
   return (
     <motion.div
-      layout
+      layout={!reducedMotion}
       className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40 sm:gap-4 sm:px-4"
     >
       <FileTypeIcon mimeType={material.mimeType} className="size-10 rounded-lg" />
@@ -37,6 +44,8 @@ export function MaterialRow({ material, actions, primaryAction }: MaterialRowPro
           {material.fileName}
         </p>
       </div>
+
+      {categoryLabel && <span className="hidden sm:inline">{categoryLabel}</span>}
 
       {extension && (
         <Badge

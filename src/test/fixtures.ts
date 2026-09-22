@@ -1,5 +1,6 @@
 import type {
   LessonResponse,
+  MaterialCategoryResponse,
   MaterialResponse,
   MaterialSummaryResponse,
   PageResponseMaterialSummaryResponse,
@@ -25,6 +26,8 @@ export const UUID = {
   student: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   lesson: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
   material: '12121212-1212-4121-8121-121212121212',
+  materialCategory: '14141414-1414-4141-8141-141414141414',
+  otherMaterialCategory: '15151515-1515-4151-8151-151515151515',
   otherMaterial: '13131313-1313-4131-8131-131313131313',
 } as const
 
@@ -160,4 +163,17 @@ export function materialResponse(overrides: Partial<MaterialResponse> = {}): Mat
     updatedAt: '2026-09-01T10:00:00Z',
     ...overrides,
   } as MaterialResponse
+}
+
+export function materialCategoryResponse(
+  overrides: Partial<MaterialCategoryResponse> = {},
+): MaterialCategoryResponse {
+  return {
+    id: UUID.materialCategory,
+    name: 'Grammar',
+    color: 'SLATE',
+    createdAt: '2026-09-01T10:00:00Z',
+    updatedAt: '2026-09-01T10:00:00Z',
+    ...overrides,
+  } as MaterialCategoryResponse
 }

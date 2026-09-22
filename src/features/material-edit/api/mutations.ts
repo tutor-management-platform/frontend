@@ -26,3 +26,34 @@ export function useEditMaterial() {
     },
   })
 }
+
+export function useAssignMaterialCategory() {
+  const queryClient = useQueryClient()
+  const { t } = useTranslation()
+
+  return useMutation({
+    mutationFn: async ({
+      materialId,
+      categoryId,
+    }: {
+      materialId: string
+      categoryId: string | null
+      categoryName?: string
+    }) => {
+      const { data } = await updateMaterial({
+        path: { material_id: materialId },
+        body: { categoryId },
+        throwOnError: true,
+      })
+      return data
+    },
+    onSuccess: (_material, { categoryName }) => {
+      toast.success(
+        categoryName
+          ? t('materials.category.moved', { name: categoryName })
+          : t('materials.category.cleared'),
+      )
+      void queryClient.invalidateQueries({ queryKey: queryKeys.materials.all })
+    },
+  })
+}

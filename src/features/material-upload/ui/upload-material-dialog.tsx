@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CloudUploadIcon, XIcon } from 'lucide-react'
 
 import { FileTypeIcon } from '@/entities/material'
+import { CategoryDot, useMaterialCategories } from '@/entities/material-category'
 import { formatFileSize } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import {
@@ -24,8 +25,11 @@ import {
   FieldLabel,
   Input,
   Progress,
-  ProgressIndicator,
-  ProgressTrack,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Spinner,
   Textarea,
 } from '@/shared/ui'
@@ -34,6 +38,8 @@ import { useUploadMaterial } from '../api/mutations'
 interface UploadMaterialDialogProps {
   children?: ReactNode
 }
+
+const NO_CATEGORY = 'NONE'
 
 function titleFromFileName(fileName: string): string {
   const withoutExtension = fileName.replace(/\.[^./\\]+$/, '')
@@ -50,9 +56,10 @@ export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
   const [progress, setProgress] = useState(0)
 
   const uploadMutation = useUploadMaterial()
+  const categoriesQuery = useMaterialCategories()
 
   const form = useForm({
-    defaultValues: { title: '', description: '' },
+    defaultValues: { title: '', description: '', categoryId: NO_CATEGORY },
     validators: {
       onChange({ value }) {
         if (!value.title.trim()) return t('materials.upload.errors.titleRequired')
@@ -67,6 +74,7 @@ export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
           file,
           title: value.title.trim(),
           description: value.description.trim(),
+          categoryId: value.categoryId === NO_CATEGORY ? undefined : value.categoryId,
           onProgress: setProgress,
         })
         closeAndReset(false)
@@ -235,12 +243,57 @@ export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
               )}
             </form.Field>
 
+            {categoriesQuery.data && categoriesQuery.data.length > 0 && (
+              <form.Field name="categoryId">
+                {(field) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('materials.fields.category')}
+                    </FieldLabel>
+                    <Select
+                      value={field.state.value}
+                      disabled={isUploading}
+                      onValueChange={(value) => field.handleChange(value as string)}
+                    >
+                      <SelectTrigger id={field.name} className="w-full">
+                        <SelectValue>
+                          {(value: unknown) => {
+                            const selected = categoriesQuery.data?.find(
+                              (category) => category.id === value,
+                            )
+
+                            return selected ? (
+                              <span className="flex items-center gap-2">
+                                <CategoryDot color={selected.color} />
+                                {selected.name}
+                              </span>
+                            ) : (
+                              t('materials.fields.categoryNone')
+                            )
+                          }}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value={NO_CATEGORY}>
+                          {t('materials.fields.categoryNone')}
+                        </SelectItem>
+                        {categoriesQuery.data.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            <span className="flex items-center gap-2">
+                              <CategoryDot color={category.color} />
+                              {category.name}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </Field>
+                )}
+              </form.Field>
+            )}
+
             {isUploading && (
-              <Progress value={progress}>
-                <ProgressTrack>
-                  <ProgressIndicator />
-                </ProgressTrack>
-              </Progress>
+              <Progress value={progress} />
             )}
           </FieldGroup>
 

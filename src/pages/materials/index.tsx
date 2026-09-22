@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,6 +18,10 @@ import {
   MaterialRowSkeleton,
   useMaterials,
 } from '@/entities/material'
+import { useMaterialCategories } from '@/entities/material-category'
+import { ManageCategoriesDialog } from '@/features/material-category-manage'
+import { MaterialCategoryFilter } from '@/features/material-filter'
+import { MaterialCategoryPicker } from '@/features/material-edit'
 import { UploadMaterialDialog } from '@/features/material-upload'
 import { useEntranceVariants } from '@/shared/lib'
 import {
@@ -46,13 +51,23 @@ function storedView(): MaterialsView {
   return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid'
 }
 
-export function MaterialsPage() {
+interface MaterialsPageProps {
+  page: number
+  categoryId?: string
+}
+
+export function MaterialsPage({ page, categoryId }: MaterialsPageProps) {
   const { t } = useTranslation()
   const { container, item } = useEntranceVariants()
+  const navigate = useNavigate()
 
-  const [page, setPage] = useState(0)
   const [view, setView] = useState<MaterialsView>(storedView)
-  const materialsQuery = useMaterials({ page, size: PAGE_SIZE })
+  const materialsQuery = useMaterials({ page, categoryId, size: PAGE_SIZE })
+  const categoriesQuery = useMaterialCategories()
+
+  const goToPage = (next: number) => {
+    void navigate({ to: '/materials', search: { categoryId, page: next } })
+  }
 
   const totalPages = materialsQuery.data?.totalPages ?? 0
   const totalElements = materialsQuery.data?.totalElements ?? 0
@@ -81,7 +96,8 @@ export function MaterialsPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ManageCategoriesDialog />
           <ToggleGroup
             value={[view]}
             aria-label={t('materials.view.label')}
@@ -106,6 +122,14 @@ export function MaterialsPage() {
           </ToggleGroup>
           <UploadMaterialDialog />
         </div>
+      </motion.div>
+
+      <motion.div variants={item}>
+        <MaterialCategoryFilter
+          categories={categoriesQuery.data ?? []}
+          categoryId={categoryId}
+          isPending={categoriesQuery.isPending}
+        />
       </motion.div>
 
       {materialsQuery.isPending && (
@@ -174,6 +198,7 @@ export function MaterialsPage() {
                     material={material}
                     actions={<MaterialActions material={material} />}
                     primaryAction={<MaterialPrimaryAction material={material} />}
+                    categoryLabel={<MaterialCategoryPicker material={material} />}
                   />
                 ))}
               </AnimatePresence>
@@ -187,6 +212,7 @@ export function MaterialsPage() {
                     material={material}
                     actions={<MaterialActions material={material} />}
                     footerAction={<MaterialPrimaryAction material={material} />}
+                    categoryLabel={<MaterialCategoryPicker material={material} />}
                   />
                 ))}
               </AnimatePresence>
@@ -205,7 +231,7 @@ export function MaterialsPage() {
               variant="outline"
               size="sm"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
             >
               <ChevronLeftIcon data-icon="inline-start" />
               {t('materials.pagination.previous')}
@@ -214,7 +240,7 @@ export function MaterialsPage() {
               variant="outline"
               size="sm"
               disabled={page >= totalPages - 1}
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
             >
               {t('materials.pagination.next')}
               <ChevronRightIcon data-icon="inline-end" />
