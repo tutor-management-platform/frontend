@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { server } from '@/test/mocks/server'
-import { lessonResponse, pageResponse, userResponse, UUID } from '@/test/fixtures'
+import { lessonSummaryResponse, pageResponse, userResponse, UUID } from '@/test/fixtures'
 import { SchedulePage } from '@/pages/schedule'
 
 // The main regression suite of the tab: a UTC instant must land in the right
@@ -55,7 +55,7 @@ function mockBackend({
   onLessonsRequest,
 }: {
   timezone: string
-  lessons?: ReturnType<typeof lessonResponse>[]
+  lessons?: ReturnType<typeof lessonSummaryResponse>[]
   onLessonsRequest?: (url: URL) => void
 }) {
   server.use(
@@ -71,7 +71,7 @@ function mockBackend({
 
 // 2026-09-01T23:30:00Z: still Sep 1 in New York (19:30), already Sep 2 in
 // Warsaw (01:30).
-const LATE_LESSON = lessonResponse({
+const LATE_LESSON = lessonSummaryResponse({
   scheduledStart: '2026-09-01T23:30:00Z',
   title: 'Midnight grammar',
 })
@@ -116,7 +116,10 @@ describe('SchedulePage', () => {
     mockBackend({
       timezone: 'Europe/Warsaw',
       lessons: [
-        lessonResponse({ scheduledStart: '2026-09-01T21:30:00Z', title: 'Midnight grammar' }),
+        lessonSummaryResponse({
+          scheduledStart: '2026-09-01T21:30:00Z',
+          title: 'Midnight grammar',
+        }),
       ],
     })
     renderSchedule('/schedule?view=week&date=2026-09-02')

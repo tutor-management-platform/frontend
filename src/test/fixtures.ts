@@ -1,5 +1,6 @@
 import type {
   LessonResponse,
+  LessonSummaryResponse,
   MaterialCategoryResponse,
   MaterialResponse,
   MaterialSummaryResponse,
@@ -107,6 +108,20 @@ export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonR
     currency: null,
     createdAt: '2026-08-16T10:00:00Z',
     updatedAt: '2026-08-16T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function lessonSummaryResponse(
+  overrides: Partial<LessonSummaryResponse> = {},
+): LessonSummaryResponse {
+  return {
+    id: UUID.lesson,
+    workspaceId: null,
+    title: null,
+    scheduledStart: '2026-09-01T17:00:00Z',
+    durationMinutes: 60,
+    status: 'SCHEDULED',
     ...overrides,
   }
 }
