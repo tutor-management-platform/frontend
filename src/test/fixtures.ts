@@ -1,5 +1,8 @@
 import type {
   LessonResponse,
+  MaterialResponse,
+  MaterialSummaryResponse,
+  PageResponseMaterialSummaryResponse,
   StudentResponse,
   UserResponse,
   WorkspaceResponse,
@@ -21,6 +24,8 @@ export const UUID = {
   rosterEntry: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
   student: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
   lesson: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+  material: '12121212-1212-4121-8121-121212121212',
+  otherMaterial: '13131313-1313-4131-8131-131313131313',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -111,4 +116,48 @@ export function pageResponse<T>(content: T[]) {
     totalElements: content.length,
     totalPages: content.length === 0 ? 0 : 1,
   }
+}
+
+export function materialSummaryResponse(
+  overrides: Partial<MaterialSummaryResponse> = {},
+): MaterialSummaryResponse {
+  return {
+    id: UUID.material,
+    title: 'Present perfect',
+    description: 'Bring the workbook',
+    fileName: 'present-perfect.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 24_576,
+    categoryId: null,
+    createdAt: '2026-09-01T10:00:00Z',
+    ...overrides,
+  } as MaterialSummaryResponse
+}
+
+export function materialsPageResponse(
+  content: MaterialSummaryResponse[],
+): PageResponseMaterialSummaryResponse {
+  return {
+    content,
+    page: 0,
+    size: 12,
+    totalElements: content.length,
+    totalPages: content.length === 0 ? 0 : 1,
+  }
+}
+
+export function materialResponse(overrides: Partial<MaterialResponse> = {}): MaterialResponse {
+  return {
+    id: UUID.material,
+    tutorId: UUID.user,
+    title: 'Present perfect',
+    description: 'Bring the workbook',
+    fileName: 'present-perfect.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 24_576,
+    categoryId: null,
+    createdAt: '2026-09-01T10:00:00Z',
+    updatedAt: '2026-09-01T10:00:00Z',
+    ...overrides,
+  } as MaterialResponse
 }

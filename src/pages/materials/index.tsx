@@ -1,0 +1,227 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  LayoutGridIcon,
+  LibraryIcon,
+  ListIcon,
+  RefreshCwIcon,
+} from 'lucide-react'
+
+import {
+  MaterialCard,
+  MaterialCardSkeleton,
+  MaterialRow,
+  MaterialRowSkeleton,
+  useMaterials,
+} from '@/entities/material'
+import { UploadMaterialDialog } from '@/features/material-upload'
+import { useEntranceVariants } from '@/shared/lib'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Card,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  ToggleGroup,
+  ToggleGroupItem,
+} from '@/shared/ui'
+import { MaterialActions } from './ui/material-actions'
+import { MaterialPrimaryAction } from './ui/material-primary-action'
+
+const PAGE_SIZE = 12
+const VIEW_STORAGE_KEY = 'materials.view'
+
+type MaterialsView = 'grid' | 'list'
+
+function storedView(): MaterialsView {
+  return localStorage.getItem(VIEW_STORAGE_KEY) === 'list' ? 'list' : 'grid'
+}
+
+export function MaterialsPage() {
+  const { t } = useTranslation()
+  const { container, item } = useEntranceVariants()
+
+  const [page, setPage] = useState(0)
+  const [view, setView] = useState<MaterialsView>(storedView)
+  const materialsQuery = useMaterials({ page, size: PAGE_SIZE })
+
+  const totalPages = materialsQuery.data?.totalPages ?? 0
+  const totalElements = materialsQuery.data?.totalElements ?? 0
+  const isList = view === 'list'
+
+  function changeView(next: MaterialsView) {
+    setView(next)
+    localStorage.setItem(VIEW_STORAGE_KEY, next)
+  }
+
+  return (
+    <motion.div
+      variants={container}
+      initial="hidden"
+      animate="visible"
+      className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
+    >
+      <motion.div
+        variants={item}
+        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div className="flex flex-col gap-1">
+          <h1 className="text-xl font-medium tracking-tight">{t('materials.header.title')}</h1>
+          <p className="text-sm text-muted-foreground">
+            {t('materials.header.count', { count: totalElements })}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ToggleGroup
+            value={[view]}
+            aria-label={t('materials.view.label')}
+            onValueChange={(next) => changeView(next.at(0) === 'list' ? 'list' : 'grid')}
+          >
+            <ToggleGroupItem
+              value="grid"
+              variant="outline"
+              size="sm"
+              aria-label={t('materials.view.grid')}
+            >
+              <LayoutGridIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="list"
+              variant="outline"
+              size="sm"
+              aria-label={t('materials.view.list')}
+            >
+              <ListIcon />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <UploadMaterialDialog />
+        </div>
+      </motion.div>
+
+      {materialsQuery.isPending && (
+        <motion.div variants={item}>
+          {isList ? (
+            <Card className="divide-y overflow-hidden p-0">
+              {Array.from({ length: 6 }).map((_, index) => (
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                <MaterialRowSkeleton key={`material-row-skeleton-${index}`} />
+              ))}
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, index) => (
+                // eslint-disable-next-line @eslint-react/no-array-index-key
+                <MaterialCardSkeleton key={`material-skeleton-${index}`} />
+              ))}
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {materialsQuery.isError && (
+        <motion.div variants={item}>
+          <Alert variant="destructive">
+            <AlertTitle>{t('materials.error.title')}</AlertTitle>
+            <AlertDescription>{t('materials.error.description')}</AlertDescription>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3 w-fit"
+              onClick={() => void materialsQuery.refetch()}
+            >
+              <RefreshCwIcon data-icon="inline-start" />
+              {t('common.retry')}
+            </Button>
+          </Alert>
+        </motion.div>
+      )}
+
+      {materialsQuery.isSuccess && totalElements === 0 && (
+        <motion.div variants={item}>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <LibraryIcon />
+              </EmptyMedia>
+              <EmptyTitle>{t('materials.empty.title')}</EmptyTitle>
+              <EmptyDescription>{t('materials.empty.description')}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <UploadMaterialDialog />
+            </EmptyContent>
+          </Empty>
+        </motion.div>
+      )}
+
+      {materialsQuery.isSuccess && materialsQuery.data.content.length > 0 && (
+        <motion.div variants={item}>
+          {isList ? (
+            <Card className="divide-y overflow-hidden p-0">
+              <AnimatePresence initial={false}>
+                {materialsQuery.data.content.map((material) => (
+                  <MaterialRow
+                    key={material.id}
+                    material={material}
+                    actions={<MaterialActions material={material} />}
+                    primaryAction={<MaterialPrimaryAction material={material} />}
+                  />
+                ))}
+              </AnimatePresence>
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {materialsQuery.data.content.map((material) => (
+                  <MaterialCard
+                    key={material.id}
+                    material={material}
+                    actions={<MaterialActions material={material} />}
+                    footerAction={<MaterialPrimaryAction material={material} />}
+                  />
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {totalPages > 1 && (
+        <motion.div variants={item} className="flex items-center justify-between px-2">
+          <p className="text-xs text-muted-foreground">
+            {t('materials.pagination.position', { page: page + 1, total: totalPages })}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeftIcon data-icon="inline-start" />
+              {t('materials.pagination.previous')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page >= totalPages - 1}
+              onClick={() => setPage(page + 1)}
+            >
+              {t('materials.pagination.next')}
+              <ChevronRightIcon data-icon="inline-end" />
+            </Button>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
+  )
+}

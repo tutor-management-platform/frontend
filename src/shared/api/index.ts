@@ -2,6 +2,7 @@ export { apiClient, skipErrorToast } from './axios'
 export { sessionEvents, SESSION_EXPIRED, emitSessionExpired } from './session-events'
 export { handleApiError, isNotFoundError } from './error-handler'
 export { queryKeys } from './query-keys'
+export { uploadToPresignedUrl, fetchAsObjectUrl } from './storage'
 
 // Generated hey-api client: SDK functions + request/response types.
 export * from './generated'
