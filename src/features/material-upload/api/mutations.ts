@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
-import { createMaterial, queryKeys, uploadToPresignedUrl } from '@/shared/api'
+import { createMaterial, queryKeys, skipErrorToast, uploadToPresignedUrl } from '@/shared/api'
 
 interface UploadMaterialInput {
   file: File
@@ -28,6 +28,7 @@ export function useUploadMaterial() {
           categoryId,
         },
         throwOnError: true,
+        ...skipErrorToast,
       })
 
       await uploadToPresignedUrl({
