@@ -1,7 +1,28 @@
 import { http, HttpResponse } from 'msw'
 
+import { materialResponse, materialsPageResponse } from '../fixtures'
+
 export const handlers = [
-  http.get('/api/health', () => {
+  http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
   }),
+  http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
+  http.post('*/api/materials', () =>
+    HttpResponse.json(
+      {
+        material: materialResponse(),
+        upload: {
+          url: 'https://storage.test/upload',
+          requiredHeaders: { 'Content-Type': 'application/pdf' },
+          expiresAt: '2026-09-01T10:15:00Z',
+        },
+      },
+      { status: 201 },
+    ),
+  ),
+  http.patch('*/api/materials/:materialId', () => HttpResponse.json(materialResponse())),
+  http.delete('*/api/materials/:materialId', () => new HttpResponse(null, { status: 204 })),
+  http.get('*/api/materials/:materialId/download-url', () =>
+    HttpResponse.json({ url: 'https://storage.test/download' }),
+  ),
 ]

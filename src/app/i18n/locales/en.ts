@@ -245,6 +245,7 @@ export const en = {
         description: 'Rename {{fileName}} or change what it says.',
         submit: 'Save changes',
         success: 'Material updated',
+        failed: 'The changes could not be saved. Try again.',
         errors: {
           titleRequired: 'Give the material a title',
         },
@@ -254,6 +255,7 @@ export const en = {
         description: '{{title}} and its file are removed for good.',
         submit: 'Delete',
         success: 'Material deleted',
+        failed: 'The material could not be deleted. Try again.',
       },
       open: {
         blocked: 'Your browser blocked the new tab. Allow pop-ups for this site to open files.',
