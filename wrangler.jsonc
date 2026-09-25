@@ -1,0 +1,7 @@
+{
+  "$schema": "https://developers.cloudflare.com/schemas/wrangler.json",
+  // Must match the Pages project name in the dashboard, or the deploy step
+  // fails with "Project not found".
+  "name": "frontend",
+  "pages_build_output_dir": "dist"
+}
