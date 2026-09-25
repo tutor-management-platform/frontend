@@ -1,9 +1,11 @@
 import type { QueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, notFound, useRouter } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
 import { ArrowLeftIcon, BanknoteIcon, FolderXIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import type { HomeworkStatus } from '@/entities/homework'
 import { workspaceQueryOptions, WorkspaceStatusPill } from '@/entities/workspace'
 import { EditWorkspaceDialog } from '@/features/workspace-edit'
 import { WorkspaceArchiveActions } from '@/features/workspace-archive'
@@ -11,7 +13,7 @@ import { isNotFoundError } from '@/shared/api'
 import { useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import { Button, buttonVariants, Card, Skeleton } from '@/shared/ui'
-import { HomeworksPage } from '@/pages/homeworks'
+import { HomeworksPanel } from '@/widgets/homeworks'
 
 // Shared loader for the detail route (and its test). Only an unknown/foreign id
 // (403/404) becomes a not-found page; every other failure propagates to the
@@ -54,6 +56,11 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
   const { data: workspace } = useSuspenseQuery(workspaceQueryOptions(workspaceId))
+
+  // Homework paging/filtering is local here: the detail URL stays about the
+  // workspace, not about a panel nested inside it.
+  const [homeworkPage, setHomeworkPage] = useState(0)
+  const [homeworkStatus, setHomeworkStatus] = useState<HomeworkStatus>()
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
@@ -137,7 +144,13 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
       </div>
 
       <motion.div variants={item} className="mt-4">
-        <HomeworksPage workspaceId={workspaceId} />
+        <HomeworksPanel
+          workspaceId={workspaceId}
+          page={homeworkPage}
+          status={homeworkStatus}
+          onPageChange={setHomeworkPage}
+          onStatusChange={setHomeworkStatus}
+        />
       </motion.div>
     </motion.div>
   )

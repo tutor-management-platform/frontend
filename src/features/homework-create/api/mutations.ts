@@ -1,19 +1,24 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { createHomework, queryKeys } from '@/shared/api'
+import { useTranslation } from 'react-i18next'
+
+import { createHomework, queryKeys, skipErrorToast } from '@/shared/api'
 
 export function useCreateHomework() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return useMutation({
-    mutationFn: async (data: Parameters<typeof createHomework>[0]['body']) => {
-      const { data: response, error } = await createHomework({ body: data })
-      if (error) throw error
-      return response
+    mutationFn: async (body: Parameters<typeof createHomework>[0]['body']) => {
+      const { data } = await createHomework({ body, throwOnError: true, ...skipErrorToast })
+      return data
     },
-    onSuccess: () => {
-      toast.success('Homework assigned successfully')
+    onSuccess: (homework) => {
+      toast.success(t('homeworks.create.success', { title: homework.title }))
       void queryClient.invalidateQueries({ queryKey: queryKeys.homework.all })
+    },
+    onError: () => {
+      toast.error(t('homeworks.create.failed'))
     },
   })
 }

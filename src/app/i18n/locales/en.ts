@@ -135,6 +135,92 @@ export const en = {
         },
       },
     },
+    homeworks: {
+      header: {
+        title: 'Homework',
+        count_one: '{{count}} assignment',
+        count_few: '{{count}} assignments',
+        count_many: '{{count}} assignments',
+        count_other: '{{count}} assignments',
+      },
+      filter: {
+        label: 'Filter homework by status',
+        all: 'All',
+      },
+      status: {
+        TODO: 'To do',
+        IN_PROGRESS: 'In progress',
+        COMPLETED: 'Completed',
+      },
+      table: {
+        title: 'Title',
+        status: 'Status',
+        dueDate: 'Due',
+        created: 'Created',
+        actions: 'Actions',
+        noDueDate: 'No due date',
+      },
+      create: {
+        trigger: 'Assign homework',
+        title: 'Assign homework',
+        description: 'Give it a title, pick the workspace, and say when it is due.',
+        submit: 'Assign',
+        success: '{{title}} assigned',
+        failed: 'The homework could not be assigned. Try again.',
+        fields: {
+          workspace: 'Workspace',
+          workspacePlaceholder: 'Choose a workspace',
+          title: 'Title',
+          titlePlaceholder: 'e.g. Grammar exercises',
+          description: 'Description',
+          descriptionHint: 'Optional \u2014 what the student has to do.',
+          status: 'Status',
+          dueDate: 'Due date',
+        },
+        errors: {
+          titleRequired: 'Give the homework a title',
+          workspaceRequired: 'Pick a workspace',
+        },
+      },
+      edit: {
+        trigger: 'Edit {{title}}',
+        title: 'Edit homework',
+        description: 'Rename {{title}}, move its due date or change the status.',
+        submit: 'Save changes',
+        success: 'Homework updated',
+        failed: 'The changes could not be saved. Try again.',
+        errors: {
+          titleRequired: 'Give the homework a title',
+        },
+      },
+      delete: {
+        trigger: 'Delete {{title}}',
+        title: 'Delete homework',
+        description: '{{title}} is removed for good.',
+        submit: 'Delete',
+        success: 'Homework deleted',
+        failed: 'The homework could not be deleted. Try again.',
+      },
+      empty: {
+        tutor: {
+          title: 'No homework yet',
+          description: 'Assign a task and it shows up here for your students.',
+        },
+        student: {
+          title: 'Nothing to do yet',
+          description: 'Your tutor has not assigned any homework.',
+        },
+      },
+      error: {
+        title: 'Homework did not load',
+        description: 'The request failed. Check your connection and try again.',
+      },
+      pagination: {
+        position: 'Page {{page}} of {{total}}',
+        previous: 'Previous',
+        next: 'Next',
+      },
+    },
     materials: {
       header: {
         title: 'Materials',

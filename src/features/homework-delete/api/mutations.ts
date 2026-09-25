@@ -1,18 +1,27 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { deleteHomework, queryKeys } from '@/shared/api'
+import { useTranslation } from 'react-i18next'
+
+import { deleteHomework, queryKeys, skipErrorToast } from '@/shared/api'
 
 export function useDeleteHomework() {
   const queryClient = useQueryClient()
+  const { t } = useTranslation()
 
   return useMutation({
     mutationFn: async (homeworkId: string) => {
-      const { error } = await deleteHomework({ path: { homework_id: homeworkId } })
-      if (error) throw error
+      await deleteHomework({
+        path: { homework_id: homeworkId },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
     },
     onSuccess: () => {
-      toast.success('Homework deleted')
+      toast.success(t('homeworks.delete.success'))
       void queryClient.invalidateQueries({ queryKey: queryKeys.homework.all })
+    },
+    onError: () => {
+      toast.error(t('homeworks.delete.failed'))
     },
   })
 }

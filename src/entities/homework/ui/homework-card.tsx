@@ -1,0 +1,46 @@
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { CalendarClockIcon } from 'lucide-react'
+
+import { Card } from '@/shared/ui'
+import type { Homework } from '../model/types'
+import { HomeworkStatusPill } from './homework-status-pill'
+
+interface HomeworkCardProps {
+  homework: Homework
+  actions?: ReactNode
+}
+
+// Mobile face of a homework row: the table collapses to these below `sm`
+// (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
+export function HomeworkCard({ homework, actions }: HomeworkCardProps) {
+  const { t, i18n } = useTranslation()
+
+  const dueDate = homework.dueDate
+    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(homework.dueDate))
+    : t('homeworks.table.noDueDate')
+
+  return (
+    <Card className="flex flex-col gap-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="truncate font-medium" title={homework.title}>
+            {homework.title}
+          </p>
+          {homework.description && (
+            <p className="line-clamp-2 text-sm text-muted-foreground">{homework.description}</p>
+          )}
+        </div>
+        {actions}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <HomeworkStatusPill status={homework.status} />
+        <span className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+          <CalendarClockIcon aria-hidden className="size-3.5" />
+          {dueDate}
+        </span>
+      </div>
+    </Card>
+  )
+}

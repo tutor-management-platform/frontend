@@ -137,6 +137,92 @@ export const uk: typeof en = {
         },
       },
     },
+    homeworks: {
+      header: {
+        title: 'Домашні завдання',
+        count_one: '{{count}} завдання',
+        count_few: '{{count}} завдання',
+        count_many: '{{count}} завдань',
+        count_other: '{{count}} завдань',
+      },
+      filter: {
+        label: 'Відфільтрувати завдання за статусом',
+        all: 'Усі',
+      },
+      status: {
+        TODO: 'До виконання',
+        IN_PROGRESS: 'У роботі',
+        COMPLETED: 'Виконано',
+      },
+      table: {
+        title: 'Назва',
+        status: 'Статус',
+        dueDate: 'Дедлайн',
+        created: 'Створено',
+        actions: 'Дії',
+        noDueDate: 'Без дедлайну',
+      },
+      create: {
+        trigger: 'Задати завдання',
+        title: 'Задати завдання',
+        description: 'Дайте назву, виберіть простір і вкажіть дедлайн.',
+        submit: 'Задати',
+        success: '{{title}} задано',
+        failed: 'Не вдалося задати завдання. Спробуйте ще.',
+        fields: {
+          workspace: 'Простір',
+          workspacePlaceholder: 'Виберіть простір',
+          title: 'Назва',
+          titlePlaceholder: 'напр. Вправи з граматики',
+          description: 'Опис',
+          descriptionHint: 'Необов’язково — що саме треба зробити.',
+          status: 'Статус',
+          dueDate: 'Дедлайн',
+        },
+        errors: {
+          titleRequired: 'Додайте назву завдання',
+          workspaceRequired: 'Виберіть простір',
+        },
+      },
+      edit: {
+        trigger: 'Змінити {{title}}',
+        title: 'Змінити завдання',
+        description: 'Перейменуйте {{title}}, зсуньте дедлайн або змініть статус.',
+        submit: 'Зберегти зміни',
+        success: 'Завдання оновлено',
+        failed: 'Не вдалося зберегти зміни. Спробуйте ще.',
+        errors: {
+          titleRequired: 'Додайте назву завдання',
+        },
+      },
+      delete: {
+        trigger: 'Видалити {{title}}',
+        title: 'Видалити завдання',
+        description: '{{title}} буде видалено назавжди.',
+        submit: 'Видалити',
+        success: 'Завдання видалено',
+        failed: 'Не вдалося видалити завдання. Спробуйте ще.',
+      },
+      empty: {
+        tutor: {
+          title: 'Завдань ще немає',
+          description: 'Задайте завдання — і воно зʼявиться тут для ваших учнів.',
+        },
+        student: {
+          title: 'Поки що нічого робити',
+          description: 'Репетитор ще не задав жодного завдання.',
+        },
+      },
+      error: {
+        title: 'Завдання не завантажилися',
+        description: 'Запит не вдався. Перевірте зʼєднання та спробуйте ще.',
+      },
+      pagination: {
+        position: 'Сторінка {{page}} з {{total}}',
+        previous: 'Назад',
+        next: 'Далі',
+      },
+    },
     materials: {
       header: {
         title: 'Матеріали',

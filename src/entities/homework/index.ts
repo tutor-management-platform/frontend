@@ -1,3 +1,5 @@
-export * from './model'
-export type { Homework, HomeworkStatus } from './model'
-export * from './api/queries'
+export type { Homework, HomeworkStatus } from './model/types'
+export { toHomework } from './model/mapper'
+export { HomeworkCard } from './ui/homework-card'
+export { HomeworkStatusPill } from './ui/homework-status-pill'
+export { useHomeworks } from './api/queries'

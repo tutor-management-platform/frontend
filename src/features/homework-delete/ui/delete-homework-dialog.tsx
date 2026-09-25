@@ -1,64 +1,69 @@
+import type { ReactElement, ReactNode } from 'react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Trash2Icon } from 'lucide-react'
 
 import {
   Button,
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
+  Spinner,
 } from '@/shared/ui'
-import { useDeleteHomework } from '../api/mutations'
 import type { Homework } from '@/entities/homework'
+import { useDeleteHomework } from '../api/mutations'
 
 interface DeleteHomeworkDialogProps {
   homework: Homework
-  children?: React.ReactNode
+  children?: ReactNode
 }
 
 export function DeleteHomeworkDialog({ homework, children }: DeleteHomeworkDialogProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const deleteMutation = useDeleteHomework()
-
-  const handleDelete = () => {
-    deleteMutation.mutate(homework.id, {
-      onSuccess: () => setOpen(false),
-    })
-  }
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
           (children || (
-            <Button variant="ghost" size="icon" className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+              aria-label={t('homeworks.delete.trigger', { title: homework.title })}
+            >
               <Trash2Icon className="size-4" />
             </Button>
-          )) as React.ReactElement
+          )) as ReactElement
         }
       />
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Delete Homework</DialogTitle>
+          <DialogTitle>{t('homeworks.delete.title')}</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete the homework "{homework.title}"? 
-            This action cannot be undone.
+            {t('homeworks.delete.description', { title: homework.title })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="pt-4">
           <DialogClose render={<Button variant="outline" type="button" />}>
-            Cancel
+            {t('common.cancel')}
           </DialogClose>
           <Button
             variant="destructive"
-            onClick={handleDelete}
             disabled={deleteMutation.isPending}
+            onClick={() =>
+              deleteMutation.mutate(homework.id, { onSuccess: () => setOpen(false) })
+            }
           >
-            {deleteMutation.isPending ? 'Deleting...' : 'Delete'}
+            {deleteMutation.isPending && <Spinner data-icon="inline-start" />}
+            {t('homeworks.delete.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,9 @@
+import type { ReactElement, ReactNode } from 'react'
 import { useState } from 'react'
 import { useForm } from '@tanstack/react-form'
+import { useTranslation } from 'react-i18next'
 import { Edit2Icon } from 'lucide-react'
+
 import {
   Button,
   Dialog,
@@ -12,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -24,45 +28,47 @@ import {
   Spinner,
   Textarea,
 } from '@/shared/ui'
-import { useEditHomework } from '../api/mutations'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
+import { useEditHomework } from '../api/mutations'
+
+const STATUSES: readonly HomeworkStatus[] = ['TODO', 'IN_PROGRESS', 'COMPLETED']
 
 interface EditHomeworkDialogProps {
   homework: Homework
-  children?: React.ReactNode
+  children?: ReactNode
+}
+
+function valuesOf(homework: Homework) {
+  return {
+    title: homework.title,
+    description: homework.description,
+    status: homework.status,
+    // <input type="date"> speaks YYYY-MM-DD, the API speaks ISO instants.
+    dueDate: homework.dueDate ? homework.dueDate.slice(0, 10) : '',
+  }
 }
 
 export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogProps) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const editMutation = useEditHomework()
 
   const form = useForm({
-    defaultValues: {
-      title: homework.title,
-      description: homework.description || '',
-      status: homework.status,
-      dueDate: homework.dueDate ? homework.dueDate.slice(0, 10) : '',
-    },
-    validators: {
-      onChange({ value }) {
-        if (!value.title) return 'Title is required'
-        return undefined
-      },
-    },
+    defaultValues: valuesOf(homework),
     onSubmit: async ({ value }) => {
       try {
         await editMutation.mutateAsync({
           path: { homework_id: homework.id },
           body: {
             title: value.title,
-            description: value.description || undefined,
+            description: value.description,
             status: value.status,
-            dueDate: value.dueDate ? `${value.dueDate.slice(0, 10)}T00:00:00Z` : undefined,
+            dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
           },
         })
         setOpen(false)
       } catch {
-        // Handled globally
+        // The mutation's onError owns the toast.
       }
     },
   })
@@ -72,29 +78,29 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen)
-        if (!nextOpen) {
-          form.reset({
-            title: homework.title,
-            description: homework.description || '',
-            status: homework.status,
-            dueDate: homework.dueDate ? homework.dueDate.slice(0, 10) : '',
-          })
-        }
+        if (!nextOpen) form.reset(valuesOf(homework))
       }}
     >
       <DialogTrigger
         render={
           (children || (
-            <Button variant="ghost" size="icon" className="size-8">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8"
+              aria-label={t('homeworks.edit.trigger', { title: homework.title })}
+            >
               <Edit2Icon className="size-4" />
             </Button>
-          )) as React.ReactElement
+          )) as ReactElement
         }
       />
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Edit Homework</DialogTitle>
-          <DialogDescription>Update homework details for this workspace.</DialogDescription>
+          <DialogTitle>{t('homeworks.edit.title')}</DialogTitle>
+          <DialogDescription>
+            {t('homeworks.edit.description', { title: homework.title })}
+          </DialogDescription>
         </DialogHeader>
         <form
           noValidate
@@ -105,16 +111,25 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
           }}
         >
           <FieldGroup>
-            <form.Field name="title">
+            <form.Field
+              name="title"
+              validators={{
+                // FieldError renders `{ message }` objects, so validators speak that shape.
+                onChange: ({ value }) =>
+                  value.trim() ? undefined : { message: t('homeworks.edit.errors.titleRequired') },
+              }}
+            >
               {(field) => {
                 const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0
                 return (
                   <Field data-invalid={invalid || undefined}>
-                    <FieldLabel htmlFor={field.name}>Title</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('homeworks.create.fields.title')}
+                    </FieldLabel>
                     <Input
                       id={field.name}
                       name={field.name}
-                      placeholder="e.g. Grammar Exercises"
+                      placeholder={t('homeworks.create.fields.titlePlaceholder')}
                       value={field.state.value}
                       onBlur={field.handleBlur}
                       onChange={(event) => field.handleChange(event.target.value)}
@@ -127,32 +142,33 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
             </form.Field>
 
             <form.Field name="description">
-              {(field) => {
-                const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0
-                return (
-                  <Field data-invalid={invalid || undefined}>
-                    <FieldLabel htmlFor={field.name}>Description (Optional)</FieldLabel>
-                    <Textarea
-                      id={field.name}
-                      name={field.name}
-                      rows={3}
-                      placeholder="Add details about the homework..."
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                      aria-invalid={invalid || undefined}
-                    />
-                    {invalid && <FieldError errors={field.state.meta.errors} />}
-                  </Field>
-                )
-              }}
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('homeworks.create.fields.description')}
+                  </FieldLabel>
+                  <Textarea
+                    id={field.name}
+                    name={field.name}
+                    rows={3}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                  />
+                  <FieldDescription>
+                    {t('homeworks.create.fields.descriptionHint')}
+                  </FieldDescription>
+                </Field>
+              )}
             </form.Field>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <form.Field name="status">
                 {(field) => (
                   <Field>
-                    <FieldLabel htmlFor={field.name}>Status</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('homeworks.create.fields.status')}
+                    </FieldLabel>
                     <Select
                       value={field.state.value}
                       onValueChange={(value) => field.handleChange(value as HomeworkStatus)}
@@ -161,9 +177,11 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="TODO">To Do</SelectItem>
-                        <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                        <SelectItem value="COMPLETED">Completed</SelectItem>
+                        {STATUSES.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {t(`homeworks.status.${status}`)}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </Field>
@@ -171,45 +189,36 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
               </form.Field>
 
               <form.Field name="dueDate">
-                {(field) => {
-                  const invalid = field.state.meta.isTouched && field.state.meta.errors.length > 0
-                  return (
-                    <Field data-invalid={invalid || undefined}>
-                      <FieldLabel htmlFor={field.name}>Due Date (Optional)</FieldLabel>
-                      <Input
-                        id={field.name}
-                        name={field.name}
-                        type="date"
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) => field.handleChange(event.target.value)}
-                        aria-invalid={invalid || undefined}
-                      />
-                      {invalid && <FieldError errors={field.state.meta.errors} />}
-                    </Field>
-                  )
-                }}
+                {(field) => (
+                  <Field>
+                    <FieldLabel htmlFor={field.name}>
+                      {t('homeworks.create.fields.dueDate')}
+                    </FieldLabel>
+                    <Input
+                      id={field.name}
+                      name={field.name}
+                      type="date"
+                      value={field.state.value}
+                      onBlur={field.handleBlur}
+                      onChange={(event) => field.handleChange(event.target.value)}
+                    />
+                  </Field>
+                )}
               </form.Field>
             </div>
           </FieldGroup>
 
           <DialogFooter className="mt-6">
             <DialogClose render={<Button variant="outline" type="button" />}>
-              Cancel
+              {t('common.cancel')}
             </DialogClose>
-            <form.Subscribe selector={(state) => ({
-              isSubmitting: state.isSubmitting,
-              title: state.values.title
-            })}>
-              {({ isSubmitting, title }) => {
-                const isValid = title.trim().length > 0;
-                return (
-                  <Button type="submit" disabled={!isValid || isSubmitting || editMutation.isPending}>
-                    {(isSubmitting || editMutation.isPending) && <Spinner data-icon="inline-start" />}
-                    Save Changes
-                  </Button>
-                )
-              }}
+            <form.Subscribe selector={(state) => state.canSubmit}>
+              {(canSubmit) => (
+                <Button type="submit" disabled={!canSubmit || editMutation.isPending}>
+                  {editMutation.isPending && <Spinner data-icon="inline-start" />}
+                  {t('homeworks.edit.submit')}
+                </Button>
+              )}
             </form.Subscribe>
           </DialogFooter>
         </form>
