@@ -1,5 +1,5 @@
-export type { Material } from './types'
-export { toMaterial, toMaterialFromSummary } from './mapper'
+export type { AttachedMaterial, Material } from './types'
+export { toAttachedMaterial, toMaterial, toMaterialFromSummary } from './mapper'
 export {
   FILE_KIND_ICONS,
   fileExtensionOf,

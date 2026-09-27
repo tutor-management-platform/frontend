@@ -12,7 +12,13 @@ import {
 import { http, HttpResponse } from 'msw'
 import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
-import { pageResponse, userResponse, workspaceResponse } from '@/test/fixtures'
+import {
+  pageResponse,
+  userResponse,
+  workspaceMaterialResponse,
+  workspaceMaterialsPageResponse,
+  workspaceResponse,
+} from '@/test/fixtures'
 import {
   ensureWorkspace,
   WorkspaceDetailPage,
@@ -64,6 +70,9 @@ function renderDetail(
     http.get('*/api/users/me', () => HttpResponse.json(userResponse())),
     http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([]))),
     http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
+    http.get('*/api/workspaces/:id/materials', () =>
+      HttpResponse.json(workspaceMaterialsPageResponse([workspaceMaterialResponse()])),
+    ),
   )
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -143,6 +152,37 @@ describe('WorkspaceDetailPage', () => {
     await waitFor(() => expect(actions).toEqual(['archive']))
     expect(await screen.findByText('Archived')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Activate' })).toBeInTheDocument()
+  })
+
+  it('opens on the overview tab and keeps the other panels closed', async () => {
+    renderDetail()
+    await screen.findByText('Math tutoring')
+
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByText('€25.50')).toBeInTheDocument()
+    expect(screen.queryByText('Present perfect')).not.toBeInTheDocument()
+  })
+
+  it('shows the workspace materials on the materials tab', async () => {
+    const user = userEvent.setup()
+    renderDetail()
+    await screen.findByText('Math tutoring')
+
+    await user.click(screen.getByRole('tab', { name: 'Materials' }))
+
+    expect(await screen.findByText('Present perfect')).toBeInTheDocument()
+    expect(screen.getByText('1 material attached')).toBeInTheDocument()
+    expect(screen.queryByText('€25.50')).not.toBeInTheDocument()
+  })
+
+  it('keeps homework on its own tab', async () => {
+    const user = userEvent.setup()
+    renderDetail()
+    await screen.findByText('Math tutoring')
+
+    await user.click(screen.getByRole('tab', { name: 'Homework' }))
+
+    expect(await screen.findByText('No homework yet')).toBeInTheDocument()
   })
 
   it('shows the not-found page for an unknown id', async () => {

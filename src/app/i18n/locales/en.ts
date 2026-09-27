@@ -78,6 +78,11 @@ export const en = {
       },
       detail: {
         back: 'Back to workspaces',
+        tabs: {
+          overview: 'Overview',
+          materials: 'Materials',
+          homework: 'Homework',
+        },
         price: {
           label: 'Lesson price',
           empty: 'No default price set',
@@ -133,6 +138,45 @@ export const en = {
           descriptionMax: 'Description must be 2000 characters or fewer.',
           priceInvalid: 'Price must be a positive number.',
         },
+      },
+    },
+    workspaceMaterials: {
+      count_one: '{{count}} material attached',
+      count_few: '{{count}} materials attached',
+      count_many: '{{count}} materials attached',
+      count_other: '{{count}} materials attached',
+      empty: {
+        title: 'No materials in this workspace',
+        description:
+          'Attach a material from your library so this workspace has what the lessons need.',
+      },
+      error: {
+        title: 'Could not load the workspace materials.',
+        description: 'The list may be out of date. Try again in a moment.',
+      },
+      actions: {
+        menu: 'Actions for {{title}}',
+      },
+      attach: {
+        trigger: 'Attach material',
+        title: 'Attach a material',
+        description:
+          'Pick a material from your library. It stays in the library and can go to other workspaces too.',
+        submit: 'Attach',
+        attached: 'Attached',
+        done: 'Done',
+        success: '“{{title}}” attached',
+        duplicate: 'That material is already attached to this workspace.',
+        failed: 'Could not attach the material.',
+        emptyLibrary: {
+          title: 'Your library is empty',
+          description: 'Upload a material on the Materials page first, then attach it here.',
+        },
+      },
+      detach: {
+        trigger: 'Remove from workspace',
+        success: '“{{title}}” removed from the workspace',
+        failed: 'Could not remove the material.',
       },
     },
     homeworks: {

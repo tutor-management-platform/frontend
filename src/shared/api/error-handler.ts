@@ -13,6 +13,10 @@ export function isNotFoundError(error: unknown): boolean {
   return status === 404 || status === 403
 }
 
+export function isConflictError(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 409
+}
+
 export function handleApiError(error: unknown): void {
   if (!isAxiosError(error)) {
     toast.error(FALLBACK_MESSAGE)

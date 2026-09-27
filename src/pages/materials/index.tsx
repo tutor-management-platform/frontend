@@ -22,6 +22,7 @@ import { useMaterialCategories } from '@/entities/material-category'
 import { ManageCategoriesDialog } from '@/features/material-category-manage'
 import { MaterialCategoryFilter } from '@/features/material-filter'
 import { MaterialCategoryPicker } from '@/features/material-edit'
+import { MaterialPrimaryAction } from '@/features/material-open'
 import { UploadMaterialDialog } from '@/features/material-upload'
 import { useEntranceVariants } from '@/shared/lib'
 import {
@@ -40,7 +41,6 @@ import {
   ToggleGroupItem,
 } from '@/shared/ui'
 import { MaterialActions } from './ui/material-actions'
-import { MaterialPrimaryAction } from './ui/material-primary-action'
 
 const PAGE_SIZE = 12
 const VIEW_STORAGE_KEY = 'materials.view'

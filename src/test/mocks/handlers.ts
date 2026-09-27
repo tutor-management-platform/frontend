@@ -1,6 +1,10 @@
 import { http, HttpResponse } from 'msw'
 
-import { materialResponse, materialsPageResponse } from '../fixtures'
+import {
+  materialResponse,
+  materialsPageResponse,
+  workspaceMaterialsPageResponse,
+} from '../fixtures'
 
 export const handlers = [
   http.get('*/api/health', () => {
@@ -24,5 +28,8 @@ export const handlers = [
   http.delete('*/api/materials/:materialId', () => new HttpResponse(null, { status: 204 })),
   http.get('*/api/materials/:materialId/download-url', () =>
     HttpResponse.json({ url: 'https://storage.test/download' }),
+  ),
+  http.get('*/api/workspaces/:workspaceId/materials', () =>
+    HttpResponse.json(workspaceMaterialsPageResponse([])),
   ),
 ]
