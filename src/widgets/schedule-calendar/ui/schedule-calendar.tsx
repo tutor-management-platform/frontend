@@ -7,6 +7,7 @@ import { lessonsQueryOptions } from '@/entities/lesson'
 import { useSession } from '@/entities/user'
 import { useWorkspaces } from '@/entities/workspace'
 import { CreateLessonDialog } from '@/features/lesson-create'
+import { LessonDetailsSheet } from '@/features/lesson-details'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
 import { useEntranceVariants, wallClockToInstant } from '@/shared/lib'
@@ -202,6 +203,7 @@ export function ScheduleCalendar() {
                   todayKey={state.todayKey}
                   workspaceNames={workspaceNames}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                 />
               )}
               {state.view === 'week' && (
@@ -213,6 +215,7 @@ export function ScheduleCalendar() {
                   todayKey={state.todayKey}
                   workspaceNames={workspaceNames}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                   onDayOpen={state.openDay}
                   onShiftWeek={state.shift}
                 />
@@ -228,6 +231,7 @@ export function ScheduleCalendar() {
                   workspaceNames={workspaceNames}
                   onDayOpen={state.openDay}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                 />
               )}
             </motion.div>
@@ -242,6 +246,14 @@ export function ScheduleCalendar() {
         timezone={state.timezone}
         initialDate={slot?.date}
         initialTime={slot?.time}
+      />
+
+      <LessonDetailsSheet
+        lessonId={state.lessonId}
+        workspaceNames={workspaceNames}
+        timezone={state.timezone}
+        locale={state.locale}
+        onClose={() => state.setLessonId(undefined)}
       />
     </motion.section>
   )

@@ -39,5 +39,6 @@ export const queryKeys = {
     // fetched period serves instantly from cache.
     range: (from: string, to: string, status?: string, workspaceId?: string) =>
       ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
+    detail: (id: string) => ['lessons', 'detail', id] as const,
   },
 } as const

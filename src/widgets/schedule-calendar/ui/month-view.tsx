@@ -20,6 +20,7 @@ interface MonthViewProps {
   workspaceNames: ReadonlyMap<string, string>
   onDayOpen: (dateKey: string) => void
   onSlotClick: (dateKey: string, time: string) => void
+  onLessonOpen: (lessonId: string) => void
 }
 
 export function MonthView({
@@ -32,6 +33,7 @@ export function MonthView({
   workspaceNames,
   onDayOpen,
   onSlotClick,
+  onLessonOpen,
 }: MonthViewProps) {
   const { t } = useTranslation()
   const days = useMemo(() => dayKeys(range, 42, timezone), [range, timezone])
@@ -112,6 +114,7 @@ export function MonthView({
                   }
                   timezone={timezone}
                   locale={locale}
+                  onOpen={() => onLessonOpen(lesson.id)}
                   className={cn('relative z-10', !inMonth && 'opacity-60')}
                 />
               ))}

@@ -99,6 +99,7 @@ export interface TimeGridProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
+  onLessonOpen: (lessonId: string) => void
   /** Week view: clicking a day header narrows to that day. */
   onDayOpen?: (dateKey: string) => void
 }
@@ -111,6 +112,7 @@ export function TimeGrid({
   todayKey,
   workspaceNames,
   onSlotClick,
+  onLessonOpen,
   onDayOpen,
 }: TimeGridProps) {
   const { t } = useTranslation()
@@ -273,6 +275,8 @@ export function TimeGrid({
                     }
                     timezone={timezone}
                     locale={locale}
+                    onOpen={() => onLessonOpen(segment.lesson.id)}
+                    className="pointer-events-auto"
                   />
                 </div>
               ))}
