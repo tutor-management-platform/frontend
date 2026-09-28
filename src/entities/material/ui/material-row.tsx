@@ -13,6 +13,7 @@ interface MaterialRowProps {
   actions?: ReactNode
   primaryAction?: ReactNode
   categoryLabel?: ReactNode
+  date?: string
 }
 
 export function MaterialRow({
@@ -20,13 +21,14 @@ export function MaterialRow({
   actions,
   primaryAction,
   categoryLabel,
+  date,
 }: MaterialRowProps) {
   const { i18n } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
 
   const extension = fileExtensionOf(material.fileName)
-  const createdAt = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-    new Date(material.createdAt),
+  const shownDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+    new Date(date ?? material.createdAt),
   )
 
   return (
@@ -61,7 +63,7 @@ export function MaterialRow({
       </span>
 
       <span className="hidden w-28 shrink-0 text-right text-xs tabular-nums text-muted-foreground lg:inline">
-        {createdAt}
+        {shownDate}
       </span>
 
       <div className="flex shrink-0 items-center gap-1">

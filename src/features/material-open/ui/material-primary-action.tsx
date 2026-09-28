@@ -3,7 +3,7 @@ import { DownloadIcon, ExternalLinkIcon } from 'lucide-react'
 
 import type { Material } from '@/entities/material'
 import { isPreviewable } from '@/entities/material'
-import { useMaterialFile } from '@/features/material-open'
+import { useMaterialFile } from '../api/use-material-file'
 import { Button, Spinner } from '@/shared/ui'
 
 interface MaterialPrimaryActionProps {

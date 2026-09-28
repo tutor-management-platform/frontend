@@ -9,3 +9,7 @@ export interface Material {
   createdAt: string
   updatedAt?: string
 }
+
+export interface AttachedMaterial extends Material {
+  attachedAt: string
+}
