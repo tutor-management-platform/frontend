@@ -21,7 +21,9 @@ export function useDetachMaterial(workspaceId: string) {
     },
     onSuccess: (material) => {
       toast.success(t('workspaceMaterials.detach.success', { title: material.title }))
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceMaterials.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.workspaceMaterials.byWorkspace(workspaceId),
+      })
     },
     onError: () => {
       toast.error(t('workspaceMaterials.detach.failed'))

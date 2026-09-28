@@ -52,7 +52,9 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
 
-  render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} />, { wrapper: Wrapper })
+  render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />, {
+    wrapper: Wrapper,
+  })
 
   return { attachedBodies, detached }
 }
@@ -117,13 +119,62 @@ describe('WorkspaceMaterialsPanel', () => {
     expect(await screen.findByText('No materials in this workspace')).toBeInTheDocument()
   })
 
+  it('reports a library that fails to load inside the dialog', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByText('No materials in this workspace')
+
+    server.use(
+      http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })),
+    )
+
+    await user.click(screen.getAllByRole('button', { name: 'Attach material' })[0])
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Materials did not load')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
+  it('pages through the library inside the dialog', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    await screen.findByText('No materials in this workspace')
+
+    server.use(
+      http.get('*/api/materials', ({ request }) => {
+        const page = Number(new URL(request.url).searchParams.get('page') ?? 0)
+        return HttpResponse.json({
+          content: [
+            materialSummaryResponse({
+              id: page === 0 ? UUID.material : UUID.otherMaterial,
+              title: page === 0 ? 'First page material' : 'Second page material',
+            }),
+          ],
+          page,
+          size: 8,
+          totalElements: 2,
+          totalPages: 2,
+        })
+      }),
+    )
+
+    await user.click(screen.getAllByRole('button', { name: 'Attach material' })[0])
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('First page material')).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Next' }))
+
+    expect(await within(dialog).findByText('Second page material')).toBeInTheDocument()
+    expect(within(dialog).getByText('Page 2 of 2')).toBeInTheDocument()
+  })
+
   it('offers a retry when the list fails to load', async () => {
     server.use(
       http.get('*/api/workspaces/:workspaceId/materials', () => new HttpResponse(null, { status: 500 })),
     )
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
 
-    render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} />, {
+    render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />, {
       wrapper: ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
       ),

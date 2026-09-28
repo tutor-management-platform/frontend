@@ -29,6 +29,7 @@ export const queryKeys = {
   },
   workspaceMaterials: {
     all: ['workspace-materials'] as const,
+    byWorkspace: (workspaceId: string) => ['workspace-materials', workspaceId] as const,
     list: (workspaceId: string, page?: number) =>
       ['workspace-materials', workspaceId, { page: page ?? 0 }] as const,
   },

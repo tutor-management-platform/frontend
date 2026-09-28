@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import {
   materialResponse,
   materialsPageResponse,
+  workspaceMaterialResponse,
   workspaceMaterialsPageResponse,
 } from '../fixtures'
 
@@ -31,5 +32,12 @@ export const handlers = [
   ),
   http.get('*/api/workspaces/:workspaceId/materials', () =>
     HttpResponse.json(workspaceMaterialsPageResponse([])),
+  ),
+  http.post('*/api/workspaces/:workspaceId/materials', () =>
+    HttpResponse.json(workspaceMaterialResponse(), { status: 201 }),
+  ),
+  http.delete(
+    '*/api/workspaces/:workspaceId/materials/:materialId',
+    () => new HttpResponse(null, { status: 204 }),
   ),
 ]

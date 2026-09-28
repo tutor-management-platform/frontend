@@ -51,7 +51,7 @@ export function AttachMaterialDialog({ workspaceId, attachedIds }: AttachMateria
   const [page, setPage] = useState(0)
   const [justAttached, setJustAttached] = useState<string[]>([])
 
-  const libraryQuery = useMaterials({ page, size: PAGE_SIZE })
+  const libraryQuery = useMaterials({ page, size: PAGE_SIZE, enabled: open })
   const attachMutation = useAttachMaterial(workspaceId)
 
   const totalPages = libraryQuery.data?.totalPages ?? 0
@@ -68,10 +68,7 @@ export function AttachMaterialDialog({ workspaceId, attachedIds }: AttachMateria
       open={open}
       onOpenChange={(nextOpen) => {
         setOpen(nextOpen)
-        if (!nextOpen) {
-          setPage(0)
-          setJustAttached([])
-        }
+        if (!nextOpen) setJustAttached([])
       }}
     >
       <DialogTrigger

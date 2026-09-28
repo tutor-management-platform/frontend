@@ -22,7 +22,9 @@ export function useAttachMaterial(workspaceId: string) {
     },
     onSuccess: (material) => {
       toast.success(t('workspaceMaterials.attach.success', { title: material.title }))
-      void queryClient.invalidateQueries({ queryKey: queryKeys.workspaceMaterials.all })
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.workspaceMaterials.byWorkspace(workspaceId),
+      })
     },
     onError: (error) => {
       toast.error(

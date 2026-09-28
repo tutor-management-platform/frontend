@@ -12,10 +12,12 @@ interface GetMaterialsOptions {
   categoryId?: string
   page?: number
   size?: number
+  enabled?: boolean
 }
 
 export function useMaterials(options: GetMaterialsOptions = {}) {
   return useQuery({
+    enabled: options.enabled ?? true,
     ...queryOptions({
       queryKey: queryKeys.materials.list(options.categoryId, options.page),
       queryFn: async ({ signal }) => {

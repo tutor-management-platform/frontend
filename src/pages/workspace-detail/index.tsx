@@ -87,7 +87,8 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
   const { container, item } = useEntranceVariants()
   const { data: workspace } = useSuspenseQuery(workspaceQueryOptions(workspaceId))
 
-  // Homework state
+  // Panel state
+  const [materialsPage, setMaterialsPage] = useState(0)
   const [homeworkPage, setHomeworkPage] = useState(0)
   const [homeworkStatus, setHomeworkStatus] = useState<HomeworkStatus>()
   const [tab, setTab] = useState<WorkspaceTab>('overview')
@@ -200,7 +201,11 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
 
           {/* Materials tab */}
           <TabPanel value="materials">
-            <WorkspaceMaterialsPanel workspaceId={workspaceId} />
+            <WorkspaceMaterialsPanel
+              workspaceId={workspaceId}
+              page={materialsPage}
+              onPageChange={setMaterialsPage}
+            />
           </TabPanel>
 
           {/* Homework tab */}

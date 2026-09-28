@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronLeftIcon, ChevronRightIcon, LibraryIcon, RefreshCwIcon } from 'lucide-react'
@@ -25,13 +24,18 @@ const PAGE_SIZE = 10
 
 interface WorkspaceMaterialsPanelProps {
   workspaceId: string
+  page: number
+  onPageChange: (page: number) => void
 }
 
-export function WorkspaceMaterialsPanel({ workspaceId }: WorkspaceMaterialsPanelProps) {
+export function WorkspaceMaterialsPanel({
+  workspaceId,
+  page,
+  onPageChange,
+}: WorkspaceMaterialsPanelProps) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
 
-  const [page, setPage] = useState(0)
   const materialsQuery = useWorkspaceMaterials({ workspaceId, page, size: PAGE_SIZE })
 
   const materials = materialsQuery.data?.content ?? []
@@ -121,7 +125,7 @@ export function WorkspaceMaterialsPanel({ workspaceId }: WorkspaceMaterialsPanel
               variant="outline"
               size="sm"
               disabled={page === 0}
-              onClick={() => setPage(page - 1)}
+              onClick={() => onPageChange(page - 1)}
             >
               <ChevronLeftIcon data-icon="inline-start" />
               {t('materials.pagination.previous')}
@@ -130,7 +134,7 @@ export function WorkspaceMaterialsPanel({ workspaceId }: WorkspaceMaterialsPanel
               variant="outline"
               size="sm"
               disabled={page >= totalPages - 1}
-              onClick={() => setPage(page + 1)}
+              onClick={() => onPageChange(page + 1)}
             >
               {t('materials.pagination.next')}
               <ChevronRightIcon data-icon="inline-end" />
