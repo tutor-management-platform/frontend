@@ -11,7 +11,14 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
 import { server } from '@/test/mocks/server'
-import { lessonSummaryResponse, pageResponse, userResponse, UUID } from '@/test/fixtures'
+import userEvent from '@testing-library/user-event'
+import {
+  lessonResponse,
+  lessonSummaryResponse,
+  pageResponse,
+  userResponse,
+  UUID,
+} from '@/test/fixtures'
 import { SchedulePage } from '@/pages/schedule'
 
 // The main regression suite of the tab: a UTC instant must land in the right
@@ -24,6 +31,7 @@ const scheduleSearchSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
   workspaceId: z.uuid().optional(),
+  lesson: z.uuid().optional(),
 })
 
 function renderSchedule(path: string) {
@@ -52,10 +60,12 @@ function renderSchedule(path: string) {
 function mockBackend({
   timezone,
   lessons = [],
+  lessonDetail,
   onLessonsRequest,
 }: {
   timezone: string
   lessons?: ReturnType<typeof lessonSummaryResponse>[]
+  lessonDetail?: ReturnType<typeof lessonResponse>
   onLessonsRequest?: (url: URL) => void
 }) {
   server.use(
@@ -66,6 +76,11 @@ function mockBackend({
       onLessonsRequest?.(new URL(request.url))
       return HttpResponse.json(lessons)
     }),
+    http.get('/api/lessons/:lessonId', () =>
+      lessonDetail
+        ? HttpResponse.json(lessonDetail)
+        : HttpResponse.json({ message: 'Lesson not found' }, { status: 404 }),
+    ),
   )
 }
 
@@ -137,5 +152,65 @@ describe('SchedulePage', () => {
 
     await waitFor(() => expect(urls.length).toBeGreaterThan(0))
     expect(urls[0].searchParams.get('workspaceId')).toBe(UUID.workspace)
+  })
+
+  it('opens a lesson from the calendar and shows the fields the summary lacks', async () => {
+    const urls: URL[] = []
+    mockBackend({
+      timezone: 'Europe/Warsaw',
+      lessons: [lessonSummaryResponse({ title: 'Past simple' })],
+      lessonDetail: lessonResponse({
+        title: 'Past simple',
+        description: 'Irregular verbs, part 2',
+        meetingUrl: 'https://meet.example.com/abc',
+        price: '25.50',
+        currency: 'EUR',
+      }),
+      onLessonsRequest: (url) => urls.push(url),
+    })
+    renderSchedule('/schedule?view=month&date=2026-09-15')
+
+    const cell = await monthCell('2026-09-01')
+    await userEvent.click(await within(cell).findByRole('button', { name: /Past simple/ }))
+
+    const sheet = await screen.findByRole('dialog')
+    expect(await within(sheet).findByText('Irregular verbs, part 2')).toBeInTheDocument()
+    const link = within(sheet).getByRole('link', { name: /meet\.example\.com/ })
+    expect(link).toHaveAttribute('href', 'https://meet.example.com/abc')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(within(sheet).getByText('€25.50')).toBeInTheDocument()
+    expect(urls).toHaveLength(1)
+  })
+
+  it('shows a not-found state for a lesson that does not exist', async () => {
+    mockBackend({ timezone: 'Europe/Warsaw' })
+    renderSchedule(`/schedule?view=month&date=2026-09-15&lesson=${UUID.lesson}`)
+
+    const sheet = await screen.findByRole('dialog')
+    expect(await within(sheet).findByText('Lesson not found')).toBeInTheDocument()
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Back to calendar' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('retries a lesson that failed to load', async () => {
+    mockBackend({ timezone: 'Europe/Warsaw' })
+    let attempts = 0
+    server.use(
+      http.get('/api/lessons/:lessonId', () => {
+        attempts += 1
+        return attempts === 1
+          ? HttpResponse.json({ message: 'Boom' }, { status: 500 })
+          : HttpResponse.json(lessonResponse({ description: 'Irregular verbs, part 2' }))
+      }),
+    )
+    renderSchedule(`/schedule?view=month&date=2026-09-15&lesson=${UUID.lesson}`)
+
+    const sheet = await screen.findByRole('dialog')
+    expect(await within(sheet).findByText('Could not load the lesson')).toBeInTheDocument()
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Retry' }))
+    expect(await within(sheet).findByText('Irregular verbs, part 2')).toBeInTheDocument()
+    expect(attempts).toBe(2)
   })
 })

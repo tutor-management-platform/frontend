@@ -15,6 +15,7 @@ interface WeekViewProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
+  onLessonOpen: (lessonId: string) => void
   onDayOpen: (dateKey: string) => void
   /** Crossing the week edge with a swipe moves the whole period. */
   onShiftWeek: (direction: 1 | -1) => void
@@ -28,6 +29,7 @@ export function WeekView({
   todayKey,
   workspaceNames,
   onSlotClick,
+  onLessonOpen,
   onDayOpen,
   onShiftWeek,
 }: WeekViewProps) {
@@ -65,6 +67,7 @@ export function WeekView({
           todayKey={todayKey}
           workspaceNames={workspaceNames}
           onSlotClick={onSlotClick}
+            onLessonOpen={onLessonOpen}
           onDayOpen={onDayOpen}
         />
       </div>
@@ -117,6 +120,7 @@ export function WeekView({
             todayKey={todayKey}
             workspaceNames={workspaceNames}
             onSlotClick={onSlotClick}
+            onLessonOpen={onLessonOpen}
           />
         </motion.div>
       </div>

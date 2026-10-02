@@ -1,5 +1,5 @@
-import { UUID, lessonSummaryResponse } from '@/test/fixtures'
-import { toLesson } from './mapper'
+import { UUID, lessonResponse, lessonSummaryResponse } from '@/test/fixtures'
+import { toLesson, toLessonDetails } from './mapper'
 import { lessonEnd } from './types'
 
 describe('toLesson', () => {
@@ -33,5 +33,32 @@ describe('lessonEnd', () => {
     const lesson = toLesson(lessonSummaryResponse({ durationMinutes: 90 }))
 
     expect(lessonEnd(lesson).toISOString()).toBe('2026-09-01T18:30:00.000Z')
+  })
+})
+
+describe('toLessonDetails', () => {
+  it('turns API nulls into optional domain fields', () => {
+    const mapped = toLessonDetails(lessonResponse())
+
+    expect(mapped.description).toBeUndefined()
+    expect(mapped.meetingUrl).toBeUndefined()
+    expect(mapped.price).toBeUndefined()
+    expect(mapped.currency).toBeUndefined()
+  })
+
+  it('parses the decimal price and keeps the detail fields', () => {
+    const mapped = toLessonDetails(
+      lessonResponse({
+        description: 'Irregular verbs',
+        meetingUrl: 'https://meet.example.com/abc',
+        price: '25.50',
+        currency: 'EUR',
+      }),
+    )
+
+    expect(mapped.description).toBe('Irregular verbs')
+    expect(mapped.meetingUrl).toBe('https://meet.example.com/abc')
+    expect(mapped.price).toBe(25.5)
+    expect(mapped.currency).toBe('EUR')
   })
 })

@@ -439,6 +439,30 @@ export const uk: typeof en = {
         title: 'Не вдалося завантажити уроки',
         retry: 'Спробувати ще раз',
       },
+      details: {
+        loading: 'Завантаження уроку',
+        notSet: 'Не вказано',
+        fields: {
+          workspace: 'Воркспейс',
+          time: 'Час',
+          status: 'Статус',
+          price: 'Ціна',
+          meetingUrl: 'Посилання на зустріч',
+          description: 'Опис',
+        },
+        status: {
+          SCHEDULED: 'Заплановано',
+        },
+        notFound: {
+          title: 'Урок не знайдено',
+          description: 'Можливо, його було видалено.',
+          back: 'Назад до календаря',
+        },
+        error: {
+          title: 'Не вдалося завантажити урок',
+          description: 'Перевірте з’єднання та спробуйте ще раз.',
+        },
+      },
       create: {
         trigger: 'Додати урок',
         title: 'Новий урок',

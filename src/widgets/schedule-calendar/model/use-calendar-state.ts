@@ -15,6 +15,7 @@ interface ScheduleSearch {
   view?: CalendarView
   date?: string
   workspaceId?: string
+  lesson?: string
 }
 
 export interface CalendarState {
@@ -25,6 +26,8 @@ export interface CalendarState {
   anchor: Date
   range: Range
   workspaceId?: string
+  /** Lesson whose details are open, if any. */
+  lessonId?: string
   timezone: string
   locale: string
   weekStartsOn: WeekStart
@@ -38,9 +41,10 @@ export interface CalendarState {
   /** The range one step away — prefetched on arrow hover. */
   peekRange: (direction: 1 | -1) => Range
   setWorkspaceId: (workspaceId?: string) => void
+  setLessonId: (lessonId?: string) => void
 }
 
-// view / date / workspaceId live in the URL (validateSearch on the route):
+// view / date / workspaceId / lesson live in the URL (validateSearch on the route):
 // a link to a specific week opens that week, F5 keeps the view.
 export function useCalendarState(): CalendarState {
   // strict: false keeps the widget usable under any router that mounts it
@@ -114,6 +118,13 @@ export function useCalendarState(): CalendarState {
     [navigate],
   )
 
+  const setLessonId = useCallback(
+    (lesson?: string) => {
+      void navigate({ to: '/schedule', search: (prev: ScheduleSearch) => ({ ...prev, lesson }) })
+    },
+    [navigate],
+  )
+
   return {
     view,
     dateKey,
@@ -121,6 +132,7 @@ export function useCalendarState(): CalendarState {
     anchor,
     range,
     workspaceId: search.workspaceId,
+    lessonId: search.lesson,
     timezone,
     locale,
     weekStartsOn,
@@ -131,6 +143,7 @@ export function useCalendarState(): CalendarState {
     shift,
     peekRange,
     setWorkspaceId,
+    setLessonId,
   }
 }
 

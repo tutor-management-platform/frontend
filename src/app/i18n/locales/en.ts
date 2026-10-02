@@ -437,6 +437,30 @@ export const en = {
         title: 'Could not load lessons',
         retry: 'Retry',
       },
+      details: {
+        loading: 'Loading lesson',
+        notSet: 'Not set',
+        fields: {
+          workspace: 'Workspace',
+          time: 'Time',
+          status: 'Status',
+          price: 'Price',
+          meetingUrl: 'Meeting link',
+          description: 'Description',
+        },
+        status: {
+          SCHEDULED: 'Scheduled',
+        },
+        notFound: {
+          title: 'Lesson not found',
+          description: 'It may have been deleted.',
+          back: 'Back to calendar',
+        },
+        error: {
+          title: 'Could not load the lesson',
+          description: 'Check your connection and try again.',
+        },
+      },
       create: {
         trigger: 'Add lesson',
         title: 'New lesson',

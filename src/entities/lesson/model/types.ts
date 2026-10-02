@@ -9,6 +9,13 @@ export interface Lesson {
   status: LessonStatus
 }
 
+export interface LessonDetails extends Lesson {
+  description?: string
+  meetingUrl?: string
+  price?: number
+  currency?: string
+}
+
 export function lessonEnd(lesson: Lesson): Date {
   return new Date(Date.parse(lesson.scheduledStart) + lesson.durationMinutes * 60_000)
 }
