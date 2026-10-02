@@ -192,4 +192,25 @@ describe('SchedulePage', () => {
     await userEvent.click(within(sheet).getByRole('button', { name: 'Back to calendar' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
+
+  it('retries a lesson that failed to load', async () => {
+    mockBackend({ timezone: 'Europe/Warsaw' })
+    let attempts = 0
+    server.use(
+      http.get('/api/lessons/:lessonId', () => {
+        attempts += 1
+        return attempts === 1
+          ? HttpResponse.json({ message: 'Boom' }, { status: 500 })
+          : HttpResponse.json(lessonResponse({ description: 'Irregular verbs, part 2' }))
+      }),
+    )
+    renderSchedule(`/schedule?view=month&date=2026-09-15&lesson=${UUID.lesson}`)
+
+    const sheet = await screen.findByRole('dialog')
+    expect(await within(sheet).findByText('Could not load the lesson')).toBeInTheDocument()
+
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Retry' }))
+    expect(await within(sheet).findByText('Irregular verbs, part 2')).toBeInTheDocument()
+    expect(attempts).toBe(2)
+  })
 })
