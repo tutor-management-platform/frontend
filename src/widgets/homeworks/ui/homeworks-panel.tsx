@@ -4,7 +4,6 @@ import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon } from '
 import { HomeworkCard, HomeworkOpenButton, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
 import { useSession } from '@/entities/user'
-import { useWorkspaces } from '@/entities/workspace'
 import { CreateHomeworkDialog } from '@/features/homework-create'
 import { DeleteHomeworkDialog } from '@/features/homework-delete'
 import { HomeworkDetailsDialog } from '@/features/homework-details'
@@ -77,10 +76,6 @@ export function HomeworksPanel({
   const totalElements = homeworksQuery.data?.totalElements ?? 0
 
   const view = useHomeworkView(homeworksQuery.data?.content)
-  const { data: workspaces } = useWorkspaces()
-  const workspaceName = workspaces?.find(
-    (workspace) => workspace.id === view.homework?.workspaceId,
-  )?.name
 
   const formatDate = (iso: string | undefined) =>
     iso
@@ -241,7 +236,6 @@ export function HomeworksPanel({
 
       <HomeworkDetailsDialog
         homework={view.homework}
-        workspaceName={workspaceName}
         onClose={view.close}
         actions={
           isStudent

@@ -85,6 +85,27 @@ async function openers() {
 }
 
 describe('HomeworksPanel full-screen view', () => {
+  it('does not load workspaces until a homework is opened', async () => {
+    const user = userEvent.setup()
+    const requested: string[] = []
+    server.events.on('request:start', ({ request }) => {
+      const url = new URL(request.url)
+      // The create dialog asks for ACTIVE workspaces on its own; the view asks for all.
+      if (url.pathname === '/api/workspaces' && !url.searchParams.has('status')) {
+        requested.push(request.url)
+      }
+    })
+    renderPanel()
+
+    const { row } = await openers()
+    expect(requested).toHaveLength(0)
+
+    await user.click(row)
+    expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
+    expect(requested).toHaveLength(1)
+    server.events.removeAllListeners()
+  })
+
   it('opens a homework from its table row with the whole description', async () => {
     const user = userEvent.setup()
     renderPanel()

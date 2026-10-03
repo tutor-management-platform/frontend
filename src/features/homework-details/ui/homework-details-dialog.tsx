@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 
 import { HomeworkStatusPill } from '@/entities/homework'
 import type { Homework } from '@/entities/homework'
+import { useWorkspaces } from '@/entities/workspace'
 import { useEntranceVariants } from '@/shared/lib'
 import {
   Badge,
@@ -21,7 +22,6 @@ import {
 interface HomeworkDetailsDialogProps {
   /** Open while set; the dialog closes by calling onClose. */
   homework?: Homework
-  workspaceName?: string
   onClose: () => void
   /**
    * Header actions for the shown homework. The widget composes other features
@@ -30,12 +30,7 @@ interface HomeworkDetailsDialogProps {
   actions?: (homework: Homework) => ReactNode
 }
 
-export function HomeworkDetailsDialog({
-  homework,
-  workspaceName,
-  onClose,
-  actions,
-}: HomeworkDetailsDialogProps) {
+export function HomeworkDetailsDialog({ homework, onClose, actions }: HomeworkDetailsDialogProps) {
   // Keeps the last homework rendered while the dialog animates out.
   const [shown, setShown] = useState(homework)
   if (homework && homework !== shown) setShown(homework)
@@ -44,7 +39,7 @@ export function HomeworkDetailsDialog({
     <Dialog open={Boolean(homework)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent size="fullscreen" showCloseButton={false}>
         {shown && (
-          <HomeworkDetailsView homework={shown} workspaceName={workspaceName} actions={actions} />
+          <HomeworkDetailsView homework={shown} actions={actions} />
         )}
       </DialogContent>
     </Dialog>
@@ -53,11 +48,13 @@ export function HomeworkDetailsDialog({
 
 function HomeworkDetailsView({
   homework,
-  workspaceName,
   actions,
 }: Omit<HomeworkDetailsDialogProps, 'homework' | 'onClose'> & { homework: Homework }) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
+  // Mounted only while a homework is shown, so the list never pays for this query.
+  const { data: workspaces } = useWorkspaces()
+  const workspaceName = workspaces?.find((workspace) => workspace.id === homework.workspaceId)?.name
 
   const formatDay = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
