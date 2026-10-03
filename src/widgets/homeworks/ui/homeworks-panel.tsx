@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon } from 'lucide-react'
 
-import { HomeworkCard, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
+import { HomeworkCard, HomeworkOpenButton, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
 import { useSession } from '@/entities/user'
+import { useWorkspaces } from '@/entities/workspace'
 import { CreateHomeworkDialog } from '@/features/homework-create'
 import { DeleteHomeworkDialog } from '@/features/homework-delete'
+import { HomeworkDetailsDialog } from '@/features/homework-details'
 import { EditHomeworkDialog } from '@/features/homework-edit'
 import {
   Alert,
@@ -29,6 +31,7 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shared/ui'
+import { useHomeworkView } from '../model/use-homework-view'
 
 const PAGE_SIZE = 20
 const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
@@ -72,6 +75,12 @@ export function HomeworksPanel({
   const homeworksQuery = useHomeworks({ workspaceId, page, status, size: PAGE_SIZE })
   const totalPages = homeworksQuery.data?.totalPages ?? 0
   const totalElements = homeworksQuery.data?.totalElements ?? 0
+
+  const view = useHomeworkView(homeworksQuery.data?.content)
+  const { data: workspaces } = useWorkspaces()
+  const workspaceName = workspaces?.find(
+    (workspace) => workspace.id === view.homework?.workspaceId,
+  )?.name
 
   const formatDate = (iso: string | undefined) =>
     iso
@@ -172,7 +181,12 @@ export function HomeworksPanel({
           {/* Below `sm` the table collapses to cards — no horizontal scroll (DESIGN.md §5.1). */}
           <div className="flex flex-col gap-3 sm:hidden">
             {homeworksQuery.data.content.map((homework) => (
-              <HomeworkCard key={homework.id} homework={homework} actions={rowActions(homework)} />
+              <HomeworkCard
+                key={homework.id}
+                homework={homework}
+                onOpen={() => view.open(homework)}
+                actions={rowActions(homework)}
+              />
             ))}
           </div>
 
@@ -193,9 +207,13 @@ export function HomeworksPanel({
               </TableHeader>
               <TableBody>
                 {homeworksQuery.data.content.map((homework) => (
-                  <TableRow key={homework.id} className="transition-colors hover:bg-muted/30">
-                    <TableCell>
-                      <span className="font-medium">{homework.title}</span>
+                  <TableRow key={homework.id} className="relative transition-colors hover:bg-muted/30">
+                    <TableCell className="max-w-0 w-1/2">
+                      <HomeworkOpenButton
+                        title={homework.title}
+                        onOpen={() => view.open(homework)}
+                        className="block w-full"
+                      />
                     </TableCell>
                     <TableCell>
                       <HomeworkStatusPill status={homework.status} />
@@ -208,7 +226,7 @@ export function HomeworksPanel({
                     </TableCell>
                     {!isStudent && (
                       <TableCell>
-                        <div className="flex items-center justify-end gap-1">
+                        <div className="relative z-10 flex items-center justify-end gap-1">
                           {rowActions(homework)}
                         </div>
                       </TableCell>
@@ -220,6 +238,22 @@ export function HomeworksPanel({
           </Card>
         </div>
       )}
+
+      <HomeworkDetailsDialog
+        homework={view.homework}
+        workspaceName={workspaceName}
+        onClose={view.close}
+        actions={
+          isStudent
+            ? undefined
+            : (homework) => (
+                <>
+                  <EditHomeworkDialog homework={homework} onSaved={view.update} />
+                  <DeleteHomeworkDialog homework={homework} onDeleted={view.close} />
+                </>
+              )
+        }
+      />
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between px-2">

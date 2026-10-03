@@ -247,6 +247,14 @@ export const uk: typeof en = {
         success: 'Завдання видалено',
         failed: 'Не вдалося видалити завдання. Спробуйте ще.',
       },
+      details: {
+        back: 'Назад',
+        due: 'Дедлайн {{date}}',
+        description: 'Опис',
+        noDescription: 'Опису поки немає.',
+        created: 'Створено',
+        updated: 'Оновлено',
+      },
       empty: {
         tutor: {
           title: 'Завдань ще немає',
