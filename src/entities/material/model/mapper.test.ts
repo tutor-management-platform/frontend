@@ -1,5 +1,9 @@
-import { materialResponse, materialSummaryResponse } from '@/test/fixtures'
-import { toMaterial, toMaterialFromSummary } from './mapper'
+import {
+  materialResponse,
+  materialSummaryResponse,
+  workspaceMaterialResponse,
+} from '@/test/fixtures'
+import { toAttachedMaterial, toMaterial, toMaterialFromSummary } from './mapper'
 
 describe('toMaterial', () => {
   it('keeps the file facts untouched', () => {
@@ -61,5 +65,33 @@ describe('toMaterialFromSummary', () => {
 
   it('turns an absent category into an optional domain field', () => {
     expect(toMaterialFromSummary(materialSummaryResponse()).categoryId).toBeUndefined()
+  })
+})
+
+describe('toAttachedMaterial', () => {
+  it('keeps the attachment time apart from the upload time', () => {
+    const mapped = toAttachedMaterial(workspaceMaterialResponse())
+
+    expect(mapped.attachedAt).toBe('2026-09-10T10:00:00Z')
+    expect(mapped.createdAt).toBe('2026-09-01T10:00:00Z')
+  })
+
+  it('maps the material fields the same way the list mapper does', () => {
+    const dto = workspaceMaterialResponse()
+
+    expect(toAttachedMaterial(dto)).toEqual({
+      ...toMaterialFromSummary(dto),
+      attachedAt: dto.attachedAt,
+    })
+  })
+
+  it('turns a missing description into an empty string', () => {
+    expect(toAttachedMaterial(workspaceMaterialResponse({ description: null })).description).toBe(
+      '',
+    )
+  })
+
+  it('turns an absent category into an optional domain field', () => {
+    expect(toAttachedMaterial(workspaceMaterialResponse()).categoryId).toBeUndefined()
   })
 })

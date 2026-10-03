@@ -9,6 +9,7 @@ interface DayViewProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
+  onLessonOpen: (lessonId: string) => void
 }
 
 export function DayView({
@@ -19,6 +20,7 @@ export function DayView({
   todayKey,
   workspaceNames,
   onSlotClick,
+  onLessonOpen,
 }: DayViewProps) {
   return (
     <TimeGrid
@@ -29,6 +31,7 @@ export function DayView({
       todayKey={todayKey}
       workspaceNames={workspaceNames}
       onSlotClick={onSlotClick}
+      onLessonOpen={onLessonOpen}
     />
   )
 }

@@ -1,0 +1,238 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { GoogleMeetLogo, isGoogleMeetUrl, lessonEnd, useLesson } from '@/entities/lesson'
+import type { LessonDetails } from '@/entities/lesson'
+import { isNotFoundError } from '@/shared/api'
+import { formatDate, formatTime } from '@/shared/lib'
+import {
+  Button,
+  Separator,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  Skeleton,
+} from '@/shared/ui'
+
+interface LessonDetailsSheetProps {
+  /** Open while set; the sheet closes by calling onClose. */
+  lessonId?: string
+  workspaceNames: ReadonlyMap<string, string>
+  timezone: string
+  locale: string
+  onClose: () => void
+  /**
+   * Footer actions for the loaded lesson. The widget composes other features
+   * (edit, delete) here, since features don't import each other.
+   */
+  actions?: (lesson: LessonDetails) => ReactNode
+}
+
+export function LessonDetailsSheet({
+  lessonId,
+  workspaceNames,
+  timezone,
+  locale,
+  onClose,
+  actions,
+}: LessonDetailsSheetProps) {
+  // Keeps the last lesson rendered while the sheet animates out.
+  const [shownId, setShownId] = useState(lessonId)
+  if (lessonId && lessonId !== shownId) setShownId(lessonId)
+
+  return (
+    <Sheet open={Boolean(lessonId)} onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="w-full gap-0 sm:max-w-md motion-reduce:translate-none!">
+        {shownId && (
+          <LessonDetailsBody
+            lessonId={shownId}
+            workspaceNames={workspaceNames}
+            timezone={timezone}
+            locale={locale}
+            onClose={onClose}
+            actions={actions}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function LessonDetailsBody({
+  lessonId,
+  workspaceNames,
+  timezone,
+  locale,
+  onClose,
+  actions,
+}: Omit<LessonDetailsSheetProps, 'lessonId'> & { lessonId: string }) {
+  const { t } = useTranslation()
+  const lessonQuery = useLesson(lessonId)
+
+  if (lessonQuery.isPending) return <DetailsSkeleton />
+
+  if (lessonQuery.isError) {
+    const notFound = isNotFoundError(lessonQuery.error)
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+        <SearchXIcon aria-hidden className="size-5 text-muted-foreground" />
+        <SheetTitle>
+          {t(notFound ? 'schedule.details.notFound.title' : 'schedule.details.error.title')}
+        </SheetTitle>
+        <SheetDescription>
+          {t(
+            notFound
+              ? 'schedule.details.notFound.description'
+              : 'schedule.details.error.description',
+          )}
+        </SheetDescription>
+        {notFound ? (
+          <Button variant="outline" size="sm" onClick={onClose}>
+            {t('schedule.details.notFound.back')}
+          </Button>
+        ) : (
+          <Button variant="outline" size="sm" onClick={() => void lessonQuery.refetch()}>
+            <RefreshCwIcon data-icon="inline-start" />
+            {t('schedule.error.retry')}
+          </Button>
+        )}
+      </div>
+    )
+  }
+
+  const lesson = lessonQuery.data
+  return (
+    <>
+      <LessonDetailsView
+        lesson={lesson}
+        workspaceName={lesson.workspaceId ? workspaceNames.get(lesson.workspaceId) : undefined}
+        timezone={timezone}
+        locale={locale}
+      />
+      {actions && (
+        <>
+          <Separator />
+          <SheetFooter className="flex-row justify-between">{actions(lesson)}</SheetFooter>
+        </>
+      )}
+    </>
+  )
+}
+
+function LessonDetailsView({
+  lesson,
+  workspaceName,
+  timezone,
+  locale,
+}: {
+  lesson: LessonDetails
+  workspaceName?: string
+  timezone: string
+  locale: string
+}) {
+  const { t } = useTranslation()
+  const day = formatDate(lesson.scheduledStart, timezone, locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+  const time = `${formatTime(lesson.scheduledStart, timezone, locale)}–${formatTime(lessonEnd(lesson), timezone, locale)}`
+  const price =
+    lesson.price !== undefined && lesson.currency
+      ? new Intl.NumberFormat(locale, { style: 'currency', currency: lesson.currency }).format(
+          lesson.price,
+        )
+      : undefined
+  const missing = <span className="text-muted-foreground">{t('schedule.details.notSet')}</span>
+
+  return (
+    <>
+      <SheetHeader className="gap-1 pr-12">
+        <SheetTitle className="text-lg font-semibold tracking-tight break-words">
+          {lesson.title ?? t('schedule.grid.noTitle')}
+        </SheetTitle>
+        <SheetDescription>
+          {day} · <span className="tabular-nums">{time}</span>
+        </SheetDescription>
+      </SheetHeader>
+      <Separator />
+      <dl className="flex flex-col gap-4 overflow-y-auto p-4">
+        <DetailRow label={t('schedule.details.fields.workspace')}>
+          {workspaceName ?? missing}
+        </DetailRow>
+        <DetailRow label={t('schedule.details.fields.time')}>
+          <span className="tabular-nums">{time}</span>
+          <span className="text-muted-foreground">
+            {' · '}
+            {t('schedule.create.fields.durationOption', { count: lesson.durationMinutes })}
+          </span>
+        </DetailRow>
+        <DetailRow label={t('schedule.details.fields.status')}>
+          {t(`schedule.details.status.${lesson.status}`)}
+        </DetailRow>
+        <DetailRow label={t('schedule.details.fields.price')}>
+          {price ? <span className="tabular-nums">{price}</span> : missing}
+        </DetailRow>
+        <DetailRow label={t('schedule.details.fields.meetingUrl')}>
+          {lesson.meetingUrl ? (
+            <a
+              href={lesson.meetingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {isGoogleMeetUrl(lesson.meetingUrl) && <GoogleMeetLogo className="size-4" />}
+              <span className="truncate">{lesson.meetingUrl}</span>
+              <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
+            </a>
+          ) : (
+            missing
+          )}
+        </DetailRow>
+        <DetailRow label={t('schedule.details.fields.description')}>
+          {lesson.description ? (
+            <p className="whitespace-pre-wrap break-words">{lesson.description}</p>
+          ) : (
+            missing
+          )}
+        </DetailRow>
+      </dl>
+    </>
+  )
+}
+
+function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-sm">{children}</dd>
+    </div>
+  )
+}
+
+function DetailsSkeleton() {
+  const { t } = useTranslation()
+  return (
+    <>
+      <SheetHeader className="gap-2 pr-12">
+        <SheetTitle className="sr-only">{t('schedule.details.loading')}</SheetTitle>
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </SheetHeader>
+      <Separator />
+      <div className="flex flex-col gap-4 p-4">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div key={index} className="flex flex-col gap-1.5">
+            <Skeleton className="h-3 w-20" />
+            <Skeleton className="h-4 w-40" />
+          </div>
+        ))}
+      </div>
+    </>
+  )
+}

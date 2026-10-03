@@ -1,6 +1,11 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { getLessons as getLessonsRequest, queryKeys, skipErrorToast } from '@/shared/api'
-import { toLesson } from '../model/mapper'
+import {
+  getLesson as getLessonRequest,
+  getLessons as getLessonsRequest,
+  queryKeys,
+  skipErrorToast,
+} from '@/shared/api'
+import { toLesson, toLessonDetails } from '../model/mapper'
 
 export interface LessonsFilter {
   /** UTC ISO, inclusive. */
@@ -32,4 +37,24 @@ export function lessonsQueryOptions({ from, to, status, workspaceId }: LessonsFi
 
 export function useLessons(filter: LessonsFilter) {
   return useQuery(lessonsQueryOptions(filter))
+}
+
+// The details sheet renders its own not-found state, so the toast is skipped.
+export function lessonQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: queryKeys.lessons.detail(id),
+    queryFn: async () => {
+      const { data } = await getLessonRequest({
+        path: { lesson_id: id },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
+      return toLessonDetails(data)
+    },
+    staleTime: 30_000,
+  })
+}
+
+export function useLesson(id: string) {
+  return useQuery(lessonQueryOptions(id))
 }

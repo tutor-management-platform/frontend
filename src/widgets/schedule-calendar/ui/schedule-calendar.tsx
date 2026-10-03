@@ -7,6 +7,9 @@ import { lessonsQueryOptions } from '@/entities/lesson'
 import { useSession } from '@/entities/user'
 import { useWorkspaces } from '@/entities/workspace'
 import { CreateLessonDialog } from '@/features/lesson-create'
+import { DeleteLessonDialog } from '@/features/lesson-delete'
+import { LessonDetailsSheet } from '@/features/lesson-details'
+import { EditLessonDialog } from '@/features/lesson-edit'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
 import { useEntranceVariants, wallClockToInstant } from '@/shared/lib'
@@ -202,6 +205,7 @@ export function ScheduleCalendar() {
                   todayKey={state.todayKey}
                   workspaceNames={workspaceNames}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                 />
               )}
               {state.view === 'week' && (
@@ -213,6 +217,7 @@ export function ScheduleCalendar() {
                   todayKey={state.todayKey}
                   workspaceNames={workspaceNames}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                   onDayOpen={state.openDay}
                   onShiftWeek={state.shift}
                 />
@@ -228,6 +233,7 @@ export function ScheduleCalendar() {
                   workspaceNames={workspaceNames}
                   onDayOpen={state.openDay}
                   onSlotClick={openDialog}
+                  onLessonOpen={state.setLessonId}
                 />
               )}
             </motion.div>
@@ -242,6 +248,25 @@ export function ScheduleCalendar() {
         timezone={state.timezone}
         initialDate={slot?.date}
         initialTime={slot?.time}
+      />
+
+      <LessonDetailsSheet
+        lessonId={state.lessonId}
+        workspaceNames={workspaceNames}
+        timezone={state.timezone}
+        locale={state.locale}
+        onClose={() => state.setLessonId(undefined)}
+        actions={(lesson) => (
+          <>
+            <DeleteLessonDialog
+              lesson={lesson}
+              timezone={state.timezone}
+              locale={state.locale}
+              onDeleted={() => state.setLessonId(undefined)}
+            />
+            <EditLessonDialog lesson={lesson} timezone={state.timezone} />
+          </>
+        )}
       />
     </motion.section>
   )

@@ -27,11 +27,18 @@ export const queryKeys = {
       ['materials', { categoryId: categoryId ?? null, page: page ?? 0 }] as const,
     detail: (id: string) => ['materials', id] as const,
   },
+  workspaceMaterials: {
+    all: ['workspace-materials'] as const,
+    byWorkspace: (workspaceId: string) => ['workspace-materials', workspaceId] as const,
+    list: (workspaceId: string, page?: number) =>
+      ['workspace-materials', workspaceId, { page: page ?? 0 }] as const,
+  },
   lessons: {
     all: ['lessons'] as const,
     // The visible window is part of the key: navigating back to an already
     // fetched period serves instantly from cache.
     range: (from: string, to: string, status?: string, workspaceId?: string) =>
       ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
+    detail: (id: string) => ['lessons', 'detail', id] as const,
   },
 } as const

@@ -25,6 +25,8 @@ interface LessonCardProps {
   variant?: 'block' | 'row'
   /** Short grid blocks show the title only — no half-clipped lines. */
   dense?: boolean
+  /** Turns the card into a button that opens the lesson. */
+  onOpen?: () => void
   className?: string
 }
 
@@ -35,6 +37,7 @@ export function LessonCard({
   locale,
   variant = 'block',
   dense = false,
+  onOpen,
   className,
 }: LessonCardProps) {
   const { t } = useTranslation()
@@ -45,12 +48,23 @@ export function LessonCard({
     hue === undefined
       ? undefined
       : { backgroundColor: `oklch(0.65 0.14 ${hue})` }
+  const Root = onOpen ? 'button' : 'div'
+  const interactive = onOpen && {
+    type: 'button' as const,
+    onClick: onOpen,
+  }
+  const interactiveClass =
+    onOpen &&
+    'w-full cursor-pointer text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring'
 
   if (variant === 'row') {
     return (
-      <div
+      <Root
+        {...interactive}
         className={cn(
           'flex min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-xs',
+          interactiveClass,
+          onOpen && 'hover:bg-muted',
           className,
         )}
       >
@@ -61,14 +75,17 @@ export function LessonCard({
         />
         <span className="shrink-0 text-muted-foreground tabular-nums">{start}</span>
         <span className="truncate font-medium">{title}</span>
-      </div>
+      </Root>
     )
   }
 
   return (
-    <div
+    <Root
+      {...interactive}
       className={cn(
         'relative flex h-full min-w-0 flex-col gap-0.5 overflow-hidden rounded-lg border bg-card py-1 pr-2 pl-2.5 text-xs shadow-xs',
+        interactiveClass,
+        onOpen && 'justify-start hover:bg-muted/60',
         className,
       )}
     >
@@ -88,6 +105,6 @@ export function LessonCard({
           {workspaceName}
         </span>
       )}
-    </div>
+    </Root>
   )
 }

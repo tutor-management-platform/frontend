@@ -1,5 +1,5 @@
 export * from './model'
-export type { Material, FileKind } from './model'
+export type { AttachedMaterial, Material, FileKind } from './model'
 export * from './api/queries'
 export { FileTypeIcon, FILE_KIND_TINTS } from './ui/file-type-icon'
 export { MaterialCard } from './ui/material-card'

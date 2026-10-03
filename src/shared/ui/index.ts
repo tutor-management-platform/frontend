@@ -128,6 +128,7 @@ export { Spinner } from './spinner'
 export { Textarea } from './textarea'
 export { Toggle, toggleVariants } from './toggle'
 export { ToggleGroup, ToggleGroupItem } from './toggle-group'
+export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants } from './tabs'
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from './tooltip'
 export {
   Table,

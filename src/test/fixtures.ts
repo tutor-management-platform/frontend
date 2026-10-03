@@ -5,6 +5,8 @@ import type {
   MaterialResponse,
   MaterialSummaryResponse,
   PageResponseMaterialSummaryResponse,
+  PageResponseWorkspaceMaterialResponse,
+  WorkspaceMaterialResponse,
   StudentResponse,
   UserResponse,
   WorkspaceResponse,
@@ -191,4 +193,26 @@ export function materialCategoryResponse(
     updatedAt: '2026-09-01T10:00:00Z',
     ...overrides,
   } as MaterialCategoryResponse
+}
+
+export function workspaceMaterialResponse(
+  overrides: Partial<WorkspaceMaterialResponse> = {},
+): WorkspaceMaterialResponse {
+  return {
+    ...materialSummaryResponse(),
+    attachedAt: '2026-09-10T10:00:00Z',
+    ...overrides,
+  } as WorkspaceMaterialResponse
+}
+
+export function workspaceMaterialsPageResponse(
+  content: WorkspaceMaterialResponse[],
+): PageResponseWorkspaceMaterialResponse {
+  return {
+    content,
+    page: 0,
+    size: 10,
+    totalElements: content.length,
+    totalPages: content.length === 0 ? 0 : 1,
+  }
 }
