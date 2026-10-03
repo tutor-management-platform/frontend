@@ -497,6 +497,19 @@ export const uk: typeof en = {
           nonexistentTime: 'Такого часу в цю дату не існує (переведення годинника).',
         },
       },
+      edit: {
+        trigger: 'Редагувати',
+        title: 'Редагувати урок',
+        submit: 'Зберегти зміни',
+        success: 'Урок оновлено',
+      },
+      delete: {
+        trigger: 'Видалити',
+        title: 'Видалити цей урок?',
+        description: '«{{title}}» ({{date}}) буде видалено з календаря. Цю дію не можна скасувати.',
+        submit: 'Видалити урок',
+        success: 'Урок видалено',
+      },
     },
     students: {
       add: {

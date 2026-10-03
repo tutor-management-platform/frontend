@@ -12,6 +12,7 @@ import {
   Sheet,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   Skeleton,
@@ -24,6 +25,11 @@ interface LessonDetailsSheetProps {
   timezone: string
   locale: string
   onClose: () => void
+  /**
+   * Footer actions for the loaded lesson. The widget composes other features
+   * (edit, delete) here, since features don't import each other.
+   */
+  actions?: (lesson: LessonDetails) => ReactNode
 }
 
 export function LessonDetailsSheet({
@@ -32,6 +38,7 @@ export function LessonDetailsSheet({
   timezone,
   locale,
   onClose,
+  actions,
 }: LessonDetailsSheetProps) {
   // Keeps the last lesson rendered while the sheet animates out.
   const [shownId, setShownId] = useState(lessonId)
@@ -47,6 +54,7 @@ export function LessonDetailsSheet({
             timezone={timezone}
             locale={locale}
             onClose={onClose}
+            actions={actions}
           />
         )}
       </SheetContent>
@@ -60,6 +68,7 @@ function LessonDetailsBody({
   timezone,
   locale,
   onClose,
+  actions,
 }: Omit<LessonDetailsSheetProps, 'lessonId'> & { lessonId: string }) {
   const { t } = useTranslation()
   const lessonQuery = useLesson(lessonId)
@@ -97,12 +106,20 @@ function LessonDetailsBody({
 
   const lesson = lessonQuery.data
   return (
-    <LessonDetailsView
-      lesson={lesson}
-      workspaceName={lesson.workspaceId ? workspaceNames.get(lesson.workspaceId) : undefined}
-      timezone={timezone}
-      locale={locale}
-    />
+    <>
+      <LessonDetailsView
+        lesson={lesson}
+        workspaceName={lesson.workspaceId ? workspaceNames.get(lesson.workspaceId) : undefined}
+        timezone={timezone}
+        locale={locale}
+      />
+      {actions && (
+        <>
+          <Separator />
+          <SheetFooter className="flex-row justify-between">{actions(lesson)}</SheetFooter>
+        </>
+      )}
+    </>
   )
 }
 

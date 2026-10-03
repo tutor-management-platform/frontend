@@ -495,6 +495,19 @@ export const en = {
           nonexistentTime: 'This time does not exist on that date (clocks jump forward).',
         },
       },
+      edit: {
+        trigger: 'Edit',
+        title: 'Edit lesson',
+        submit: 'Save changes',
+        success: 'Lesson updated',
+      },
+      delete: {
+        trigger: 'Delete',
+        title: 'Delete this lesson?',
+        description: '“{{title}}” on {{date}} will be removed from your calendar. This cannot be undone.',
+        submit: 'Delete lesson',
+        success: 'Lesson deleted',
+      },
     },
     students: {
       add: {
