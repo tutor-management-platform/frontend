@@ -27,7 +27,7 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { localDateKey, wallClockToInstant } from '@/shared/lib'
-import { LESSON_DURATIONS, lessonFormSchema } from '@/entities/lesson'
+import { LESSON_DURATIONS, MeetingUrlInput, lessonFormSchema } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useCreateLesson } from '../api/mutations'
@@ -295,11 +295,9 @@ export function CreateLessonDialog({
                     <FieldLabel htmlFor={field.name}>
                       {t('schedule.create.fields.meetingUrl')}
                     </FieldLabel>
-                    <Input
+                    <MeetingUrlInput
                       id={field.name}
                       name={field.name}
-                      type="url"
-                      inputMode="url"
                       placeholder={t('schedule.create.fields.meetingUrlPlaceholder')}
                       value={field.state.value}
                       onBlur={field.handleBlur}

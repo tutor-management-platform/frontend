@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
@@ -34,6 +34,30 @@ describe('LessonDetailsSheet', () => {
     renderSheet()
 
     expect(await screen.findByRole('button', { name: 'Act on Past simple' })).toBeInTheDocument()
+  })
+
+  it('marks a Google Meet link with the Meet logo', async () => {
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
+      ),
+    )
+    renderSheet()
+
+    const link = await screen.findByRole('link', { name: /meet\.google\.com/ })
+    expect(within(link).getByRole('img', { name: 'Google Meet' })).toBeInTheDocument()
+  })
+
+  it('leaves other meeting links unmarked', async () => {
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ meetingUrl: 'https://zoom.us/j/123' })),
+      ),
+    )
+    renderSheet()
+
+    await screen.findByRole('link', { name: /zoom\.us/ })
+    expect(screen.queryByRole('img', { name: 'Google Meet' })).not.toBeInTheDocument()
   })
 
   it('offers no actions for a lesson that is gone', async () => {

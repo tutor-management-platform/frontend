@@ -27,7 +27,7 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
-import { LESSON_DURATIONS, lessonFormSchema } from '@/entities/lesson'
+import { LESSON_DURATIONS, MeetingUrlInput, lessonFormSchema } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
 import { useUpdateLesson } from '../api/mutations'
@@ -274,11 +274,9 @@ function EditLessonForm({
                 <FieldLabel htmlFor={field.name}>
                   {t('schedule.create.fields.meetingUrl')}
                 </FieldLabel>
-                <Input
+                <MeetingUrlInput
                   id={field.name}
                   name={field.name}
-                  type="url"
-                  inputMode="url"
                   placeholder={t('schedule.create.fields.meetingUrlPlaceholder')}
                   value={field.state.value}
                   onBlur={field.handleBlur}

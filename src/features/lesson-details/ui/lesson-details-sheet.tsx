@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { lessonEnd, useLesson } from '@/entities/lesson'
+import { GoogleMeetLogo, isGoogleMeetUrl, lessonEnd, useLesson } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { isNotFoundError } from '@/shared/api'
 import { formatDate, formatTime } from '@/shared/lib'
@@ -184,8 +184,9 @@ function LessonDetailsView({
               href={lesson.meetingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             >
+              {isGoogleMeetUrl(lesson.meetingUrl) && <GoogleMeetLogo className="size-4" />}
               <span className="truncate">{lesson.meetingUrl}</span>
               <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
             </a>

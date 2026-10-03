@@ -497,6 +497,9 @@ export const uk: typeof en = {
           nonexistentTime: 'Такого часу в цю дату не існує (переведення годинника).',
         },
       },
+      meeting: {
+        googleMeet: 'Google Meet',
+      },
       edit: {
         trigger: 'Редагувати',
         title: 'Редагувати урок',

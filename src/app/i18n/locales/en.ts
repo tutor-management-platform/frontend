@@ -495,6 +495,9 @@ export const en = {
           nonexistentTime: 'This time does not exist on that date (clocks jump forward).',
         },
       },
+      meeting: {
+        googleMeet: 'Google Meet',
+      },
       edit: {
         trigger: 'Edit',
         title: 'Edit lesson',
