@@ -76,20 +76,7 @@ export function CreateLessonDialog({
     [initialDate, initialTime, timezone],
   )
 
-  const schema = useMemo(
-    () =>
-      lessonFormSchema(t).superRefine((value, ctx) => {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(value.date) || !/^\d{2}:\d{2}$/.test(value.time)) return
-        if (wallClockToInstant(value.date, value.time, timezone) === null) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['time'],
-            message: t('schedule.create.errors.nonexistentTime'),
-          })
-        }
-      }),
-    [t, timezone],
-  )
+  const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
 
   const form = useForm({
     defaultValues,
