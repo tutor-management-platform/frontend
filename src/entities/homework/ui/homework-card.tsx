@@ -4,16 +4,18 @@ import { CalendarClockIcon } from 'lucide-react'
 
 import { Card } from '@/shared/ui'
 import type { Homework } from '../model/types'
+import { HomeworkOpenButton } from './homework-open-button'
 import { HomeworkStatusPill } from './homework-status-pill'
 
 interface HomeworkCardProps {
   homework: Homework
+  onOpen: () => void
   actions?: ReactNode
 }
 
 // Mobile face of a homework row: the table collapses to these below `sm`
 // (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
-export function HomeworkCard({ homework, actions }: HomeworkCardProps) {
+export function HomeworkCard({ homework, onOpen, actions }: HomeworkCardProps) {
   const { t, i18n } = useTranslation()
 
   const dueDate = homework.dueDate
@@ -21,17 +23,15 @@ export function HomeworkCard({ homework, actions }: HomeworkCardProps) {
     : t('homeworks.table.noDueDate')
 
   return (
-    <Card className="flex flex-col gap-3 p-4">
+    <Card className="relative flex flex-col gap-3 p-4 transition-colors hover:bg-muted/30">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="truncate font-medium" title={homework.title}>
-            {homework.title}
-          </p>
+          <HomeworkOpenButton title={homework.title} onOpen={onOpen} />
           {homework.description && (
             <p className="line-clamp-2 text-sm text-muted-foreground">{homework.description}</p>
           )}
         </div>
-        {actions}
+        {actions && <div className="relative z-10 shrink-0">{actions}</div>}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

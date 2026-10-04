@@ -245,6 +245,14 @@ export const en = {
         success: 'Homework deleted',
         failed: 'The homework could not be deleted. Try again.',
       },
+      details: {
+        back: 'Back',
+        due: 'Due {{date}}',
+        description: 'Description',
+        noDescription: 'No description yet.',
+        created: 'Created',
+        updated: 'Updated',
+      },
       empty: {
         tutor: {
           title: 'No homework yet',

@@ -36,6 +36,7 @@ const STATUSES: readonly HomeworkStatus[] = ['TODO', 'IN_PROGRESS', 'COMPLETED']
 interface EditHomeworkDialogProps {
   homework: Homework
   children?: ReactNode
+  onSaved?: (homework: Homework) => void
 }
 
 function valuesOf(homework: Homework) {
@@ -48,7 +49,7 @@ function valuesOf(homework: Homework) {
   }
 }
 
-export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogProps) {
+export function EditHomeworkDialog({ homework, children, onSaved }: EditHomeworkDialogProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const editMutation = useEditHomework()
@@ -57,16 +58,16 @@ export function EditHomeworkDialog({ homework, children }: EditHomeworkDialogPro
     defaultValues: valuesOf(homework),
     onSubmit: async ({ value }) => {
       try {
-        await editMutation.mutateAsync({
-          path: { homework_id: homework.id },
-          body: {
-            title: value.title,
-            description: value.description,
-            status: value.status,
-            dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
-          },
-        })
+        const changes = {
+          title: value.title,
+          description: value.description,
+          status: value.status,
+          dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
+        }
+        await editMutation.mutateAsync({ path: { homework_id: homework.id }, body: changes })
         setOpen(false)
+        // The API answers 204, so the saved homework is what was sent.
+        onSaved?.({ ...homework, ...changes, updatedAt: new Date().toISOString() })
       } catch {
         // The mutation's onError owns the toast.
       }
