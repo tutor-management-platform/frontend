@@ -6,6 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/shared/lib/utils"
 import { Button } from "@/shared/ui/button"
+import { useSidebarWrapper } from "@/shared/ui/sidebar"
 import { XIcon } from "lucide-react"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
@@ -47,8 +48,11 @@ const dialogContentVariants = cva(
       size: {
         default:
           "top-1/2 left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 ring-1 ring-foreground/10 sm:max-w-sm data-open:zoom-in-95 data-closed:zoom-out-95",
-        // Takes the whole viewport at every breakpoint; the caller lays out the inside.
-        fullscreen: "inset-0 h-dvh grid-rows-[auto_minmax(0,1fr)] bg-background",
+        // Takes the content area: the whole viewport on mobile, the inset next to
+        // the sidebar from md up (mirrors SidebarInset with variant="inset").
+        // The caller lays out the inside.
+        fullscreen:
+          "inset-0 h-dvh grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-background md:inset-2 md:left-(--sidebar-width) md:h-auto md:w-auto md:rounded-xl md:shadow-sm md:group-has-data-[collapsible=icon]/sidebar-wrapper:left-[calc(var(--sidebar-width-icon)+--spacing(6))]",
       },
     },
     defaultVariants: {
@@ -67,9 +71,14 @@ function DialogContent({
   VariantProps<typeof dialogContentVariants> & {
     showCloseButton?: boolean
   }) {
+  // A fullscreen dialog renders inside the sidebar layout to read its vars, and
+  // needs no overlay: it hides the content area and leaves the sidebar clear.
+  const sidebarWrapper = useSidebarWrapper()
+  const fullscreen = size === "fullscreen"
+
   return (
-    <DialogPortal>
-      <DialogOverlay />
+    <DialogPortal container={fullscreen ? (sidebarWrapper ?? undefined) : undefined}>
+      {!fullscreen && <DialogOverlay />}
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(dialogContentVariants({ size }), className)}

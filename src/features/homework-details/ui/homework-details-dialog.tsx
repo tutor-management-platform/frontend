@@ -35,8 +35,15 @@ export function HomeworkDetailsDialog({ homework, onClose, actions }: HomeworkDe
   const [shown, setShown] = useState(homework)
   if (homework && homework !== shown) setShown(homework)
 
+  // The view covers the content area only, so the sidebar stays usable: a
+  // click there navigates instead of closing the view.
   return (
-    <Dialog open={Boolean(homework)} onOpenChange={(open) => !open && onClose()}>
+    <Dialog
+      open={Boolean(homework)}
+      onOpenChange={(open) => !open && onClose()}
+      modal="trap-focus"
+      disablePointerDismissal
+    >
       <DialogContent size="fullscreen" showCloseButton={false}>
         {shown && (
           <HomeworkDetailsView homework={shown} actions={actions} />

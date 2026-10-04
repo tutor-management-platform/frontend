@@ -40,6 +40,7 @@ type SidebarContextProps = {
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
   toggleSidebar: () => void
+  wrapper: HTMLDivElement | null
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -51,6 +52,12 @@ function useSidebar() {
   }
 
   return context
+}
+
+// The layout root that holds the sidebar vars, or null outside a provider.
+// A popup portaled in here can size itself to the content area.
+function useSidebarWrapper() {
+  return React.use(SidebarContext)?.wrapper ?? null
 }
 
 function SidebarProvider({
@@ -113,6 +120,8 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? "expanded" : "collapsed"
 
+  const [wrapper, setWrapper] = React.useState<HTMLDivElement | null>(null)
+
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
@@ -122,13 +131,15 @@ function SidebarProvider({
       openMobile,
       setOpenMobile,
       toggleSidebar,
+      wrapper,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, wrapper]
   )
 
   return (
     <SidebarContext.Provider value={contextValue}>
       <div
+        ref={setWrapper}
         data-slot="sidebar-wrapper"
         style={
           {
@@ -720,4 +731,5 @@ export {
   SidebarSeparator,
   SidebarTrigger,
   useSidebar,
+  useSidebarWrapper,
 }
