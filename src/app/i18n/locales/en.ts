@@ -520,6 +520,57 @@ export const en = {
         success: 'Lesson deleted',
       },
     },
+    integrations: {
+      providers: {
+        GOOGLE: { name: 'Google' },
+      },
+      permissions: {
+        MEET: {
+          title: 'Google Meet',
+          description: 'Create a Meet link for every new lesson that has none.',
+        },
+      },
+      status: {
+        connected: 'Connected',
+        notConnected: 'Not connected',
+      },
+    },
+    settings: {
+      header: {
+        title: 'Settings',
+        description: 'Choose how Lumen works for you.',
+      },
+      tabs: {
+        integrations: 'Integrations',
+      },
+      empty: {
+        title: 'Nothing to set up yet',
+        description: 'Settings for your account will appear here.',
+      },
+      integrations: {
+        description:
+          'Connect the accounts Lumen can use on your behalf. Each permission is turned on separately.',
+        permissions: 'Permissions',
+        allowAll: 'Allow all',
+        connect: 'Connect {{name}}',
+        turnedOff: '{{name}} turned off',
+        error: {
+          title: 'Integrations did not load',
+          description: 'Check your connection and try again.',
+        },
+        empty: {
+          title: 'No integrations available',
+          description: 'Integrations will appear here once Lumen supports them.',
+        },
+        result: {
+          connected: '{{name}} access updated',
+          cancelled: 'Nothing changed: the consent was cancelled.',
+          oauth_failed: 'The account could not be connected. Try again.',
+          account_conflict:
+            'This account is already linked to another Lumen user, or you linked a different account before.',
+        },
+      },
+    },
     students: {
       add: {
         trigger: 'Add student',

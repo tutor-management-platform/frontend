@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/user'
@@ -30,7 +31,7 @@ function initialsOf(fullName: string) {
 }
 
 // Sidebar footer: the signed-in user (GET /api/users/me) with a dropdown menu.
-// Profile/Settings are placeholders (#25); only Log out is functional.
+// Profile is a placeholder (#25); Settings opens /settings.
 export function SidebarUser() {
   const { t } = useTranslation()
   const session = useSession()
@@ -104,7 +105,7 @@ export function SidebarUser() {
                 <UserIcon />
                 {t('workspace.sidebar.userMenu.profile')}
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem render={<Link to="/settings" />}>
                 <SettingsIcon />
                 {t('workspace.sidebar.userMenu.settings')}
               </DropdownMenuItem>

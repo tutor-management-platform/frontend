@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 
 import {
+  integrationResponse,
   materialResponse,
   materialsPageResponse,
   workspaceMaterialResponse,
@@ -11,6 +12,11 @@ export const handlers = [
   http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
   }),
+  http.get('*/api/integrations', () => HttpResponse.json([integrationResponse()])),
+  http.delete(
+    '*/api/integrations/:provider/permissions/:permission',
+    () => new HttpResponse(null, { status: 204 }),
+  ),
   http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
   http.post('*/api/materials', () =>
     HttpResponse.json(

@@ -43,6 +43,8 @@ export function WorkspacePage() {
   }, [i18n.language])
 
   const navKey = `workspace.sidebar.nav.${activeItem?.key ?? 'overview'}` as 'workspace.sidebar.nav.overview'
+  // Settings lives in the user menu, not in the nav, so it names itself.
+  const title = matchRoute({ to: '/settings' }) ? t('settings.header.title') : t(navKey)
 
   return (
     <TooltipProvider>
@@ -55,7 +57,7 @@ export function WorkspacePage() {
           >
             <SidebarTrigger className="-ml-1 text-muted-foreground" />
             <span className="text-sm font-medium">
-              {t(navKey)}
+              {title}
             </span>
             
             <div className="ml-auto flex items-center gap-4">

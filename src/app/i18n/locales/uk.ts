@@ -522,6 +522,57 @@ export const uk: typeof en = {
         success: 'Урок видалено',
       },
     },
+    integrations: {
+      providers: {
+        GOOGLE: { name: 'Google' },
+      },
+      permissions: {
+        MEET: {
+          title: 'Google Meet',
+          description: 'Створювати посилання Meet для кожного нового уроку без посилання.',
+        },
+      },
+      status: {
+        connected: 'Підключено',
+        notConnected: 'Не підключено',
+      },
+    },
+    settings: {
+      header: {
+        title: 'Налаштування',
+        description: 'Оберіть, як Lumen працює для вас.',
+      },
+      tabs: {
+        integrations: 'Інтеграції',
+      },
+      empty: {
+        title: 'Поки що нічого налаштовувати',
+        description: 'Налаштування вашого облікового запису з’являться тут.',
+      },
+      integrations: {
+        description:
+          'Підключіть облікові записи, якими Lumen може користуватися від вашого імені. Кожен дозвіл вмикається окремо.',
+        permissions: 'Дозволи',
+        allowAll: 'Дозволити все',
+        connect: 'Підключити {{name}}',
+        turnedOff: '{{name}} вимкнено',
+        error: {
+          title: 'Інтеграції не завантажилися',
+          description: 'Перевірте з’єднання і спробуйте ще раз.',
+        },
+        empty: {
+          title: 'Немає доступних інтеграцій',
+          description: 'Інтеграції з’являться тут, щойно Lumen їх підтримає.',
+        },
+        result: {
+          connected: 'Доступ до {{name}} оновлено',
+          cancelled: 'Нічого не змінено: згоду скасовано.',
+          oauth_failed: 'Не вдалося підключити обліковий запис. Спробуйте ще раз.',
+          account_conflict:
+            'Цей обліковий запис уже пов’язаний з іншим користувачем Lumen, або ви раніше пов’язали інший обліковий запис.',
+        },
+      },
+    },
     students: {
       add: {
         trigger: 'Додати учня',
