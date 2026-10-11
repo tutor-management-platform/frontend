@@ -31,6 +31,7 @@ import {
   ToggleGroupItem,
 } from '@/shared/ui'
 import { useHomeworkView } from '../model/use-homework-view'
+import { HomeworkAttachmentsSection } from './homework-attachments-section'
 
 const PAGE_SIZE = 20
 const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
@@ -237,6 +238,9 @@ export function HomeworksPanel({
       <HomeworkDetailsDialog
         homework={view.homework}
         onClose={view.close}
+        sections={
+          isStudent ? undefined : (homework) => <HomeworkAttachmentsSection homework={homework} />
+        }
         actions={
           isStudent
             ? undefined

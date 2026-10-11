@@ -1,0 +1,297 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { http, HttpResponse } from 'msw'
+
+import { toHomework } from '@/entities/homework'
+import type { HomeworkAttachmentResponse } from '@/shared/api'
+import { server } from '@/test/mocks/server'
+import {
+  homeworkFileResponse,
+  homeworkLinkResponse,
+  homeworkResponse,
+  materialResponse,
+  materialsPageResponse,
+  materialSummaryResponse,
+  UUID,
+} from '@/test/fixtures'
+import { HomeworkAttachmentsSection } from './homework-attachments-section'
+
+const LIBRARY_ITEM = homeworkFileResponse({
+  id: UUID.material,
+  source: 'LIBRARY',
+  name: 'Present perfect',
+  fileSizeBytes: 24_576,
+  attachedAt: '2026-10-04T10:00:00Z',
+})
+const UPLOAD = {
+  url: 'https://storage.test/homeworks/hw/upload?signature=upload',
+  requiredHeaders: { 'Content-Type': 'application/pdf', 'Content-Length': '5' },
+  expiresAt: '2026-10-04T10:15:00Z',
+}
+
+interface Backend {
+  attachments: HomeworkAttachmentResponse[]
+  requests: { method: string; path: string; body?: unknown }[]
+  uploads: string[]
+}
+
+function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpload = false } = {}) {
+  const backend: Backend = { attachments, requests: [], uploads: [] }
+  const record = async (request: Request) => {
+    const body = request.method === 'POST' ? await request.clone().json() : undefined
+    backend.requests.push({ method: request.method, path: new URL(request.url).pathname, body })
+  }
+
+  server.use(
+    http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json(backend.attachments)),
+    http.post('*/api/homeworks/:id/attachments', async ({ request }) => {
+      await record(request)
+      const body = (await request.json()) as Record<string, string>
+      if (body.kind === 'LINK') {
+        const link = homeworkLinkResponse({ url: body.url, name: body.name ?? null })
+        backend.attachments = [...backend.attachments, link]
+        return HttpResponse.json({ attachment: link }, { status: 201 })
+      }
+      const file = homeworkFileResponse({ name: body.fileName })
+      backend.attachments = [...backend.attachments, file]
+      return HttpResponse.json({ attachment: file, upload: UPLOAD }, { status: 201 })
+    }),
+    http.post('*/api/homeworks/:id/materials', async ({ request }) => {
+      await record(request)
+      backend.attachments = [...backend.attachments, LIBRARY_ITEM]
+      return HttpResponse.json(LIBRARY_ITEM, { status: 201 })
+    }),
+    http.delete('*/api/homeworks/:id/attachments/:attachmentId', async ({ request, params }) => {
+      await record(request)
+      backend.attachments = backend.attachments.filter((item) => item.id !== params.attachmentId)
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.get('*/api/materials', () =>
+      HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+    ),
+    http.post('*/api/materials', async ({ request }) => {
+      await record(request)
+      return HttpResponse.json(
+        { material: materialResponse(), upload: UPLOAD },
+        { status: 201 },
+      )
+    }),
+    http.put(UPLOAD.url, () => {
+      backend.uploads.push(UPLOAD.url)
+      return failUpload
+        ? new HttpResponse(null, { status: 500 })
+        : new HttpResponse(null, { status: 200 })
+    }),
+  )
+
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <HomeworkAttachmentsSection homework={toHomework(homeworkResponse())} />
+    </QueryClientProvider>,
+  )
+  return backend
+}
+
+function list() {
+  return screen.findByRole('list')
+}
+
+async function openMenuItem(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole('button', { name: 'Add' }))
+  await user.click(await screen.findByRole('menuitem', { name }))
+}
+
+const pdf = () => new File(['%PDF%'], 'worksheet.pdf', { type: 'application/pdf' })
+
+describe('HomeworkAttachmentsSection', () => {
+  it('lists files, links and library materials as one list', async () => {
+    renderSection([LIBRARY_ITEM, homeworkFileResponse(), homeworkLinkResponse()])
+
+    const rows = within(await list()).getAllByRole('listitem')
+    expect(rows.map((row) => row.textContent)).toEqual([
+      expect.stringContaining('Present perfect'),
+      expect.stringContaining('variant-for-ivan.pdf'),
+      expect.stringContaining('Walkthrough on YouTube'),
+    ])
+    expect(within(rows[0]).getByText('From your library')).toBeInTheDocument()
+    expect(within(rows[1]).queryByText('From your library')).not.toBeInTheDocument()
+    expect(
+      within(rows[1]).getByRole('button', { name: 'Download variant-for-ivan.pdf' }),
+    ).toBeInTheDocument()
+    expect(within(rows[2]).getByRole('link', { name: 'Open Walkthrough on YouTube' })).toHaveAttribute(
+      'href',
+      'https://www.youtube.com/watch?v=abc',
+    )
+  })
+
+  it('names an unlabelled link by its site', async () => {
+    renderSection([homeworkLinkResponse({ name: null })])
+
+    expect(await within(await list()).findByText('www.youtube.com')).toBeInTheDocument()
+  })
+
+  it('invites to add something when the homework has nothing attached', async () => {
+    renderSection()
+
+    expect(await screen.findByText(/No attachments yet/)).toBeInTheDocument()
+  })
+
+  it('adds a link with an optional label', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Add a link')
+    const dialog = await screen.findByRole('dialog', { name: 'Add a link' })
+    await user.type(within(dialog).getByLabelText('Link'), 'https://example.com/reading')
+    await user.type(within(dialog).getByLabelText('Label'), 'Reading')
+    await user.click(within(dialog).getByRole('button', { name: 'Add link' }))
+
+    await waitFor(() =>
+      expect(backend.requests).toContainEqual({
+        method: 'POST',
+        path: `/api/homeworks/${UUID.homework}/attachments`,
+        body: { kind: 'LINK', url: 'https://example.com/reading', name: 'Reading' },
+      }),
+    )
+    expect(await within(await list()).findByText('Reading')).toBeInTheDocument()
+  })
+
+  it('refuses a link that is not a web address', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Add a link')
+    const dialog = await screen.findByRole('dialog', { name: 'Add a link' })
+    const field = within(dialog).getByLabelText('Link')
+    await user.type(field, 'ftp://example.com/file')
+    await user.tab()
+
+    expect(await within(dialog).findByText(/starts with http/)).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Add link' })).toBeDisabled()
+    expect(backend.requests).toEqual([])
+  })
+
+  it('uploads a one-off file straight to storage', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() => expect(backend.uploads).toEqual([UPLOAD.url]))
+    expect(backend.requests.map((request) => request.path)).toEqual([
+      `/api/homeworks/${UUID.homework}/attachments`,
+    ])
+    expect(backend.requests[0].body).toEqual({
+      kind: 'FILE',
+      fileName: 'worksheet.pdf',
+      mimeType: 'application/pdf',
+      fileSizeBytes: 5,
+    })
+    expect(await within(await list()).findByText('worksheet.pdf')).toBeInTheDocument()
+  })
+
+  it('saves the file to the library first when asked to', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Save to library' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() =>
+      expect(backend.requests.map((request) => request.path)).toEqual([
+        '/api/materials',
+        `/api/homeworks/${UUID.homework}/materials`,
+      ]),
+    )
+    expect(backend.requests[0].body).toMatchObject({ title: 'worksheet', fileName: 'worksheet.pdf' })
+    expect(backend.requests[1].body).toEqual({ materialId: UUID.material })
+    expect(backend.uploads).toEqual([UPLOAD.url])
+  })
+
+  it('takes a file back when its upload to storage fails', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection([], { failUpload: true })
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() =>
+      expect(backend.requests).toContainEqual({
+        method: 'DELETE',
+        path: `/api/homeworks/${UUID.homework}/attachments/${UUID.homeworkFile}`,
+        body: undefined,
+      }),
+    )
+    expect(screen.getByRole('dialog', { name: 'Upload a file' })).toBeInTheDocument()
+  })
+
+  it('attaches a material from the library and marks it attached', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'From library')
+    const dialog = await screen.findByRole('dialog', { name: 'Attach from library' })
+    await user.click(await within(dialog).findByRole('button', { name: 'Attach Present perfect' }))
+
+    await waitFor(() =>
+      expect(backend.requests).toContainEqual({
+        method: 'POST',
+        path: `/api/homeworks/${UUID.homework}/materials`,
+        body: { materialId: UUID.material },
+      }),
+    )
+    expect(
+      await within(dialog).findByRole('button', { name: 'Present perfect is attached' }),
+    ).toBeDisabled()
+  })
+
+  it('tells that a library material stays in the library when removed', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection([LIBRARY_ITEM])
+
+    await user.click(
+      await within(await list()).findByRole('button', { name: 'Remove Present perfect' }),
+    )
+    const dialog = await screen.findByRole('dialog', { name: 'Remove attachment' })
+    expect(within(dialog).getByText(/stays in your library/)).toBeInTheDocument()
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }))
+
+    await waitFor(() =>
+      expect(backend.requests).toContainEqual({
+        method: 'DELETE',
+        path: `/api/homeworks/${UUID.homework}/attachments/${UUID.material}`,
+        body: undefined,
+      }),
+    )
+    expect(await screen.findByText(/No attachments yet/)).toBeInTheDocument()
+  })
+
+  it('warns that a one-off file is deleted for good', async () => {
+    const user = userEvent.setup()
+    renderSection([homeworkFileResponse()])
+
+    await user.click(
+      await within(await list()).findByRole('button', { name: 'Remove variant-for-ivan.pdf' }),
+    )
+
+    expect(await screen.findByText(/deleted for good/)).toBeInTheDocument()
+  })
+})
