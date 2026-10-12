@@ -28,6 +28,15 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
+// Renews the access cookie. Full-page navigations to the backend (an OAuth
+// consent) bypass the 401 → refresh interceptor, so they call this first.
+export function refreshSession() {
+  return apiClient.post('/api/auth/refresh', null, {
+    _retry: true,
+    _skipErrorHandler: true,
+  } as RetryableConfig)
+}
+
 function isAuthPath(url: string | undefined): boolean {
   return AUTH_PATHS_NO_REFRESH.some((path) => url?.startsWith(path))
 }
@@ -78,10 +87,7 @@ apiClient.interceptors.response.use(
     config._retry = true
 
     try {
-      await apiClient.post('/api/auth/refresh', null, {
-        _retry: true,
-        _skipErrorHandler: true,
-      } as RetryableConfig)
+      await refreshSession()
 
       retrySubscribers()
       return apiClient(config)

@@ -21,9 +21,10 @@ import { useDeleteHomework } from '../api/mutations'
 interface DeleteHomeworkDialogProps {
   homework: Homework
   children?: ReactNode
+  onDeleted?: () => void
 }
 
-export function DeleteHomeworkDialog({ homework, children }: DeleteHomeworkDialogProps) {
+export function DeleteHomeworkDialog({ homework, children, onDeleted }: DeleteHomeworkDialogProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const deleteMutation = useDeleteHomework()
@@ -59,7 +60,12 @@ export function DeleteHomeworkDialog({ homework, children }: DeleteHomeworkDialo
             variant="destructive"
             disabled={deleteMutation.isPending}
             onClick={() =>
-              deleteMutation.mutate(homework.id, { onSuccess: () => setOpen(false) })
+              deleteMutation.mutate(homework.id, {
+                onSuccess: () => {
+                  setOpen(false)
+                  onDeleted?.()
+                },
+              })
             }
           >
             {deleteMutation.isPending && <Spinner data-icon="inline-start" />}

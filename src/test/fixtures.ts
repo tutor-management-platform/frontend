@@ -1,4 +1,6 @@
 import type {
+  HomeworkResponse,
+  IntegrationResponse,
   LessonResponse,
   LessonSummaryResponse,
   MaterialCategoryResponse,
@@ -32,6 +34,7 @@ export const UUID = {
   materialCategory: '14141414-1414-4141-8141-141414141414',
   otherMaterialCategory: '15151515-1515-4151-8151-151515151515',
   otherMaterial: '13131313-1313-4131-8131-131313131313',
+  homework: '16161616-1616-4161-8161-161616161616',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -128,6 +131,20 @@ export function lessonSummaryResponse(
   }
 }
 
+export function homeworkResponse(overrides: Partial<HomeworkResponse> = {}): HomeworkResponse {
+  return {
+    id: UUID.homework,
+    workspaceId: UUID.workspace,
+    title: 'Grammar exercises',
+    description: 'Exercises 1-5 on page 42.\nWrite the answers in the notebook.',
+    dueDate: '2026-10-10T00:00:00Z',
+    status: 'TODO',
+    createdAt: '2026-10-01T09:30:00Z',
+    updatedAt: '2026-10-02T14:15:00Z',
+    ...overrides,
+  }
+}
+
 export function pageResponse<T>(content: T[]) {
   return {
     content,
@@ -214,5 +231,18 @@ export function workspaceMaterialsPageResponse(
     size: 10,
     totalElements: content.length,
     totalPages: content.length === 0 ? 0 : 1,
+  }
+}
+
+// A Google account linked with Meet turned on; override for the other states.
+export function integrationResponse(
+  overrides: Partial<IntegrationResponse> = {},
+): IntegrationResponse {
+  return {
+    provider: 'GOOGLE',
+    connected: true,
+    accountEmail: 'ann@gmail.com',
+    permissions: [{ permission: 'MEET', enabled: true }],
+    ...overrides,
   }
 }
