@@ -8,6 +8,7 @@ export const uk: typeof en = {
       tagline: 'Платформа для репетиторів',
       cancel: 'Скасувати',
       retry: 'Спробувати ще',
+      language: 'Мова',
     },
     user: {
       role: {
