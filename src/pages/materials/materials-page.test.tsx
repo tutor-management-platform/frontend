@@ -229,6 +229,20 @@ describe('MaterialsPage', () => {
     )
   })
 
+  it('tells the tutor there are no categories yet when picking one from the card', async () => {
+    server.use(
+      http.get('*/api/materials', () =>
+        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+      ),
+    )
+
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Set category' }))
+
+    expect(await screen.findByText('No categories yet')).toBeInTheDocument()
+  })
+
   it('takes a material out of its category from the card', async () => {
     let patched: unknown
     server.use(
