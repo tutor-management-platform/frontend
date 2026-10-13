@@ -12,7 +12,7 @@ import { LessonDetailsSheet } from '@/features/lesson-details'
 import { EditLessonDialog } from '@/features/lesson-edit'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
-import { useEntranceVariants, wallClockToInstant } from '@/shared/lib'
+import { DataSwap, dataState, useEntranceVariants, wallClockToInstant } from '@/shared/lib'
 import { Button, Skeleton, ToggleGroup, ToggleGroupItem } from '@/shared/ui'
 import { useCalendarState, dayKeys } from '../model/use-calendar-state'
 import { DayView } from './day-view'
@@ -162,83 +162,85 @@ export function ScheduleCalendar() {
         variants={item}
         className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border bg-card shadow-xs"
       >
-        {lessonsQuery.isPending ? (
-          <GridSkeleton />
-        ) : lessonsQuery.isError ? (
-          <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-            <p className="text-sm text-muted-foreground">{t('schedule.error.title')}</p>
-            <Button variant="outline" size="sm" onClick={() => void lessonsQuery.refetch()}>
-              <RefreshCwIcon data-icon="inline-start" />
-              {t('schedule.error.retry')}
-            </Button>
-          </div>
-        ) : (
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={`${state.view}:${state.range.from}`}
-              className="h-full"
-              initial={{ opacity: 0, x: reducedMotion ? 0 : state.direction * 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: reducedMotion ? 0 : state.direction * -16 }}
-              transition={{ type: 'spring', visualDuration: 0.25, bounce: 0 }}
-            >
-              {lessons.length === 0 && (
-                <div className="pointer-events-none absolute inset-x-0 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3 text-center">
-                  <CalendarDaysIcon aria-hidden className="size-5 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">{t('schedule.empty.title')}</p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="pointer-events-auto"
-                    onClick={() => openDialog(state.dateKey)}
-                  >
-                    {t('schedule.empty.cta')}
-                  </Button>
-                </div>
-              )}
-              {state.view === 'day' && (
-                <DayView
-                  dateKey={state.dateKey}
-                  lessons={lessons}
-                  timezone={state.timezone}
-                  locale={state.locale}
-                  todayKey={state.todayKey}
-                  workspaceNames={workspaceNames}
-                  onSlotClick={openDialog}
-                  onLessonOpen={state.setLessonId}
-                />
-              )}
-              {state.view === 'week' && (
-                <WeekView
-                  range={state.range}
-                  lessons={lessons}
-                  timezone={state.timezone}
-                  locale={state.locale}
-                  todayKey={state.todayKey}
-                  workspaceNames={workspaceNames}
-                  onSlotClick={openDialog}
-                  onLessonOpen={state.setLessonId}
-                  onDayOpen={state.openDay}
-                  onShiftWeek={state.shift}
-                />
-              )}
-              {state.view === 'month' && (
-                <MonthView
-                  range={state.range}
-                  monthKey={monthKey}
-                  lessons={lessons}
-                  timezone={state.timezone}
-                  locale={state.locale}
-                  todayKey={state.todayKey}
-                  workspaceNames={workspaceNames}
-                  onDayOpen={state.openDay}
-                  onSlotClick={openDialog}
-                  onLessonOpen={state.setLessonId}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        )}
+        <DataSwap state={dataState(lessonsQuery.status)} className="h-full">
+          {lessonsQuery.isPending ? (
+            <GridSkeleton />
+          ) : lessonsQuery.isError ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
+              <p className="text-sm text-muted-foreground">{t('schedule.error.title')}</p>
+              <Button variant="outline" size="sm" onClick={() => void lessonsQuery.refetch()}>
+                <RefreshCwIcon data-icon="inline-start" />
+                {t('schedule.error.retry')}
+              </Button>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={`${state.view}:${state.range.from}`}
+                className="h-full"
+                initial={{ opacity: 0, x: reducedMotion ? 0 : state.direction * 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: reducedMotion ? 0 : state.direction * -16 }}
+                transition={{ type: 'spring', visualDuration: 0.25, bounce: 0 }}
+              >
+                {lessons.length === 0 && (
+                  <div className="pointer-events-none absolute inset-x-0 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3 text-center">
+                    <CalendarDaysIcon aria-hidden className="size-5 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground">{t('schedule.empty.title')}</p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="pointer-events-auto"
+                      onClick={() => openDialog(state.dateKey)}
+                    >
+                      {t('schedule.empty.cta')}
+                    </Button>
+                  </div>
+                )}
+                {state.view === 'day' && (
+                  <DayView
+                    dateKey={state.dateKey}
+                    lessons={lessons}
+                    timezone={state.timezone}
+                    locale={state.locale}
+                    todayKey={state.todayKey}
+                    workspaceNames={workspaceNames}
+                    onSlotClick={openDialog}
+                    onLessonOpen={state.setLessonId}
+                  />
+                )}
+                {state.view === 'week' && (
+                  <WeekView
+                    range={state.range}
+                    lessons={lessons}
+                    timezone={state.timezone}
+                    locale={state.locale}
+                    todayKey={state.todayKey}
+                    workspaceNames={workspaceNames}
+                    onSlotClick={openDialog}
+                    onLessonOpen={state.setLessonId}
+                    onDayOpen={state.openDay}
+                    onShiftWeek={state.shift}
+                  />
+                )}
+                {state.view === 'month' && (
+                  <MonthView
+                    range={state.range}
+                    monthKey={monthKey}
+                    lessons={lessons}
+                    timezone={state.timezone}
+                    locale={state.locale}
+                    todayKey={state.todayKey}
+                    workspaceNames={workspaceNames}
+                    onDayOpen={state.openDay}
+                    onSlotClick={openDialog}
+                    onLessonOpen={state.setLessonId}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </DataSwap>
       </motion.div>
 
       <CreateLessonDialog
