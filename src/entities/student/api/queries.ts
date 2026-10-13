@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import {
   getStudents as getStudents,
   getStudent as getStudent,
@@ -38,8 +38,9 @@ export function studentQueryOptions(id: string) {
   })
 }
 
+// Keeps the current page on screen while the next page or filter loads.
 export function useStudents(page: number = 0, status?: StudentStatus) {
-  return useQuery(studentsQueryOptions(page, status))
+  return useQuery({ ...studentsQueryOptions(page, status), placeholderData: keepPreviousData })
 }
 
 export function useStudent(id: string) {

@@ -24,7 +24,7 @@ import { MaterialCategoryFilter } from '@/features/material-filter'
 import { MaterialCategoryPicker } from '@/features/material-edit'
 import { MaterialPrimaryAction } from '@/features/material-open'
 import { UploadMaterialDialog } from '@/features/material-upload'
-import { useEntranceVariants } from '@/shared/lib'
+import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
 import {
   Alert,
   AlertDescription,
@@ -132,94 +132,89 @@ export function MaterialsPage({ page, categoryId }: MaterialsPageProps) {
         />
       </motion.div>
 
-      {materialsQuery.isPending && (
-        <motion.div variants={item}>
-          {isList ? (
-            <Card className="divide-y overflow-hidden p-0">
-              {Array.from({ length: 6 }).map((_, index) => (
-                // eslint-disable-next-line @eslint-react/no-array-index-key
-                <MaterialRowSkeleton key={`material-row-skeleton-${index}`} />
-              ))}
-            </Card>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 6 }).map((_, index) => (
-                // eslint-disable-next-line @eslint-react/no-array-index-key
-                <MaterialCardSkeleton key={`material-skeleton-${index}`} />
-              ))}
-            </div>
-          )}
-        </motion.div>
-      )}
-
-      {materialsQuery.isError && (
-        <motion.div variants={item}>
-          <Alert variant="destructive">
-            <AlertTitle>{t('materials.error.title')}</AlertTitle>
-            <AlertDescription>{t('materials.error.description')}</AlertDescription>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-3 w-fit"
-              onClick={() => void materialsQuery.refetch()}
-            >
-              <RefreshCwIcon data-icon="inline-start" />
-              {t('common.retry')}
-            </Button>
-          </Alert>
-        </motion.div>
-      )}
-
-      {materialsQuery.isSuccess && totalElements === 0 && (
-        <motion.div variants={item}>
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <LibraryIcon />
-              </EmptyMedia>
-              <EmptyTitle>{t('materials.empty.title')}</EmptyTitle>
-              <EmptyDescription>{t('materials.empty.description')}</EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <UploadMaterialDialog />
-            </EmptyContent>
-          </Empty>
-        </motion.div>
-      )}
-
-      {materialsQuery.isSuccess && materialsQuery.data.content.length > 0 && (
-        <motion.div variants={item}>
-          {isList ? (
-            <Card className="divide-y overflow-hidden p-0">
-              <AnimatePresence initial={false}>
-                {materialsQuery.data.content.map((material) => (
-                  <MaterialRow
-                    key={material.id}
-                    material={material}
-                    actions={<MaterialActions material={material} />}
-                    primaryAction={<MaterialPrimaryAction material={material} />}
-                    categoryLabel={<MaterialCategoryPicker material={material} />}
-                  />
+      <motion.div variants={item} className="relative">
+        <DataSwap state={dataState(materialsQuery.status, totalElements === 0)}>
+          {materialsQuery.isPending &&
+            (isList ? (
+              <Card className="divide-y overflow-hidden p-0">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <MaterialRowSkeleton key={`material-row-skeleton-${index}`} />
                 ))}
-              </AnimatePresence>
-            </Card>
-          ) : (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              <AnimatePresence mode="popLayout">
-                {materialsQuery.data.content.map((material) => (
-                  <MaterialCard
-                    key={material.id}
-                    material={material}
-                    actions={<MaterialActions material={material} />}
-                    footerAction={<MaterialPrimaryAction material={material} />}
-                    categoryLabel={<MaterialCategoryPicker material={material} />}
-                  />
+              </Card>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {Array.from({ length: 6 }).map((_, index) => (
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <MaterialCardSkeleton key={`material-skeleton-${index}`} />
                 ))}
-              </AnimatePresence>
-            </div>
+              </div>
+            ))}
+
+          {materialsQuery.isError && (
+            <Alert variant="destructive">
+              <AlertTitle>{t('materials.error.title')}</AlertTitle>
+              <AlertDescription>{t('materials.error.description')}</AlertDescription>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 w-fit"
+                onClick={() => void materialsQuery.refetch()}
+              >
+                <RefreshCwIcon data-icon="inline-start" />
+                {t('common.retry')}
+              </Button>
+            </Alert>
           )}
-        </motion.div>
-      )}
+
+          {materialsQuery.isSuccess && totalElements === 0 && (
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <LibraryIcon />
+                </EmptyMedia>
+                <EmptyTitle>{t('materials.empty.title')}</EmptyTitle>
+                <EmptyDescription>{t('materials.empty.description')}</EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <UploadMaterialDialog />
+              </EmptyContent>
+            </Empty>
+          )}
+
+          {materialsQuery.isSuccess &&
+            materialsQuery.data.content.length > 0 &&
+            (isList ? (
+              <Card className="divide-y overflow-hidden p-0">
+                <AnimatePresence initial={false}>
+                  {materialsQuery.data.content.map((material) => (
+                    <MaterialRow
+                      key={material.id}
+                      material={material}
+                      actions={<MaterialActions material={material} />}
+                      primaryAction={<MaterialPrimaryAction material={material} />}
+                      categoryLabel={<MaterialCategoryPicker material={material} />}
+                    />
+                  ))}
+                </AnimatePresence>
+              </Card>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                <AnimatePresence mode="popLayout">
+                  {materialsQuery.data.content.map((material) => (
+                    <MaterialCard
+                      key={material.id}
+                      material={material}
+                      actions={<MaterialActions material={material} />}
+                      footerAction={<MaterialPrimaryAction material={material} />}
+                      categoryLabel={<MaterialCategoryPicker material={material} />}
+                    />
+                  ))}
+                </AnimatePresence>
+              </div>
+            ))}
+        </DataSwap>
+      </motion.div>
 
       {totalPages > 1 && (
         <motion.div variants={item} className="flex items-center justify-between px-2">
