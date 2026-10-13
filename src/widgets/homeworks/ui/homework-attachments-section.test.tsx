@@ -24,8 +24,9 @@ const LIBRARY_ITEM = homeworkFileResponse({
   fileSizeBytes: 24_576,
   attachedAt: '2026-10-04T10:00:00Z',
 })
+const UPLOAD_KEY = `homeworks/${UUID.homework}/0192f1e2-7a3b-7c4d-8e5f-60718293a4b5.pdf`
 const UPLOAD = {
-  url: 'https://storage.test/homeworks/hw/upload?signature=upload',
+  url: `https://storage.test/${UPLOAD_KEY}?signature=upload`,
   requiredHeaders: { 'Content-Type': 'application/pdf', 'Content-Length': '5' },
   expiresAt: '2026-10-04T10:15:00Z',
 }
@@ -34,10 +35,11 @@ interface Backend {
   attachments: HomeworkAttachmentResponse[]
   requests: { method: string; path: string; body?: unknown }[]
   uploads: string[]
+  confirmedAfterUpload: boolean[]
 }
 
 function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpload = false } = {}) {
-  const backend: Backend = { attachments, requests: [], uploads: [] }
+  const backend: Backend = { attachments, requests: [], uploads: [], confirmedAfterUpload: [] }
   const record = async (request: Request) => {
     const body = request.method === 'POST' ? await request.clone().json() : undefined
     backend.requests.push({ method: request.method, path: new URL(request.url).pathname, body })
@@ -45,17 +47,20 @@ function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpl
 
   server.use(
     http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json(backend.attachments)),
+    http.post('*/api/homeworks/:id/attachments/uploads', async ({ request }) => {
+      await record(request)
+      return HttpResponse.json({ key: UPLOAD_KEY, ...UPLOAD }, { status: 201 })
+    }),
     http.post('*/api/homeworks/:id/attachments', async ({ request }) => {
       await record(request)
       const body = (await request.json()) as Record<string, string>
-      if (body.kind === 'LINK') {
-        const link = homeworkLinkResponse({ url: body.url, name: body.name ?? null })
-        backend.attachments = [...backend.attachments, link]
-        return HttpResponse.json({ attachment: link }, { status: 201 })
-      }
-      const file = homeworkFileResponse({ name: body.fileName })
-      backend.attachments = [...backend.attachments, file]
-      return HttpResponse.json({ attachment: file, upload: UPLOAD }, { status: 201 })
+      if (body.kind === 'FILE') backend.confirmedAfterUpload.push(backend.uploads.length > 0)
+      const attachment =
+        body.kind === 'LINK'
+          ? homeworkLinkResponse({ url: body.url, name: body.name ?? null })
+          : homeworkFileResponse({ name: body.fileName })
+      backend.attachments = [...backend.attachments, attachment]
+      return HttpResponse.json(attachment, { status: 201 })
     }),
     http.post('*/api/homeworks/:id/materials', async ({ request }) => {
       await record(request)
@@ -177,7 +182,7 @@ describe('HomeworkAttachmentsSection', () => {
     expect(backend.requests).toEqual([])
   })
 
-  it('uploads a one-off file straight to storage', async () => {
+  it('lists a one-off file once its upload to storage finished', async () => {
     const user = userEvent.setup()
     const backend = renderSection()
     await screen.findByText(/No attachments yet/)
@@ -187,15 +192,23 @@ describe('HomeworkAttachmentsSection', () => {
     await user.upload(within(dialog).getByLabelText('File'), pdf())
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
 
-    await waitFor(() => expect(backend.uploads).toEqual([UPLOAD.url]))
-    expect(backend.requests.map((request) => request.path)).toEqual([
-      `/api/homeworks/${UUID.homework}/attachments`,
-    ])
+    await waitFor(() =>
+      expect(backend.requests.map((request) => request.path)).toEqual([
+        `/api/homeworks/${UUID.homework}/attachments/uploads`,
+        `/api/homeworks/${UUID.homework}/attachments`,
+      ]),
+    )
     expect(backend.requests[0].body).toEqual({
-      kind: 'FILE',
       fileName: 'worksheet.pdf',
       mimeType: 'application/pdf',
       fileSizeBytes: 5,
+    })
+    expect(backend.uploads).toEqual([UPLOAD.url])
+    expect(backend.confirmedAfterUpload).toEqual([true])
+    expect(backend.requests[1].body).toEqual({
+      kind: 'FILE',
+      key: UPLOAD_KEY,
+      fileName: 'worksheet.pdf',
     })
     expect(await within(await list()).findByText('worksheet.pdf')).toBeInTheDocument()
   })
@@ -222,7 +235,7 @@ describe('HomeworkAttachmentsSection', () => {
     expect(backend.uploads).toEqual([UPLOAD.url])
   })
 
-  it('takes a file back when its upload to storage fails', async () => {
+  it('attaches nothing when the upload to storage fails', async () => {
     const user = userEvent.setup()
     const backend = renderSection([], { failUpload: true })
     await screen.findByText(/No attachments yet/)
@@ -232,13 +245,11 @@ describe('HomeworkAttachmentsSection', () => {
     await user.upload(within(dialog).getByLabelText('File'), pdf())
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
 
-    await waitFor(() =>
-      expect(backend.requests).toContainEqual({
-        method: 'DELETE',
-        path: `/api/homeworks/${UUID.homework}/attachments/${UUID.homeworkFile}`,
-        body: undefined,
-      }),
-    )
+    await waitFor(() => expect(backend.uploads).toEqual([UPLOAD.url]))
+    expect(await screen.findByRole('button', { name: 'Upload' })).toBeEnabled()
+    expect(backend.requests.map((request) => request.path)).toEqual([
+      `/api/homeworks/${UUID.homework}/attachments/uploads`,
+    ])
     expect(screen.getByRole('dialog', { name: 'Upload a file' })).toBeInTheDocument()
   })
 

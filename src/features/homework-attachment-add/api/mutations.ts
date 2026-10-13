@@ -6,9 +6,9 @@ import {
   attachMaterialToHomework,
   attachToHomework,
   createMaterial,
-  detachFromHomework,
   isConflictError,
   queryKeys,
+  reserveHomeworkUpload,
   skipErrorToast,
   uploadToPresignedUrl,
 } from '@/shared/api'
@@ -61,10 +61,9 @@ async function uploadToLibrary(homeworkId: string, { file, onProgress }: AttachF
 }
 
 async function uploadToHomework(homeworkId: string, { file, onProgress }: AttachFileInput) {
-  const { data } = await attachToHomework({
+  const { data: upload } = await reserveHomeworkUpload({
     path: { homework_id: homeworkId },
     body: {
-      kind: 'FILE',
       fileName: file.name,
       mimeType: file.type || 'application/octet-stream',
       fileSizeBytes: file.size,
@@ -72,23 +71,20 @@ async function uploadToHomework(homeworkId: string, { file, onProgress }: Attach
     throwOnError: true,
     ...skipErrorToast,
   })
-  if (!data.upload) return
-  try {
-    await uploadToPresignedUrl({
-      url: data.upload.url,
-      file,
-      headers: data.upload.requiredHeaders,
-      onProgress,
-    })
-  } catch (error) {
-    // Nothing confirms an upload, so a file that never reached storage would
-    // stay listed and fail to download. Take the attachment back.
-    await detachFromHomework({
-      path: { homework_id: homeworkId, attachment_id: data.attachment.id },
-      ...skipErrorToast,
-    })
-    throw error
-  }
+  await uploadToPresignedUrl({
+    url: upload.url,
+    file,
+    headers: upload.requiredHeaders,
+    onProgress,
+  })
+  // The homework only lists the file once it is in storage, so an upload cut
+  // short leaves nothing behind to clean up.
+  await attachToHomework({
+    path: { homework_id: homeworkId },
+    body: { kind: 'FILE', key: upload.key, fileName: file.name },
+    throwOnError: true,
+    ...skipErrorToast,
+  })
 }
 
 export function useAttachHomeworkFile(homeworkId: string) {

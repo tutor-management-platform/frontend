@@ -3577,6 +3577,91 @@
         }
       }
     },
+    "/api/homeworks/{homework_id}/attachments/uploads": {
+      "post": {
+        "tags": [
+          "homework attachments"
+        ],
+        "summary": "Reserve Homework Upload",
+        "operationId": "reserveHomeworkUpload",
+        "parameters": [
+          {
+            "name": "homework_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Homework Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveHomeworkUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeworkUploadResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/homeworks/{homework_id}/attachments": {
       "post": {
         "tags": [
@@ -3659,7 +3744,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentUploadResponse"
+                  "$ref": "#/components/schemas/HomeworkAttachmentResponse"
                 }
               }
             }
@@ -4081,30 +4166,24 @@
             "const": "FILE",
             "title": "Kind"
           },
+          "key": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Key"
+          },
           "fileName": {
             "type": "string",
             "maxLength": 255,
             "minLength": 1,
             "title": "Filename"
-          },
-          "mimeType": {
-            "type": "string",
-            "maxLength": 100,
-            "minLength": 1,
-            "title": "Mimetype"
-          },
-          "fileSizeBytes": {
-            "type": "integer",
-            "exclusiveMinimum": 0.0,
-            "title": "Filesizebytes"
           }
         },
         "type": "object",
         "required": [
           "kind",
-          "fileName",
-          "mimeType",
-          "fileSizeBytes"
+          "key",
+          "fileName"
         ],
         "title": "AttachFileRequest"
       },
@@ -4577,28 +4656,6 @@
         ],
         "title": "HomeworkAttachmentResponse"
       },
-      "HomeworkAttachmentUploadResponse": {
-        "properties": {
-          "attachment": {
-            "$ref": "#/components/schemas/HomeworkAttachmentResponse"
-          },
-          "upload": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UploadTargetResponse"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "type": "object",
-        "required": [
-          "attachment"
-        ],
-        "title": "HomeworkAttachmentUploadResponse"
-      },
       "HomeworkResponse": {
         "properties": {
           "id": {
@@ -4663,6 +4720,37 @@
           "COMPLETED"
         ],
         "title": "HomeworkStatus"
+      },
+      "HomeworkUploadResponse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "requiredHeaders": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Requiredheaders"
+          },
+          "expiresAt": {
+            "type": "string",
+            "title": "Expiresat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "url",
+          "requiredHeaders",
+          "expiresAt"
+        ],
+        "title": "HomeworkUploadResponse"
       },
       "LessonResponse": {
         "properties": {
@@ -5288,6 +5376,34 @@
           "role"
         ],
         "title": "RegisterRequest"
+      },
+      "ReserveHomeworkUploadRequest": {
+        "properties": {
+          "fileName": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "mimeType": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Mimetype"
+          },
+          "fileSizeBytes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Filesizebytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fileName",
+          "mimeType",
+          "fileSizeBytes"
+        ],
+        "title": "ReserveHomeworkUploadRequest"
       },
       "Role": {
         "type": "string",
