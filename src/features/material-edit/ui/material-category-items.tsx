@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Material } from '@/entities/material'
 import { CategoryDot, useMaterialCategories } from '@/entities/material-category'
 import {
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -23,7 +24,11 @@ export function MaterialCategoryItems({ material }: MaterialCategoryItemsProps) 
   const categories = categoriesQuery.data ?? []
 
   if (categories.length === 0) {
-    return <DropdownMenuLabel>{t('materials.category.empty')}</DropdownMenuLabel>
+    return (
+      <DropdownMenuGroup>
+        <DropdownMenuLabel>{t('materials.category.empty')}</DropdownMenuLabel>
+      </DropdownMenuGroup>
+    )
   }
 
   return (
