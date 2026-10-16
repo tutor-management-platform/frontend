@@ -4,6 +4,7 @@ import {
   integrationResponse,
   materialResponse,
   materialsPageResponse,
+  meetingResponse,
   workspaceMaterialResponse,
   workspaceMaterialsPageResponse,
 } from '../fixtures'
@@ -17,6 +18,7 @@ export const handlers = [
     '*/api/integrations/:provider/permissions/:permission',
     () => new HttpResponse(null, { status: 204 }),
   ),
+  http.post('*/api/lessons/meetings', () => HttpResponse.json(meetingResponse())),
   http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
   http.post('*/api/materials', () =>
     HttpResponse.json(
