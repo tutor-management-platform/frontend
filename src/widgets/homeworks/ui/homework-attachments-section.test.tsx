@@ -325,6 +325,7 @@ describe('HomeworkAttachmentsSection', () => {
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(function (this: HTMLAnchorElement) {
         expect(this.href).toBe(signedUrl)
+        expect(this.download).toBe('variant-for-ivan.pdf')
         expect(this.rel).toBe('noopener')
       })
 

@@ -19,6 +19,8 @@ export function useHomeworkAttachmentDownload(homeworkId: string) {
       })
       const link = document.createElement('a')
       link.href = data.url
+      // Ignored for a cross-origin signed URL, where Content-Disposition decides.
+      link.download = attachment.name ?? ''
       link.rel = 'noopener'
       link.click()
     } catch {
