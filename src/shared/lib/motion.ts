@@ -30,5 +30,16 @@ export function useEntranceVariants() {
     visible: { opacity: 1, y: 0, transition: spring },
   }
 
-  return { container, item }
+  // The container's stagger without its own movement.
+  const list: Variants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: reducedMotion ? 0 : 0.06,
+        delayChildren: reducedMotion ? 0 : 0.05,
+      },
+    },
+  }
+
+  return { container, item, list }
 }

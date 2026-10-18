@@ -16,7 +16,15 @@ export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, Ava
 export { Alert, AlertTitle, AlertDescription, AlertAction } from './alert'
 export { Badge, badgeVariants } from './badge'
 export { Button, buttonVariants } from './button'
-export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from './card'
+export {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from './card'
 export { Checkbox } from './checkbox'
 export {
   Empty,
@@ -141,3 +149,16 @@ export {
   TableCell,
   TableCaption,
 } from './table'
+export { Switch } from './switch'
+export {
+  Item,
+  ItemMedia,
+  ItemContent,
+  ItemActions,
+  ItemGroup,
+  ItemSeparator,
+  ItemTitle,
+  ItemDescription,
+  ItemHeader,
+  ItemFooter,
+} from './item'

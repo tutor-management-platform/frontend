@@ -3,6 +3,9 @@
 // Status params stay plain strings here: `shared` must not import entity types.
 export const queryKeys = {
   session: ['session'] as const,
+  integrations: {
+    all: ['integrations'] as const,
+  },
   workspaces: {
     all: ['workspaces'] as const,
     list: (status?: string) => ['workspaces', { status: status ?? null }] as const,

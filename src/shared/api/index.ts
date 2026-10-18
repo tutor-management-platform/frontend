@@ -1,4 +1,4 @@
-export { apiClient, skipErrorToast } from './axios'
+export { apiClient, refreshSession, skipErrorToast } from './axios'
 export { sessionEvents, SESSION_EXPIRED, emitSessionExpired } from './session-events'
 export { handleApiError, isConflictError, isNotFoundError } from './error-handler'
 export { queryKeys } from './query-keys'

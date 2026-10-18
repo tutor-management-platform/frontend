@@ -1,6 +1,7 @@
 import type {
   HomeworkAttachmentResponse,
   HomeworkResponse,
+  IntegrationResponse,
   LessonResponse,
   LessonSummaryResponse,
   MaterialCategoryResponse,
@@ -262,5 +263,18 @@ export function workspaceMaterialsPageResponse(
     size: 10,
     totalElements: content.length,
     totalPages: content.length === 0 ? 0 : 1,
+  }
+}
+
+// A Google account linked with Meet turned on; override for the other states.
+export function integrationResponse(
+  overrides: Partial<IntegrationResponse> = {},
+): IntegrationResponse {
+  return {
+    provider: 'GOOGLE',
+    connected: true,
+    accountEmail: 'ann@gmail.com',
+    permissions: [{ permission: 'MEET', enabled: true }],
+    ...overrides,
   }
 }

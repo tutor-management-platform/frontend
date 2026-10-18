@@ -1,4 +1,4 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import {
   getWorkspace,
   getWorkspaces,
@@ -41,8 +41,9 @@ export function workspaceQueryOptions(id: string) {
   })
 }
 
+// Keeps the current list on screen while another status filter loads.
 export function useWorkspaces(status?: WorkspaceStatus) {
-  return useQuery(workspacesQueryOptions(status))
+  return useQuery({ ...workspacesQueryOptions(status), placeholderData: keepPreviousData })
 }
 
 export function useWorkspace(id: string) {
