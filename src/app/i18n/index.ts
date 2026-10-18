@@ -2,10 +2,9 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 import { en } from './locales/en'
-import { pl } from './locales/pl'
 import { uk } from './locales/uk'
 
-export const resources = { en, uk, pl } as const
+export const resources = { en, uk } as const
 
 // Detection order: the user's explicit choice (persisted in localStorage by the
 // detector) wins over the browser language; `en` is the complete fallback.

@@ -6,7 +6,6 @@ export const en = {
       tagline: 'Tutor management platform',
       cancel: 'Cancel',
       retry: 'Try again',
-      language: 'Language',
     },
     user: {
       role: {
