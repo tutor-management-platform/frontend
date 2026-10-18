@@ -11,11 +11,51 @@ jobs:
       contents: read
       pull-requests: write
       id-token: write
+      actions: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+
+      # Lets the reviewer read library types in node_modules and the generated API
+      # client instead of guessing them.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies and generate the API client
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm generate:api
+          pnpm generate:routes
+
+      # The reviewer cannot run tsc or the tests, so it gets the CI result for the
+      # same commit instead.
+      - name: Wait for CI
+        id: ci
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          run_id=""
+          for _ in $(seq 1 30); do
+            run_id=$(gh run list --workflow ci.yaml --commit "$SHA" --event pull_request --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "result=unknown" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          gh run watch "$run_id" > /dev/null || true
+          echo "result=$(gh run view "$run_id" --json conclusion --jq '.conclusion')" >> "$GITHUB_OUTPUT"
 
       - name: Read review prompt
         id: prompt
@@ -32,6 +72,7 @@ jobs:
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
+            CI: ${{ steps.ci.outputs.result || 'unknown' }}
 
             ${{ steps.prompt.outputs.content }}
 
@@ -47,6 +88,7 @@ jobs:
                   "Bash(gh pr diff:*)",
                   "Bash(gh pr view:*)",
                   "Bash(gh pr list:*)",
+                  "Bash(gh pr checks:*)",
                   "Read",
                   "Glob",
                   "Grep"
