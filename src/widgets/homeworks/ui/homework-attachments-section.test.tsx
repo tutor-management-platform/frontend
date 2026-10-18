@@ -112,6 +112,10 @@ async function openMenuItem(user: ReturnType<typeof userEvent.setup>, name: stri
 
 const pdf = () => new File(['%PDF%'], 'worksheet.pdf', { type: 'application/pdf' })
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 describe('HomeworkAttachmentsSection', () => {
   it('lists files, links and library materials as one list', async () => {
     renderSection([LIBRARY_ITEM, homeworkFileResponse(), homeworkLinkResponse()])
@@ -304,5 +308,50 @@ describe('HomeworkAttachmentsSection', () => {
     )
 
     expect(await screen.findByText(/deleted for good/)).toBeInTheDocument()
+  })
+
+  it('hands the signed link of a file to the browser to download', async () => {
+    const user = userEvent.setup()
+    const signedUrl = `https://storage.test/${UUID.homeworkFile}.pdf?signature=download`
+    renderSection([homeworkFileResponse()])
+    server.use(
+      http.get('*/api/homeworks/:id/attachments/:attachmentId/download-url', ({ params }) =>
+        params.attachmentId === UUID.homeworkFile
+          ? HttpResponse.json({ url: signedUrl })
+          : new HttpResponse(null, { status: 404 }),
+      ),
+    )
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        expect(this.href).toBe(signedUrl)
+        expect(this.rel).toBe('noopener')
+      })
+
+    await user.click(
+      await within(await list()).findByRole('button', { name: 'Download variant-for-ivan.pdf' }),
+    )
+
+    await waitFor(() => expect(click).toHaveBeenCalledOnce())
+  })
+
+  it('does not navigate when the download link cannot be signed', async () => {
+    const user = userEvent.setup()
+    renderSection([homeworkFileResponse()])
+    server.use(
+      http.get(
+        '*/api/homeworks/:id/attachments/:attachmentId/download-url',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    )
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+    const button = await within(await list()).findByRole('button', {
+      name: 'Download variant-for-ivan.pdf',
+    })
+    await user.click(button)
+
+    await waitFor(() => expect(button).toBeEnabled())
+    expect(click).not.toHaveBeenCalled()
   })
 })
