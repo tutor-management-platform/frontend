@@ -1857,6 +1857,71 @@
         }
       }
     },
+    "/api/lessons/meetings": {
+      "post": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Create Meeting",
+        "operationId": "createMeeting",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lessons/{lesson_id}": {
       "get": {
         "tags": [
@@ -4649,6 +4714,19 @@
             ],
             "title": "Meetingurl"
           },
+          "googleMeetSpace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "pattern": "^spaces/[\\w-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Googlemeetspace"
+          },
           "scheduledStart": {
             "type": "string",
             "format": "date-time",
@@ -5499,6 +5577,24 @@
         ],
         "title": "MaterialUploadResponse"
       },
+      "MeetingResponse": {
+        "properties": {
+          "meetingUrl": {
+            "type": "string",
+            "title": "Meetingurl"
+          },
+          "googleMeetSpace": {
+            "type": "string",
+            "title": "Googlemeetspace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meetingUrl",
+          "googleMeetSpace"
+        ],
+        "title": "MeetingResponse"
+      },
       "OAuthProvider": {
         "type": "string",
         "enum": [
@@ -5956,6 +6052,19 @@
               }
             ],
             "title": "Meetingurl"
+          },
+          "googleMeetSpace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "pattern": "^spaces/[\\w-]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Googlemeetspace"
           },
           "scheduledStart": {
             "anyOf": [

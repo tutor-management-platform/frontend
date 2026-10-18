@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
+import { Link } from '@tanstack/react-router'
 import { PencilIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -27,9 +28,15 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
-import { LESSON_DURATIONS, MeetingUrlInput, lessonFormSchema } from '@/entities/lesson'
+import {
+  LESSON_DURATIONS,
+  MeetingLinkField,
+  lessonFormSchema,
+  useMeetingLink,
+} from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
+import { useMeetEnabled } from '@/entities/integration'
 import { useUpdateLesson } from '../api/mutations'
 import { lessonChanges, lessonFormValues } from '../model/changes'
 
@@ -79,6 +86,8 @@ function EditLessonForm({
   const { data: workspaces } = useWorkspaces()
   const [initial] = useState(() => lessonFormValues(lesson, timezone))
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
+  const meetEnabled = useMeetEnabled()
+  const meetingLink = useMeetingLink()
 
   // Keep the lesson's real currency selectable even if it isn't one of the
   // offered CURRENCIES — otherwise editing another field would reset it.
@@ -91,6 +100,7 @@ function EditLessonForm({
     validators: { onMount: schema, onChange: schema },
     onSubmit: async ({ value }) => {
       const changes = lessonChanges(initial, value, timezone)
+      if (changes.meetingUrl) changes.googleMeetSpace = meetingLink.spaceFor(changes.meetingUrl)
       if (Object.keys(changes).length === 0) {
         onDone()
         return
@@ -106,6 +116,11 @@ function EditLessonForm({
       }
     },
   })
+
+  const generateMeeting = async () => {
+    const meetingUrl = await meetingLink.generate()
+    if (meetingUrl) form.setFieldValue('meetingUrl', meetingUrl)
+  }
 
   return (
     <form
@@ -274,14 +289,18 @@ function EditLessonForm({
                 <FieldLabel htmlFor={field.name}>
                   {t('schedule.create.fields.meetingUrl')}
                 </FieldLabel>
-                <MeetingUrlInput
+                <MeetingLinkField
                   id={field.name}
-                  name={field.name}
-                  placeholder={t('schedule.create.fields.meetingUrlPlaceholder')}
                   value={field.state.value}
+                  onChange={field.handleChange}
                   onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={invalid || undefined}
+                  invalid={invalid}
+                  googleMeet={{
+                    available: meetEnabled,
+                    pending: meetingLink.pending,
+                    onCreate: generateMeeting,
+                    connect: <Link to="/settings" />,
+                  }}
                 />
                 {invalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
@@ -346,7 +365,7 @@ function EditLessonForm({
         </DialogClose>
         <form.Subscribe selector={(state) => state.canSubmit}>
           {(canSubmit) => (
-            <Button type="submit" disabled={!canSubmit || updateLesson.isPending}>
+            <Button type="submit" disabled={!canSubmit || updateLesson.isPending || meetingLink.pending}>
               {updateLesson.isPending && <Spinner data-icon="inline-start" />}
               {t('schedule.edit.submit')}
             </Button>

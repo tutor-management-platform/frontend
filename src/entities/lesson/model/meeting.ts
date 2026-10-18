@@ -8,3 +8,19 @@ export function isGoogleMeetUrl(value: string): boolean {
     return false
   }
 }
+
+export type MeetingDescription =
+  | { kind: 'meet'; detail: string }
+  | { kind: 'link'; label: string; detail: string }
+
+export function describeMeetingUrl(value: string): MeetingDescription {
+  const raw = value.trim()
+  try {
+    const url = new URL(raw)
+    if (isGoogleMeetUrl(raw)) return { kind: 'meet', detail: url.pathname.replace(/^\//, '') }
+    const path = url.pathname === '/' ? '' : url.pathname
+    return { kind: 'link', label: url.hostname, detail: path + url.search }
+  } catch {
+    return { kind: 'link', label: raw, detail: '' }
+  }
+}

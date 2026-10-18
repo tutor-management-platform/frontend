@@ -566,6 +566,11 @@ export const en = {
         submit: 'Create lesson',
         cancel: 'Cancel',
         success: 'Lesson created',
+        meet: {
+          needsAccess: 'Turn on Google Meet in Settings → Integrations, then try again.',
+          failed: 'Google Meet did not create a link. Try again.',
+          tooMany: 'Too many new links in a row. Try again later.',
+        },
         errors: {
           dateRequired: 'Pick a date.',
           timeRequired: 'Pick a start time.',
@@ -578,6 +583,14 @@ export const en = {
       },
       meeting: {
         googleMeet: 'Google Meet',
+        generate: 'Generate a meeting',
+        pasteOrGenerate: 'Paste a link or generate a meeting',
+        remove: 'Remove link',
+        connect: 'Connect',
+        creating: 'Creating Google Meet…',
+        copy: 'Copy link',
+        copied: 'Link copied',
+        copyFailed: 'Could not copy the link.',
       },
       edit: {
         trigger: 'Edit',
@@ -600,7 +613,7 @@ export const en = {
       permissions: {
         MEET: {
           title: 'Google Meet',
-          description: 'Create a Meet link for every new lesson that has none.',
+          description: 'Create a Google Meet link from the lesson form.',
         },
       },
       status: {

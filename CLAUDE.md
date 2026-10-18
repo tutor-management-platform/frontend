@@ -144,6 +144,9 @@ The full spec lives in `DESIGN.md`. The non-negotiables:
 - Mock the network with **MSW**: add handlers in `src/test/mocks/handlers.ts`. Never hit a real API in tests. Unhandled requests warn.
 - Test behavior via accessible queries (`getByRole`, `getByText`), not implementation details. Colocate `*.test.tsx` next to the code.
 
+### Reviewing PRs
+- Any PR review (the review workflow, an `@claude` re-review, a local review) follows `.github/prompts/code-review.md`, including its verification steps and its list of what not to report.
+
 ### Environment variables
 - Only `VITE_`-prefixed vars are exposed to the client (`import.meta.env.VITE_*`), and they are **inlined at build time** — rebuild to change them. Don't put secrets in them (they ship to the browser). Document new vars in `.env.example`.
 

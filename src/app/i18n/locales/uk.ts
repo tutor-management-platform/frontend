@@ -568,6 +568,11 @@ export const uk: typeof en = {
         submit: 'Створити урок',
         cancel: 'Скасувати',
         success: 'Урок створено',
+        meet: {
+          needsAccess: 'Увімкніть Google Meet у Налаштуваннях → Інтеграції й спробуйте ще раз.',
+          failed: 'Google Meet не створив посилання. Спробуйте ще раз.',
+          tooMany: 'Забагато нових посилань поспіль. Спробуйте пізніше.',
+        },
         errors: {
           dateRequired: 'Оберіть дату.',
           timeRequired: 'Оберіть час початку.',
@@ -580,6 +585,14 @@ export const uk: typeof en = {
       },
       meeting: {
         googleMeet: 'Google Meet',
+        generate: 'Згенерувати зустріч',
+        pasteOrGenerate: 'Вставте посилання або згенеруйте зустріч',
+        remove: 'Прибрати посилання',
+        connect: 'Підключити',
+        creating: 'Створюємо Google Meet…',
+        copy: 'Копіювати посилання',
+        copied: 'Посилання скопійовано',
+        copyFailed: 'Не вдалося скопіювати посилання.',
       },
       edit: {
         trigger: 'Редагувати',
@@ -602,7 +615,7 @@ export const uk: typeof en = {
       permissions: {
         MEET: {
           title: 'Google Meet',
-          description: 'Створювати посилання Meet для кожного нового уроку без посилання.',
+          description: 'Створювати посилання Google Meet у формі уроку.',
         },
       },
       status: {
