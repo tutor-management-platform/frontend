@@ -6,6 +6,7 @@ import type {
   MaterialCategoryResponse,
   MaterialResponse,
   MaterialSummaryResponse,
+  MeetingResponse,
   PageResponseMaterialSummaryResponse,
   PageResponseWorkspaceMaterialResponse,
   WorkspaceMaterialResponse,
@@ -96,6 +97,14 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
     updatedAt: '2026-07-02T10:00:00Z',
     ...overrides,
   } as StudentResponse
+}
+
+export function meetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
+  return {
+    meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
+    googleMeetSpace: 'spaces/jQCFfuBOdN5z',
+    ...overrides,
+  }
 }
 
 export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonResponse {

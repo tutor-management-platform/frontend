@@ -6,7 +6,7 @@ import type { WorkspaceStatus, WorkspaceSummary } from '@/entities/workspace'
 import { useWorkspaces, WorkspaceStatusPill } from '@/entities/workspace'
 import { CreateWorkspaceDialog } from '@/features/workspace-create'
 import { WorkspaceStatusFilter } from '@/features/workspace-filter'
-import { useEntranceVariants } from '@/shared/lib'
+import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
 import { Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from '@/shared/ui'
 
 function WorkspaceCard({ workspace }: { workspace: WorkspaceSummary }) {
@@ -62,7 +62,7 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
       variants={container}
       initial="hidden"
       animate="visible"
-      className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
+      className="relative flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
     >
       <motion.div
         variants={item}
@@ -72,53 +72,63 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
         <CreateWorkspaceDialog />
       </motion.div>
 
-      {workspaces.isPending && <LoadingGrid />}
+      <DataSwap
+        state={dataState(workspaces.status, workspaces.data?.length === 0)}
+        reveal="items"
+        className="flex flex-1 flex-col"
+      >
+        {workspaces.isPending && (
+          <motion.div variants={item}>
+            <LoadingGrid />
+          </motion.div>
+        )}
 
-      {workspaces.isError && (
-        <motion.div
-          variants={item}
-          className="flex flex-1 flex-col items-center justify-center gap-3 text-center"
-        >
-          <p className="text-sm text-muted-foreground">{t('workspaces.error.title')}</p>
-          <Button variant="outline" onClick={() => void workspaces.refetch()}>
-            <RefreshCwIcon data-icon="inline-start" />
-            {t('workspaces.error.retry')}
-          </Button>
-        </motion.div>
-      )}
+        {workspaces.isError && (
+          <motion.div
+            variants={item}
+            className="flex flex-1 flex-col items-center justify-center gap-3 text-center"
+          >
+            <p className="text-sm text-muted-foreground">{t('workspaces.error.title')}</p>
+            <Button variant="outline" onClick={() => void workspaces.refetch()}>
+              <RefreshCwIcon data-icon="inline-start" />
+              {t('workspaces.error.retry')}
+            </Button>
+          </motion.div>
+        )}
 
-      {workspaces.isSuccess && workspaces.data.length === 0 && (
-        <motion.div
-          variants={item}
-          className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
-        >
-          <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <FolderKanbanIcon className="size-5" />
+        {workspaces.isSuccess && workspaces.data.length === 0 && (
+          <motion.div
+            variants={item}
+            className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
+          >
+            <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <FolderKanbanIcon className="size-5" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-medium">{t('workspaces.empty.title')}</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                {t('workspaces.empty.description')}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {workspaces.isSuccess && workspaces.data.length > 0 && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 md:gap-4">
+            {workspaces.data.map((workspace) => (
+              <motion.div
+                key={workspace.id}
+                variants={item}
+                whileHover={reducedMotion ? undefined : { y: -2 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                transition={cardSpring}
+              >
+                <WorkspaceCard workspace={workspace} />
+              </motion.div>
+            ))}
           </div>
-          <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium">{t('workspaces.empty.title')}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              {t('workspaces.empty.description')}
-            </p>
-          </div>
-        </motion.div>
-      )}
-
-      {workspaces.isSuccess && workspaces.data.length > 0 && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 md:gap-4">
-          {workspaces.data.map((workspace) => (
-            <motion.div
-              key={workspace.id}
-              variants={item}
-              whileHover={reducedMotion ? undefined : { y: -2 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-              transition={cardSpring}
-            >
-              <WorkspaceCard workspace={workspace} />
-            </motion.div>
-          ))}
-        </div>
-      )}
+        )}
+      </DataSwap>
     </motion.div>
   )
 }

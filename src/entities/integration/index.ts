@@ -6,7 +6,7 @@ export type {
 } from './model/types'
 export { allPermissionsEnabled } from './model/types'
 export { toIntegration } from './model/mapper'
-export { integrationsQueryOptions, useIntegrations } from './api/queries'
+export { integrationsQueryOptions, useIntegrations, useMeetEnabled } from './api/queries'
 export { PermissionMark, ProviderMark } from './ui/marks'
 export { useIntegrationCopy } from './ui/use-integration-copy'
 export { ConnectionPill } from './ui/connection-pill'
