@@ -179,7 +179,7 @@ export function UploadFileDialog({ homeworkId, open, onOpenChange }: UploadFileD
           </FieldGroup>
 
           <DialogFooter className="mt-6">
-            <DialogClose render={<Button variant="outline" type="button" />}>
+            <DialogClose render={<Button variant="outline" type="button" disabled={isUploading} />}>
               {t('common.cancel')}
             </DialogClose>
             <Button type="submit" disabled={!file || isUploading}>

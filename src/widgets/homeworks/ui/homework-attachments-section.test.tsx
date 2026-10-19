@@ -257,6 +257,30 @@ describe('HomeworkAttachmentsSection', () => {
     expect(screen.getByRole('dialog', { name: 'Upload a file' })).toBeInTheDocument()
   })
 
+  it('keeps the dialog from being cancelled while the file uploads', async () => {
+    const user = userEvent.setup()
+    renderSection()
+    let finishUpload = () => {}
+    server.use(
+      http.put(UPLOAD.url, async () => {
+        await new Promise<void>((resolve) => (finishUpload = resolve))
+        return new HttpResponse(null, { status: 200 })
+      }),
+    )
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled(),
+    )
+    finishUpload()
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+  })
+
   it('lets the same file be chosen again after it was removed', async () => {
     const user = userEvent.setup()
     renderSection()
