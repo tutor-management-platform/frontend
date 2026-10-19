@@ -25,6 +25,7 @@ export {
   CardHeader,
   CardTitle,
 } from './card'
+export { Checkbox } from './checkbox'
 export {
   Empty,
   EmptyContent,

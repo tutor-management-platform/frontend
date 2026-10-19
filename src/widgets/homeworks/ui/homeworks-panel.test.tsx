@@ -31,6 +31,7 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
     http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
     http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([workspaceSummaryResponse()]))),
     http.get('*/api/homeworks', () => HttpResponse.json(pageResponse(state.homeworks))),
+    http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])),
     http.patch('*/api/homeworks/:id', async ({ request, params }) => {
       const body = (await request.json()) as UpdateHomeworkRequest
       state.patches.push(body)
@@ -119,6 +120,7 @@ describe('HomeworksPanel full-screen view', () => {
     expect(await within(view).findByText('Math tutoring')).toBeInTheDocument()
     expect(within(view).getByText('Created')).toBeInTheDocument()
     expect(within(view).getByText('Updated')).toBeInTheDocument()
+    expect(within(view).getByRole('heading', { name: 'Attachments' })).toBeInTheDocument()
   })
 
   it('opens a homework from its card on a narrow screen', async () => {
@@ -177,6 +179,7 @@ describe('HomeworksPanel full-screen view', () => {
     expect(within(view).getByText(/Exercises 1-5 on page 42\./)).toBeInTheDocument()
     expect(within(view).queryByRole('button', { name: `Edit ${TITLE}` })).not.toBeInTheDocument()
     expect(within(view).queryByRole('button', { name: `Delete ${TITLE}` })).not.toBeInTheDocument()
+    expect(within(view).queryByRole('heading', { name: 'Attachments' })).not.toBeInTheDocument()
   })
 
   it('shows the new values after an edit from the view', async () => {
