@@ -30,7 +30,9 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shared/ui'
+import { DataSwap, dataState } from '@/shared/lib'
 import { useHomeworkView } from '../model/use-homework-view'
+import { HomeworkAttachmentsSection } from './homework-attachments-section'
 
 const PAGE_SIZE = 20
 const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
@@ -91,7 +93,7 @@ export function HomeworksPanel({
     )
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="relative flex flex-col gap-4 md:gap-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <p className="text-sm text-muted-foreground">
@@ -120,123 +122,159 @@ export function HomeworksPanel({
         </div>
       </div>
 
-      {homeworksQuery.isPending && (
-        <div>
-          <Card className="overflow-hidden sm:p-4">
-            <HomeworksSkeleton />
-          </Card>
-        </div>
-      )}
-
-      {homeworksQuery.isError && (
-        <div>
-          <Alert variant="destructive">
-            <AlertTitle>{t('homeworks.error.title')}</AlertTitle>
-            <AlertDescription>{t('homeworks.error.description')}</AlertDescription>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-3 w-fit"
-              onClick={() => void homeworksQuery.refetch()}
-            >
-              <RefreshCwIcon data-icon="inline-start" />
-              {t('common.retry')}
-            </Button>
-          </Alert>
-        </div>
-      )}
-
-      {homeworksQuery.isSuccess && totalElements === 0 && (
-        <div>
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <BookOpenIcon />
-              </EmptyMedia>
-              <EmptyTitle>
-                {isStudent ? t('homeworks.empty.student.title') : t('homeworks.empty.tutor.title')}
-              </EmptyTitle>
-              <EmptyDescription>
-                {isStudent
-                  ? t('homeworks.empty.student.description')
-                  : t('homeworks.empty.tutor.description')}
-              </EmptyDescription>
-            </EmptyHeader>
-            {!isStudent && (
-              <EmptyContent>
-                <CreateHomeworkDialog workspaceId={workspaceId} />
-              </EmptyContent>
-            )}
-          </Empty>
-        </div>
-      )}
-
-      {homeworksQuery.isSuccess && homeworksQuery.data.content.length > 0 && (
-        <div>
-          {/* Below `sm` the table collapses to cards — no horizontal scroll (DESIGN.md §5.1). */}
-          <div className="flex flex-col gap-3 sm:hidden">
-            {homeworksQuery.data.content.map((homework) => (
-              <HomeworkCard
-                key={homework.id}
-                homework={homework}
-                onOpen={() => view.open(homework)}
-                actions={rowActions(homework)}
-              />
-            ))}
+      <DataSwap
+        state={dataState(homeworksQuery.status, totalElements === 0)}
+        className="flex flex-col gap-4 md:gap-6"
+      >
+        {homeworksQuery.isPending && (
+          <div>
+            <Card className="overflow-hidden sm:p-4">
+              <HomeworksSkeleton />
+            </Card>
           </div>
+        )}
 
-          <Card className="hidden overflow-hidden p-0 sm:block">
-            <Table>
-              <TableHeader className="bg-muted/50">
-                <TableRow>
-                  <TableHead>{t('homeworks.table.title')}</TableHead>
-                  <TableHead>{t('homeworks.table.status')}</TableHead>
-                  <TableHead>{t('homeworks.table.dueDate')}</TableHead>
-                  <TableHead className="text-right">{t('homeworks.table.created')}</TableHead>
-                  {!isStudent && (
-                    <TableHead className="w-24 text-right">
-                      {t('homeworks.table.actions')}
-                    </TableHead>
-                  )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {homeworksQuery.data.content.map((homework) => (
-                  <TableRow key={homework.id} className="relative transition-colors hover:bg-muted/30">
-                    <TableCell className="max-w-0 w-1/2">
-                      <HomeworkOpenButton
-                        title={homework.title}
-                        onOpen={() => view.open(homework)}
-                        className="block w-full"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <HomeworkStatusPill status={homework.status} />
-                    </TableCell>
-                    <TableCell className="tabular-nums text-muted-foreground">
-                      {formatDate(homework.dueDate)}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums text-muted-foreground">
-                      {formatDate(homework.createdAt)}
-                    </TableCell>
+        {homeworksQuery.isError && (
+          <div>
+            <Alert variant="destructive">
+              <AlertTitle>{t('homeworks.error.title')}</AlertTitle>
+              <AlertDescription>{t('homeworks.error.description')}</AlertDescription>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 w-fit"
+                onClick={() => void homeworksQuery.refetch()}
+              >
+                <RefreshCwIcon data-icon="inline-start" />
+                {t('common.retry')}
+              </Button>
+            </Alert>
+          </div>
+        )}
+
+        {homeworksQuery.isSuccess && totalElements === 0 && (
+          <div>
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BookOpenIcon />
+                </EmptyMedia>
+                <EmptyTitle>
+                  {isStudent ? t('homeworks.empty.student.title') : t('homeworks.empty.tutor.title')}
+                </EmptyTitle>
+                <EmptyDescription>
+                  {isStudent
+                    ? t('homeworks.empty.student.description')
+                    : t('homeworks.empty.tutor.description')}
+                </EmptyDescription>
+              </EmptyHeader>
+              {!isStudent && (
+                <EmptyContent>
+                  <CreateHomeworkDialog workspaceId={workspaceId} />
+                </EmptyContent>
+              )}
+            </Empty>
+          </div>
+        )}
+
+        {homeworksQuery.isSuccess && homeworksQuery.data.content.length > 0 && (
+          <div>
+            {/* Below `sm` the table collapses to cards — no horizontal scroll (DESIGN.md §5.1). */}
+            <div className="flex flex-col gap-3 sm:hidden">
+              {homeworksQuery.data.content.map((homework) => (
+                <HomeworkCard
+                  key={homework.id}
+                  homework={homework}
+                  onOpen={() => view.open(homework)}
+                  actions={rowActions(homework)}
+                />
+              ))}
+            </div>
+
+            <Card className="hidden overflow-hidden p-0 sm:block">
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead>{t('homeworks.table.title')}</TableHead>
+                    <TableHead>{t('homeworks.table.status')}</TableHead>
+                    <TableHead>{t('homeworks.table.dueDate')}</TableHead>
+                    <TableHead className="text-right">{t('homeworks.table.created')}</TableHead>
                     {!isStudent && (
-                      <TableCell>
-                        <div className="relative z-10 flex items-center justify-end gap-1">
-                          {rowActions(homework)}
-                        </div>
-                      </TableCell>
+                      <TableHead className="w-24 text-right">
+                        {t('homeworks.table.actions')}
+                      </TableHead>
                     )}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
-        </div>
-      )}
+                </TableHeader>
+                <TableBody>
+                  {homeworksQuery.data.content.map((homework) => (
+                    <TableRow key={homework.id} className="relative transition-colors hover:bg-muted/30">
+                      <TableCell className="max-w-0 w-1/2">
+                        <HomeworkOpenButton
+                          title={homework.title}
+                          onOpen={() => view.open(homework)}
+                          className="block w-full"
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <HomeworkStatusPill status={homework.status} />
+                      </TableCell>
+                      <TableCell className="tabular-nums text-muted-foreground">
+                        {formatDate(homework.dueDate)}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {formatDate(homework.createdAt)}
+                      </TableCell>
+                      {!isStudent && (
+                        <TableCell>
+                          <div className="relative z-10 flex items-center justify-end gap-1">
+                            {rowActions(homework)}
+                          </div>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </Card>
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-2">
+            <p className="text-xs text-muted-foreground">
+              {t('homeworks.pagination.position', { page: page + 1, total: totalPages })}
+            </p>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page === 0}
+                onClick={() => onPageChange(page - 1)}
+              >
+                <ChevronLeftIcon data-icon="inline-start" />
+                {t('homeworks.pagination.previous')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages - 1}
+                onClick={() => onPageChange(page + 1)}
+              >
+                {t('homeworks.pagination.next')}
+                <ChevronRightIcon data-icon="inline-end" />
+              </Button>
+            </div>
+          </div>
+        )}
+      </DataSwap>
 
       <HomeworkDetailsDialog
         homework={view.homework}
         onClose={view.close}
+        sections={
+          isStudent ? undefined : (homework) => <HomeworkAttachmentsSection homework={homework} />
+        }
         actions={
           isStudent
             ? undefined
@@ -248,34 +286,6 @@ export function HomeworksPanel({
               )
         }
       />
-
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between px-2">
-          <p className="text-xs text-muted-foreground">
-            {t('homeworks.pagination.position', { page: page + 1, total: totalPages })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => onPageChange(page - 1)}
-            >
-              <ChevronLeftIcon data-icon="inline-start" />
-              {t('homeworks.pagination.previous')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages - 1}
-              onClick={() => onPageChange(page + 1)}
-            >
-              {t('homeworks.pagination.next')}
-              <ChevronRightIcon data-icon="inline-end" />
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

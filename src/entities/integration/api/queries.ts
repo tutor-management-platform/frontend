@@ -15,3 +15,12 @@ export function integrationsQueryOptions() {
 export function useIntegrations() {
   return useQuery(integrationsQueryOptions())
 }
+
+export function useMeetEnabled() {
+  const { data: integrations } = useIntegrations()
+  const google = integrations?.find((integration) => integration.provider === 'GOOGLE')
+  return Boolean(
+    google?.connected &&
+    google.permissions.some((state) => state.permission === 'MEET' && state.enabled),
+  )
+}

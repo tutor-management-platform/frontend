@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { GoogleMeetLogo, isGoogleMeetUrl, lessonEnd, useLesson } from '@/entities/lesson'
+import { CopyMeetingUrlButton, MeetingLabel, lessonEnd, useLesson } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { isNotFoundError } from '@/shared/api'
 import { formatDate, formatTime } from '@/shared/lib'
@@ -46,7 +46,7 @@ export function LessonDetailsSheet({
 
   return (
     <Sheet open={Boolean(lessonId)} onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full gap-0 sm:max-w-md motion-reduce:translate-none!">
+      <SheetContent className="w-full gap-0 motion-reduce:translate-none! sm:max-w-md">
         {shownId && (
           <LessonDetailsBody
             lessonId={shownId}
@@ -79,7 +79,7 @@ function LessonDetailsBody({
     const notFound = isNotFoundError(lessonQuery.error)
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <SearchXIcon aria-hidden className="size-5 text-muted-foreground" />
+        <SearchXIcon aria-hidden className="text-muted-foreground size-5" />
         <SheetTitle>
           {t(notFound ? 'schedule.details.notFound.title' : 'schedule.details.error.title')}
         </SheetTitle>
@@ -180,23 +180,25 @@ function LessonDetailsView({
         </DetailRow>
         <DetailRow label={t('schedule.details.fields.meetingUrl')}>
           {lesson.meetingUrl ? (
-            <a
-              href={lesson.meetingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex max-w-full items-center gap-1.5 rounded-sm text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {isGoogleMeetUrl(lesson.meetingUrl) && <GoogleMeetLogo className="size-4" />}
-              <span className="truncate">{lesson.meetingUrl}</span>
-              <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
-            </a>
+            <div className="flex min-w-0 items-center gap-1">
+              <a
+                href={lesson.meetingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="focus-visible:ring-ring inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+              >
+                <MeetingLabel icon url={lesson.meetingUrl} />
+                <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
+              </a>
+              <CopyMeetingUrlButton url={lesson.meetingUrl} className="shrink-0" />
+            </div>
           ) : (
             missing
           )}
         </DetailRow>
         <DetailRow label={t('schedule.details.fields.description')}>
           {lesson.description ? (
-            <p className="whitespace-pre-wrap break-words">{lesson.description}</p>
+            <p className="break-words whitespace-pre-wrap">{lesson.description}</p>
           ) : (
             missing
           )}
@@ -209,7 +211,7 @@ function LessonDetailsView({
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dt className="text-muted-foreground text-xs">{label}</dt>
       <dd className="min-w-0 text-sm">{children}</dd>
     </div>
   )

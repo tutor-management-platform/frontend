@@ -1,4 +1,5 @@
 import type {
+  HomeworkAttachmentResponse,
   HomeworkResponse,
   IntegrationResponse,
   LessonResponse,
@@ -6,6 +7,7 @@ import type {
   MaterialCategoryResponse,
   MaterialResponse,
   MaterialSummaryResponse,
+  MeetingResponse,
   PageResponseMaterialSummaryResponse,
   PageResponseWorkspaceMaterialResponse,
   WorkspaceMaterialResponse,
@@ -35,6 +37,8 @@ export const UUID = {
   otherMaterialCategory: '15151515-1515-4151-8151-151515151515',
   otherMaterial: '13131313-1313-4131-8131-131313131313',
   homework: '16161616-1616-4161-8161-161616161616',
+  homeworkFile: '17171717-1717-4171-8171-171717171717',
+  homeworkLink: '18181818-1818-4181-8181-181818181818',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -98,6 +102,14 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
   } as StudentResponse
 }
 
+export function meetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
+  return {
+    meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
+    googleMeetSpace: 'spaces/jQCFfuBOdN5z',
+    ...overrides,
+  }
+}
+
 export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonResponse {
   return {
     id: UUID.lesson,
@@ -141,6 +153,35 @@ export function homeworkResponse(overrides: Partial<HomeworkResponse> = {}): Hom
     status: 'TODO',
     createdAt: '2026-10-01T09:30:00Z',
     updatedAt: '2026-10-02T14:15:00Z',
+    ...overrides,
+  }
+}
+
+export function homeworkFileResponse(
+  overrides: Partial<HomeworkAttachmentResponse> = {},
+): HomeworkAttachmentResponse {
+  return {
+    id: UUID.homeworkFile,
+    kind: 'FILE',
+    source: 'UPLOAD',
+    name: 'variant-for-ivan.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 20_480,
+    attachedAt: '2026-10-04T10:05:00Z',
+    ...overrides,
+  }
+}
+
+export function homeworkLinkResponse(
+  overrides: Partial<HomeworkAttachmentResponse> = {},
+): HomeworkAttachmentResponse {
+  return {
+    id: UUID.homeworkLink,
+    kind: 'LINK',
+    source: 'UPLOAD',
+    name: 'Walkthrough on YouTube',
+    url: 'https://www.youtube.com/watch?v=abc',
+    attachedAt: '2026-10-04T10:07:00Z',
     ...overrides,
   }
 }

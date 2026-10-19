@@ -5,7 +5,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon,RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
 import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
-import { useEntranceVariants } from '@/shared/lib'
+import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import { AddStudentDialog } from '@/features/student-add'
 import {
@@ -163,108 +163,110 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
       </motion.div>
 
       <motion.div variants={item}>
-        <Card className="overflow-hidden">
-          {studentsQuery.isPending && <TableSkeleton />}
+        <Card className="relative overflow-hidden">
+          <DataSwap state={dataState(studentsQuery.status, studentsQuery.data?.totalElements === 0)}>
+            {studentsQuery.isPending && <TableSkeleton />}
 
-          {studentsQuery.isError && (
-            <div 
-              role="alert" 
-              aria-live="assertive" 
-              className="flex flex-col items-center justify-center gap-3 p-12 text-center"
-            >
-              {is403 ? (
-                <>
-                  <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
-                    <ShieldAlertIcon className="size-5" />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-sm font-medium">Access Denied</p>
-                    <p className="max-w-sm text-sm text-muted-foreground">
-                      You need tutor privileges to view this roster.
-                    </p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm text-muted-foreground">{displayErrorMessage}</p>
-                  <Button variant="outline" onClick={() => void studentsQuery.refetch()}>
-                    <RefreshCwIcon data-icon="inline-start" />
-                    Retry
-                  </Button>
-                </>
-              )}
-            </div>
-          )}
-
-          {studentsQuery.isSuccess && studentsQuery.data.totalElements === 0 && (
-            <div 
-              role="status" 
-              aria-live="polite" 
-              className="flex flex-col items-center justify-center gap-3 p-12 text-center"
-            >
-              <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <UsersIcon className="size-5" />
+            {studentsQuery.isError && (
+              <div
+                role="alert" 
+                aria-live="assertive" 
+                className="flex flex-col items-center justify-center gap-3 p-12 text-center"
+              >
+                {is403 ? (
+                  <>
+                    <div className="flex size-10 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                      <ShieldAlertIcon className="size-5" />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm font-medium">Access Denied</p>
+                      <p className="max-w-sm text-sm text-muted-foreground">
+                        You need tutor privileges to view this roster.
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground">{displayErrorMessage}</p>
+                    <Button variant="outline" onClick={() => void studentsQuery.refetch()}>
+                      <RefreshCwIcon data-icon="inline-start" />
+                      Retry
+                    </Button>
+                  </>
+                )}
               </div>
-              <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium">You don't have any students yet</p>
-                <p className="max-w-sm text-sm text-muted-foreground">
-                  Your roster is currently empty. Add a student to start tracking.
-                </p>
-              </div>
-            </div>
-          )}
+            )}
 
-          {studentsQuery.isSuccess && studentsQuery.data.content.length > 0 && (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow>
-                    <TableHead>Student</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead className="text-right">Added</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {studentsQuery.data.content.map((student: RosterStudent) => (
-                    <TableRow 
-                      key={student.id}
-                      className="group transition-colors hover:bg-muted/30"
-                    >
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar size="sm">
-                            {student.avatarUrl && <AvatarImage src={student.avatarUrl} alt="" />}
-                            <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
-                          </Avatar>
-                          <Link 
-                            to="/students/$studentId" 
-                            params={{ studentId: student.id }}
-                            className="font-medium outline-none focus-visible:underline before:absolute before:inset-0"
-                          >
-                            {student.fullName}
-                          </Link>
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {student.email}
-                      </TableCell>
-                      <TableCell>
-                        <StudentStatusPill status={student.status} />
-                      </TableCell>
-                      <TableCell className="tabular-nums text-muted-foreground">
-                        {formatPrice(student.customPrice, student.currency)}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
-                        {formatDate(student.createdAt)}
-                      </TableCell>
+            {studentsQuery.isSuccess && studentsQuery.data.totalElements === 0 && (
+              <div 
+                role="status" 
+                aria-live="polite" 
+                className="flex flex-col items-center justify-center gap-3 p-12 text-center"
+              >
+                <div className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <UsersIcon className="size-5" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm font-medium">You don't have any students yet</p>
+                  <p className="max-w-sm text-sm text-muted-foreground">
+                    Your roster is currently empty. Add a student to start tracking.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {studentsQuery.isSuccess && studentsQuery.data.content.length > 0 && (
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader className="bg-muted/50">
+                    <TableRow>
+                      <TableHead>Student</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead className="text-right">Added</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
+                  </TableHeader>
+                  <TableBody>
+                    {studentsQuery.data.content.map((student: RosterStudent) => (
+                      <TableRow 
+                        key={student.id}
+                        className="group transition-colors hover:bg-muted/30"
+                      >
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar size="sm">
+                              {student.avatarUrl && <AvatarImage src={student.avatarUrl} alt="" />}
+                              <AvatarFallback>{getInitials(student.fullName)}</AvatarFallback>
+                            </Avatar>
+                            <Link 
+                              to="/students/$studentId" 
+                              params={{ studentId: student.id }}
+                              className="font-medium outline-none focus-visible:underline before:absolute before:inset-0"
+                            >
+                              {student.fullName}
+                            </Link>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {student.email}
+                        </TableCell>
+                        <TableCell>
+                          <StudentStatusPill status={student.status} />
+                        </TableCell>
+                        <TableCell className="tabular-nums text-muted-foreground">
+                          {formatPrice(student.customPrice, student.currency)}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums text-muted-foreground">
+                          {formatDate(student.createdAt)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </DataSwap>
         </Card>
       </motion.div>
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
@@ -36,7 +37,7 @@ describe('LessonDetailsSheet', () => {
     expect(await screen.findByRole('button', { name: 'Act on Past simple' })).toBeInTheDocument()
   })
 
-  it('marks a Google Meet link with the Meet logo', async () => {
+  it('shows a Google Meet link as its label and code, announced once', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
         HttpResponse.json(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
@@ -44,11 +45,12 @@ describe('LessonDetailsSheet', () => {
     )
     renderSheet()
 
-    const link = await screen.findByRole('link', { name: /meet\.google\.com/ })
-    expect(within(link).getByRole('img', { name: 'Google Meet' })).toBeInTheDocument()
+    const link = await screen.findByRole('link', { name: /Google Meet/ })
+    expect(link).toHaveTextContent('Google Meetabc-mnop-xyz')
+    expect(within(link).queryByRole('img')).toBeNull()
   })
 
-  it('leaves other meeting links unmarked', async () => {
+  it('shows other meeting links by host and path', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
         HttpResponse.json(lessonResponse({ meetingUrl: 'https://zoom.us/j/123' })),
@@ -56,7 +58,8 @@ describe('LessonDetailsSheet', () => {
     )
     renderSheet()
 
-    await screen.findByRole('link', { name: /zoom\.us/ })
+    const link = await screen.findByRole('link', { name: /zoom\.us/ })
+    expect(link).toHaveTextContent('zoom.us/j/123')
     expect(screen.queryByRole('img', { name: 'Google Meet' })).not.toBeInTheDocument()
   })
 
@@ -66,5 +69,21 @@ describe('LessonDetailsSheet', () => {
 
     expect(await screen.findByText('Lesson not found')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Act on/ })).not.toBeInTheDocument()
+  })
+
+  it('copies the meeting link', async () => {
+    const user = userEvent.setup()
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
+      ),
+    )
+    renderSheet()
+
+    await user.click(await screen.findByRole('button', { name: 'Copy link' }))
+
+    await expect(navigator.clipboard.readText()).resolves.toBe(
+      'https://meet.google.com/abc-mnop-xyz',
+    )
   })
 })

@@ -169,10 +169,6 @@ export const en = {
         success: '“{{title}}” attached',
         duplicate: 'That material is already attached to this workspace.',
         failed: 'Could not attach the material.',
-        emptyLibrary: {
-          title: 'Your library is empty',
-          description: 'Upload a material on the Materials page first, then attach it here.',
-        },
       },
       detach: {
         trigger: 'Remove from workspace',
@@ -254,6 +250,77 @@ export const en = {
         created: 'Created',
         updated: 'Updated',
       },
+      attachments: {
+        title: 'Attachments',
+        add: 'Add',
+        empty: 'No attachments yet. Add a file, a link or a material from your library.',
+        fromLibrary: 'From your library',
+        openLink: 'Open {{name}}',
+        menu: {
+          upload: 'Upload a file',
+          link: 'Add a link',
+          library: 'From library',
+        },
+        error: {
+          title: 'Attachments did not load',
+          description: 'The request failed. Check your connection and try again.',
+        },
+        upload: {
+          title: 'Upload a file',
+          description: 'The file stays on this homework. Tick the box to keep a copy in your library too.',
+          file: 'File',
+          dropzone: 'Drop a file here or choose one from your computer.',
+          choose: 'Choose a file',
+          clear: 'Remove the chosen file',
+          saveToLibrary: 'Save to library',
+          saveToLibraryHint: 'Reuse it in other homework and workspaces.',
+          progress: 'Uploading, {{percent}}%',
+          submit: 'Upload',
+          success: '{{name}} attached',
+          savedToLibrary: '{{name}} saved to your library and attached',
+          failed: 'The file could not be uploaded. Try again.',
+        },
+        link: {
+          title: 'Add a link',
+          description: 'A page, a video or a document the student opens in the browser.',
+          url: 'Link',
+          name: 'Label',
+          nameHint: 'Optional. Without it the site name is shown.',
+          submit: 'Add link',
+          success: 'Link added',
+          failed: 'The link could not be added. Try again.',
+          errors: {
+            urlRequired: 'Paste a link',
+            urlInvalid: 'Use a full web address that starts with http:// or https://',
+          },
+        },
+        library: {
+          title: 'Attach from library',
+          description: 'The material stays in your library; the homework only points to it.',
+          attach: 'Attach',
+          attached: 'Attached',
+          attachLabel: 'Attach {{title}}',
+          attachedLabel: '{{title}} is attached',
+          done: 'Done',
+          success: '{{name}} attached',
+          duplicate: 'That material is already attached to this homework.',
+          failed: 'The material could not be attached. Try again.',
+        },
+        download: {
+          trigger: 'Download {{name}}',
+          failed: 'The file could not be downloaded. Try again.',
+        },
+        remove: {
+          trigger: 'Remove {{name}}',
+          title: 'Remove attachment',
+          file: '{{name}} is deleted for good.',
+          link: 'The link {{name}} is removed from this homework.',
+          fromLibrary: '{{name}} leaves this homework but stays in your library.',
+          submit: 'Remove',
+          success: 'Attachment removed',
+          failed: 'The attachment could not be removed. Try again.',
+        },
+      },
       empty: {
         tutor: {
           title: 'No homework yet',
@@ -275,6 +342,12 @@ export const en = {
       },
     },
     materials: {
+      picker: {
+        empty: {
+          title: 'Your library is empty',
+          description: 'Upload a material on the Materials page first, then attach it here.',
+        },
+      },
       header: {
         title: 'Materials',
         count_one: '{{count}} file',
@@ -494,6 +567,11 @@ export const en = {
         submit: 'Create lesson',
         cancel: 'Cancel',
         success: 'Lesson created',
+        meet: {
+          needsAccess: 'Turn on Google Meet in Settings → Integrations, then try again.',
+          failed: 'Google Meet did not create a link. Try again.',
+          tooMany: 'Too many new links in a row. Try again later.',
+        },
         errors: {
           dateRequired: 'Pick a date.',
           timeRequired: 'Pick a start time.',
@@ -506,6 +584,14 @@ export const en = {
       },
       meeting: {
         googleMeet: 'Google Meet',
+        generate: 'Generate a meeting',
+        pasteOrGenerate: 'Paste a link or generate a meeting',
+        remove: 'Remove link',
+        connect: 'Connect',
+        creating: 'Creating Google Meet…',
+        copy: 'Copy link',
+        copied: 'Link copied',
+        copyFailed: 'Could not copy the link.',
       },
       edit: {
         trigger: 'Edit',
@@ -528,7 +614,7 @@ export const en = {
       permissions: {
         MEET: {
           title: 'Google Meet',
-          description: 'Create a Meet link for every new lesson that has none.',
+          description: 'Create a Google Meet link from the lesson form.',
         },
       },
       status: {

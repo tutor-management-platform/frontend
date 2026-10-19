@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from '@tanstack/react-form'
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import {
@@ -27,9 +28,15 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { localDateKey, wallClockToInstant } from '@/shared/lib'
-import { LESSON_DURATIONS, MeetingUrlInput, lessonFormSchema } from '@/entities/lesson'
+import {
+  LESSON_DURATIONS,
+  MeetingLinkField,
+  lessonFormSchema,
+  useMeetingLink,
+} from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
+import { useMeetEnabled } from '@/entities/integration'
 import { useCreateLesson } from '../api/mutations'
 
 // Sentinel for the "No workspace" select item — Base UI Select needs a value.
@@ -60,6 +67,8 @@ export function CreateLessonDialog({
   const locale = useUserLocale()
   const createLesson = useCreateLesson()
   const { data: workspaces } = useWorkspaces()
+  const meetEnabled = useMeetEnabled()
+  const meetingLink = useMeetingLink()
 
   const defaultValues = useMemo(
     () => ({
@@ -84,12 +93,14 @@ export function CreateLessonDialog({
     onSubmit: async ({ value }) => {
       const start = wallClockToInstant(value.date, value.time, timezone)
       if (!start) return // schema already surfaced the error
+      const meetingUrl = value.meetingUrl.trim()
       try {
         await createLesson.mutateAsync({
           workspaceId: value.workspaceId || undefined,
           title: value.title.trim() || undefined,
           description: value.description.trim() || undefined,
-          meetingUrl: value.meetingUrl.trim() || undefined,
+          meetingUrl: meetingUrl || undefined,
+          googleMeetSpace: meetingLink.spaceFor(meetingUrl),
           scheduledStart: start.toISOString(),
           durationMinutes: value.durationMinutes,
           // Price and currency travel only as a pair.
@@ -97,6 +108,7 @@ export function CreateLessonDialog({
           currency: value.price ? value.currency : undefined,
         })
         toast.success(t('schedule.create.success'))
+        endSession()
         onOpenChange(false)
       } catch {
         // toasted by the mutation's onError
@@ -104,20 +116,28 @@ export function CreateLessonDialog({
     },
   })
 
+  const endSession = () => {
+    form.reset()
+    meetingLink.reset()
+  }
+
+  const generateMeeting = async () => {
+    const meetingUrl = await meetingLink.generate()
+    if (meetingUrl) form.setFieldValue('meetingUrl', meetingUrl)
+  }
+
   return (
     <Dialog
       open={open}
       onOpenChange={(nextOpen) => {
         onOpenChange(nextOpen)
-        if (!nextOpen) form.reset()
+        if (!nextOpen) endSession()
       }}
     >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t('schedule.create.title')}</DialogTitle>
-          <DialogDescription>
-            {t('schedule.create.description', { timezone })}
-          </DialogDescription>
+          <DialogDescription>{t('schedule.create.description', { timezone })}</DialogDescription>
         </DialogHeader>
         <form
           noValidate
@@ -295,14 +315,18 @@ export function CreateLessonDialog({
                     <FieldLabel htmlFor={field.name}>
                       {t('schedule.create.fields.meetingUrl')}
                     </FieldLabel>
-                    <MeetingUrlInput
+                    <MeetingLinkField
                       id={field.name}
-                      name={field.name}
-                      placeholder={t('schedule.create.fields.meetingUrlPlaceholder')}
                       value={field.state.value}
+                      onChange={field.handleChange}
                       onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                      aria-invalid={invalid || undefined}
+                      invalid={invalid}
+                      googleMeet={{
+                        available: meetEnabled,
+                        pending: meetingLink.pending,
+                        onCreate: generateMeeting,
+                        connect: <Link to="/settings" />,
+                      }}
                     />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
@@ -379,7 +403,10 @@ export function CreateLessonDialog({
             </DialogClose>
             <form.Subscribe selector={(state) => state.canSubmit}>
               {(canSubmit) => (
-                <Button type="submit" disabled={!canSubmit || createLesson.isPending}>
+                <Button
+                  type="submit"
+                  disabled={!canSubmit || createLesson.isPending || meetingLink.pending}
+                >
                   {createLesson.isPending && <Spinner data-icon="inline-start" />}
                   {t('schedule.create.submit')}
                 </Button>
@@ -419,5 +446,9 @@ function WorkspacePriceHint({
     currency: workspace.currency,
   }).format(workspace.lessonPrice)
 
-  return <FieldDescription>{t('schedule.create.priceFromWorkspace', { price: formatted })}</FieldDescription>
+  return (
+    <FieldDescription>
+      {t('schedule.create.priceFromWorkspace', { price: formatted })}
+    </FieldDescription>
+  )
 }

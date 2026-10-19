@@ -28,9 +28,16 @@ interface HomeworkDetailsDialogProps {
    * (edit, delete) here, since features don't import each other.
    */
   actions?: (homework: Homework) => ReactNode
+  /** More blocks under the description, composed by the widget the same way. */
+  sections?: (homework: Homework) => ReactNode
 }
 
-export function HomeworkDetailsDialog({ homework, onClose, actions }: HomeworkDetailsDialogProps) {
+export function HomeworkDetailsDialog({
+  homework,
+  onClose,
+  actions,
+  sections,
+}: HomeworkDetailsDialogProps) {
   // Keeps the last homework rendered while the dialog animates out.
   const [shown, setShown] = useState(homework)
   if (homework && homework !== shown) setShown(homework)
@@ -46,7 +53,7 @@ export function HomeworkDetailsDialog({ homework, onClose, actions }: HomeworkDe
     >
       <DialogContent size="fullscreen" showCloseButton={false}>
         {shown && (
-          <HomeworkDetailsView homework={shown} actions={actions} />
+          <HomeworkDetailsView homework={shown} actions={actions} sections={sections} />
         )}
       </DialogContent>
     </Dialog>
@@ -56,6 +63,7 @@ export function HomeworkDetailsDialog({ homework, onClose, actions }: HomeworkDe
 function HomeworkDetailsView({
   homework,
   actions,
+  sections,
 }: Omit<HomeworkDetailsDialogProps, 'homework' | 'onClose'> & { homework: Homework }) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
@@ -127,6 +135,8 @@ function HomeworkDetailsView({
               )}
             </Card>
           </motion.section>
+
+          {sections && <motion.div variants={item}>{sections(homework)}</motion.div>}
 
           <motion.dl
             variants={item}

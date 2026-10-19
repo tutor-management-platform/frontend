@@ -20,6 +20,8 @@ export const queryKeys = {
     all: ['homework'] as const,
     list: (params: Record<string, unknown> = {}) =>
       [...queryKeys.homework.all, 'list', params] as const,
+    attachments: (homeworkId: string) =>
+      [...queryKeys.homework.all, 'attachments', homeworkId] as const,
   },
   materialCategories: {
     all: ['material-categories'] as const,
