@@ -173,10 +173,6 @@ export const pl: typeof en = {
         success: 'Przypięto „{{title}}”',
         duplicate: 'Ten materiał jest już przypięty do tej przestrzeni.',
         failed: 'Nie udało się przypiąć materiału.',
-        emptyLibrary: {
-          title: 'Twoja biblioteka jest pusta',
-          description: 'Najpierw prześlij materiał na stronie Materiały, a potem dołącz go tutaj.',
-        },
       },
       detach: {
         trigger: 'Usuń z przestrzeni',
@@ -258,6 +254,78 @@ export const pl: typeof en = {
         created: 'Utworzono',
         updated: 'Zaktualizowano',
       },
+      attachments: {
+        title: 'Załączniki',
+        add: 'Dodaj',
+        empty: 'Brak załączników. Dodaj plik, link albo materiał z biblioteki.',
+        fromLibrary: 'Z twojej biblioteki',
+        openLink: 'Otwórz {{name}}',
+        menu: {
+          upload: 'Prześlij plik',
+          link: 'Dodaj link',
+          library: 'Z biblioteki',
+        },
+        error: {
+          title: 'Nie udało się wczytać załączników',
+          description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
+        },
+        upload: {
+          title: 'Prześlij plik',
+          description:
+            'Plik zostaje w tym zadaniu. Zaznacz pole, aby zachować kopię także w bibliotece.',
+          file: 'Plik',
+          dropzone: 'Upuść plik tutaj albo wybierz go z komputera.',
+          choose: 'Wybierz plik',
+          clear: 'Usuń wybrany plik',
+          saveToLibrary: 'Zapisz w bibliotece',
+          saveToLibraryHint: 'Użyjesz go w innych zadaniach i przestrzeniach.',
+          progress: 'Przesyłanie, {{percent}}%',
+          submit: 'Prześlij',
+          success: 'Dołączono {{name}}',
+          savedToLibrary: '{{name}} zapisano w bibliotece i dołączono',
+          failed: 'Nie udało się przesłać pliku. Spróbuj ponownie.',
+        },
+        link: {
+          title: 'Dodaj link',
+          description: 'Strona, film albo dokument, który uczeń otworzy w przeglądarce.',
+          url: 'Link',
+          name: 'Podpis',
+          nameHint: 'Opcjonalnie. Bez niego pokażemy nazwę strony.',
+          submit: 'Dodaj link',
+          success: 'Link dodany',
+          failed: 'Nie udało się dodać linku. Spróbuj ponownie.',
+          errors: {
+            urlRequired: 'Wklej link',
+            urlInvalid: 'Podaj pełny adres zaczynający się od http:// lub https://',
+          },
+        },
+        library: {
+          title: 'Dołącz z biblioteki',
+          description: 'Materiał zostaje w bibliotece, a zadanie tylko do niego odsyła.',
+          attach: 'Dołącz',
+          attached: 'Dołączony',
+          attachLabel: 'Dołącz {{title}}',
+          attachedLabel: '{{title}} jest dołączony',
+          done: 'Gotowe',
+          success: 'Dołączono {{name}}',
+          duplicate: 'Ten materiał jest już dołączony do tego zadania.',
+          failed: 'Nie udało się dołączyć materiału. Spróbuj ponownie.',
+        },
+        download: {
+          trigger: 'Pobierz {{name}}',
+          failed: 'Nie udało się pobrać pliku. Spróbuj ponownie.',
+        },
+        remove: {
+          trigger: 'Usuń {{name}}',
+          title: 'Usuń załącznik',
+          file: '{{name}} zostanie usunięty na zawsze.',
+          link: 'Link {{name}} zostanie usunięty z tego zadania.',
+          fromLibrary: '{{name}} zniknie z tego zadania, ale zostanie w twojej bibliotece.',
+          submit: 'Usuń',
+          success: 'Załącznik usunięty',
+          failed: 'Nie udało się usunąć załącznika. Spróbuj ponownie.',
+        },
+      },
       empty: {
         tutor: {
           title: 'Brak zadań domowych',
@@ -279,6 +347,12 @@ export const pl: typeof en = {
       },
     },
     materials: {
+      picker: {
+        empty: {
+          title: 'Twoja biblioteka jest pusta',
+          description: 'Najpierw prześlij materiał na stronie Materiały, a potem dołącz go tutaj.',
+        },
+      },
       header: {
         title: 'Materiały',
         count_one: '{{count}} plik',
@@ -499,6 +573,11 @@ export const pl: typeof en = {
         submit: 'Utwórz lekcję',
         cancel: 'Anuluj',
         success: 'Lekcja utworzona',
+        meet: {
+          needsAccess: 'Włącz Google Meet w Ustawienia → Integracje i spróbuj ponownie.',
+          failed: 'Google Meet nie utworzył linku. Spróbuj ponownie.',
+          tooMany: 'Za dużo nowych linków z rzędu. Spróbuj później.',
+        },
         errors: {
           dateRequired: 'Wybierz datę.',
           timeRequired: 'Wybierz godzinę rozpoczęcia.',
@@ -511,6 +590,14 @@ export const pl: typeof en = {
       },
       meeting: {
         googleMeet: 'Google Meet',
+        generate: 'Wygeneruj spotkanie',
+        pasteOrGenerate: 'Wklej link albo wygeneruj spotkanie',
+        remove: 'Usuń link',
+        connect: 'Połącz',
+        creating: 'Tworzymy Google Meet…',
+        copy: 'Kopiuj link',
+        copied: 'Skopiowano link',
+        copyFailed: 'Nie udało się skopiować linku.',
       },
       edit: {
         trigger: 'Edytuj',
