@@ -6,7 +6,7 @@ import { CloudUploadIcon, XIcon } from 'lucide-react'
 
 import { FileTypeIcon } from '@/entities/material'
 import { CategoryDot, useMaterialCategories } from '@/entities/material-category'
-import { formatFileSize } from '@/shared/lib'
+import { formatFileSize, titleFromFileName } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import {
   Button,
@@ -40,11 +40,6 @@ interface UploadMaterialDialogProps {
 }
 
 const NO_CATEGORY = 'NONE'
-
-function titleFromFileName(fileName: string): string {
-  const withoutExtension = fileName.replace(/\.[^./\\]+$/, '')
-  return (withoutExtension || fileName).slice(0, 255)
-}
 
 export function UploadMaterialDialog({ children }: UploadMaterialDialogProps) {
   const { t, i18n } = useTranslation()

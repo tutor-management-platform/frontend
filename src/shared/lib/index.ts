@@ -3,6 +3,7 @@ export { DataSwap } from './data-swap'
 export { dataState } from './data-state'
 export type { DataState } from './data-state'
 export { formatFileSize } from './file-size'
+export { titleFromFileName } from './file-name'
 export { toAmount } from './money'
 export {
   deviceTimezone,

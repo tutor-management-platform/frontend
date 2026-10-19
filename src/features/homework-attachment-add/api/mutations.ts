@@ -13,6 +13,7 @@ import {
   skipErrorToast,
   uploadToPresignedUrl,
 } from '@/shared/api'
+import { titleFromFileName } from '@/shared/lib'
 
 interface AttachFileInput {
   file: File
@@ -23,11 +24,6 @@ interface AttachFileInput {
 interface AttachLinkInput {
   url: string
   name?: string
-}
-
-export function titleFromFileName(fileName: string): string {
-  const withoutExtension = fileName.replace(/\.[^./\\]+$/, '')
-  return (withoutExtension || fileName).slice(0, 255)
 }
 
 function useRefreshAttachments(homeworkId: string) {
