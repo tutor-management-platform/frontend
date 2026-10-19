@@ -41,10 +41,17 @@ export function UploadFileDialog({ homeworkId, open, onOpenChange }: UploadFileD
   const attachMutation = useAttachHomeworkFile(homeworkId)
   const isUploading = attachMutation.isPending
 
+  // The input keeps its value after the chosen file is dropped, so picking
+  // the same file again would not fire a change; empty it alongside.
+  function clearFile() {
+    setFile(undefined)
+    if (inputRef.current) inputRef.current.value = ''
+  }
+
   function closeAndReset(nextOpen: boolean) {
     onOpenChange(nextOpen)
     if (nextOpen) return
-    setFile(undefined)
+    clearFile()
     setSaveToLibrary(false)
     setProgress(0)
     setIsDragging(false)
@@ -110,7 +117,7 @@ export function UploadFileDialog({ homeworkId, open, onOpenChange }: UploadFileD
                     className="size-11"
                     disabled={isUploading}
                     aria-label={t('homeworks.attachments.upload.clear')}
-                    onClick={() => setFile(undefined)}
+                    onClick={clearFile}
                   >
                     <XIcon />
                   </Button>

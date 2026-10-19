@@ -257,6 +257,23 @@ describe('HomeworkAttachmentsSection', () => {
     expect(screen.getByRole('dialog', { name: 'Upload a file' })).toBeInTheDocument()
   })
 
+  it('lets the same file be chosen again after it was removed', async () => {
+    const user = userEvent.setup()
+    renderSection()
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    const input = within(dialog).getByLabelText<HTMLInputElement>('File')
+    const file = pdf()
+    await user.upload(input, file)
+    await user.click(within(dialog).getByRole('button', { name: 'Remove the chosen file' }))
+
+    expect(input.value).toBe('')
+    await user.upload(input, file)
+    expect(within(dialog).getByText('worksheet.pdf')).toBeInTheDocument()
+  })
+
   it('attaches a material from the library and marks it attached', async () => {
     const user = userEvent.setup()
     const backend = renderSection()
