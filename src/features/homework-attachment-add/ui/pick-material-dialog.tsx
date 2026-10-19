@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, PaperclipIcon } from 'lucide-react'
 
 import { MaterialPickerList } from '@/entities/material'
+import type { Material } from '@/entities/material'
 import {
   Button,
   Dialog,
@@ -30,11 +32,26 @@ export function PickMaterialDialog({
   onOpenChange,
 }: PickMaterialDialogProps) {
   const { t } = useTranslation()
+  // Attached in this dialog session, so the button stays off until the
+  // attachments refetch instead of inviting a second, conflicting attach.
+  const [justAttached, setJustAttached] = useState<string[]>([])
   const attachMutation = useAttachHomeworkMaterial(homeworkId)
-  const attached = new Set(attachedIds)
+  const attached = new Set([...attachedIds, ...justAttached])
+
+  function attach(material: Material) {
+    attachMutation.mutate(material.id, {
+      onSuccess: () => setJustAttached((current) => [...current, material.id]),
+    })
+  }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        onOpenChange(nextOpen)
+        if (!nextOpen) setJustAttached([])
+      }}
+    >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t('homeworks.attachments.library.title')}</DialogTitle>
@@ -58,7 +75,7 @@ export function PickMaterialDialog({
                     : 'homeworks.attachments.library.attachLabel',
                   { title: material.title },
                 )}
-                onClick={() => attachMutation.mutate(material.id)}
+                onClick={() => attach(material)}
               >
                 {isBusy ? (
                   <Spinner data-icon="inline-start" />

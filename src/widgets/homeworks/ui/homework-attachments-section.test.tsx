@@ -259,7 +259,9 @@ describe('HomeworkAttachmentsSection', () => {
     await user.click(within(dialog).getByRole('checkbox', { name: 'Save to library' }))
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
     await waitFor(() => expect(attachAttempts).toHaveLength(1))
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled())
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled(),
+    )
 
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
 
@@ -291,7 +293,9 @@ describe('HomeworkAttachmentsSection', () => {
     await user.upload(within(dialog).getByLabelText('File'), pdf())
     await user.click(within(dialog).getByRole('checkbox', { name: 'Save to library' }))
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
-    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled())
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled(),
+    )
     await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
@@ -376,6 +380,25 @@ describe('HomeworkAttachmentsSection', () => {
     expect(
       await within(dialog).findByRole('button', { name: 'Present perfect is attached' }),
     ).toBeDisabled()
+  })
+
+  it('keeps a just attached material from being attached again before the list refetches', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    // The attachments never come back with the new material, as if the
+    // refetch were still on its way.
+    server.use(http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])))
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'From library')
+    const dialog = await screen.findByRole('dialog', { name: 'Attach from library' })
+    await user.click(await within(dialog).findByRole('button', { name: 'Attach Present perfect' }))
+
+    expect(
+      await within(dialog).findByRole('button', { name: 'Present perfect is attached' }),
+    ).toBeDisabled()
+    const attaches = backend.requests.filter((request) => request.path.endsWith('/materials'))
+    expect(attaches).toHaveLength(1)
   })
 
   it('tells that a library material stays in the library when removed', async () => {
