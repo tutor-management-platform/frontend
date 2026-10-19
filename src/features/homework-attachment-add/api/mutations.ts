@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +36,7 @@ function useRefreshAttachments(homeworkId: string) {
     void queryClient.invalidateQueries({ queryKey: queryKeys.homework.attachments(homeworkId) })
 }
 
-async function uploadToLibrary(homeworkId: string, { file, onProgress }: AttachFileInput) {
+async function uploadToLibrary({ file, onProgress }: AttachFileInput): Promise<string> {
   const { data } = await createMaterial({
     body: {
       title: titleFromFileName(file.name),
@@ -52,12 +53,26 @@ async function uploadToLibrary(homeworkId: string, { file, onProgress }: AttachF
     headers: data.upload.requiredHeaders,
     onProgress,
   })
-  await attachMaterialToHomework({
-    path: { homework_id: homeworkId },
-    body: { materialId: data.material.id },
-    throwOnError: true,
-    ...skipErrorToast,
-  })
+  return data.material.id
+}
+
+async function attachSavedMaterial(homeworkId: string, materialId: string) {
+  try {
+    await attachMaterialToHomework({
+      path: { homework_id: homeworkId },
+      body: { materialId },
+      throwOnError: true,
+      ...skipErrorToast,
+    })
+  } catch (error) {
+    // A conflict means an earlier attempt did attach it and only the response
+    // was lost.
+    if (!isConflictError(error)) throw error
+  }
+}
+
+function isSameFile(a: File, b: File) {
+  return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
 }
 
 async function uploadToHomework(homeworkId: string, { file, onProgress }: AttachFileInput) {
@@ -91,10 +106,23 @@ export function useAttachHomeworkFile(homeworkId: string) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const refresh = useRefreshAttachments(homeworkId)
+  // A file already saved to the library whose attach failed: a retry only
+  // attaches it, instead of saving the same file to the library twice.
+  const savedMaterialRef = useRef<{ file: File; materialId: string }>(undefined)
 
   return useMutation({
-    mutationFn: async (input: AttachFileInput) =>
-      input.saveToLibrary ? uploadToLibrary(homeworkId, input) : uploadToHomework(homeworkId, input),
+    mutationFn: async (input: AttachFileInput) => {
+      if (!input.saveToLibrary) return uploadToHomework(homeworkId, input)
+
+      const saved = savedMaterialRef.current
+      const materialId =
+        saved && isSameFile(saved.file, input.file)
+          ? saved.materialId
+          : await uploadToLibrary(input)
+      savedMaterialRef.current = { file: input.file, materialId }
+      await attachSavedMaterial(homeworkId, materialId)
+      savedMaterialRef.current = undefined
+    },
     onSuccess: (_, { file, saveToLibrary }) => {
       toast.success(
         t(saveToLibrary ? 'homeworks.attachments.upload.savedToLibrary' : 'homeworks.attachments.upload.success', {

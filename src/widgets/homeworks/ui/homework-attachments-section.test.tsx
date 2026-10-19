@@ -239,6 +239,65 @@ describe('HomeworkAttachmentsSection', () => {
     expect(backend.uploads).toEqual([UPLOAD.url])
   })
 
+  it('does not save the file to the library twice when attaching it is retried', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    const attachAttempts: unknown[] = []
+    server.use(
+      http.post('*/api/homeworks/:id/materials', async ({ request }) => {
+        attachAttempts.push(await request.json())
+        if (attachAttempts.length === 1) return new HttpResponse(null, { status: 500 })
+        backend.attachments = [...backend.attachments, LIBRARY_ITEM]
+        return HttpResponse.json(LIBRARY_ITEM, { status: 201 })
+      }),
+    )
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Save to library' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+    await waitFor(() => expect(attachAttempts).toHaveLength(1))
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled())
+
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(attachAttempts).toEqual([{ materialId: UUID.material }, { materialId: UUID.material }])
+    expect(backend.requests.filter((request) => request.path === '/api/materials')).toHaveLength(1)
+    expect(backend.uploads).toEqual([UPLOAD.url])
+  })
+
+  it('takes a conflict on retry as the material already being attached', async () => {
+    const user = userEvent.setup()
+    const backend = renderSection()
+    let attachAttempts = 0
+    server.use(
+      http.post('*/api/homeworks/:id/materials', () => {
+        attachAttempts += 1
+        if (attachAttempts === 1) {
+          // Attached on the server, but the response never made it back.
+          backend.attachments = [...backend.attachments, LIBRARY_ITEM]
+          return new HttpResponse(null, { status: 500 })
+        }
+        return HttpResponse.json({ detail: 'Already attached' }, { status: 409 })
+      }),
+    )
+    await screen.findByText(/No attachments yet/)
+
+    await openMenuItem(user, 'Upload a file')
+    const dialog = await screen.findByRole('dialog', { name: 'Upload a file' })
+    await user.upload(within(dialog).getByLabelText('File'), pdf())
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Save to library' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Upload' })).toBeEnabled())
+    await user.click(within(dialog).getByRole('button', { name: 'Upload' }))
+
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    expect(await within(await list()).findByText('Present perfect')).toBeInTheDocument()
+  })
+
   it('attaches nothing when the upload to storage fails', async () => {
     const user = userEvent.setup()
     const backend = renderSection([], { failUpload: true })
