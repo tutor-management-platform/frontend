@@ -20,10 +20,9 @@ const LANGUAGES = [
 export function LanguageToggle() {
   const { t, i18n } = useTranslation()
 
+  // The language detector caches the choice in localStorage on change.
   const changeLanguage = (code: string) => {
     void i18n.changeLanguage(code)
-
-    localStorage.setItem('i18nextLng', code)
   }
 
   return (
@@ -43,7 +42,7 @@ export function LanguageToggle() {
       <DropdownMenuContent align="end" className="w-44">
         <DropdownMenuRadioGroup
           value={i18n.resolvedLanguage ?? 'en'}
-          onValueChange={(code) => changeLanguage(code as string)}
+          onValueChange={changeLanguage}
         >
           {LANGUAGES.map((language) => (
             <DropdownMenuRadioItem key={language.code} value={language.code} lang={language.code}>
