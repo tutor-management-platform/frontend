@@ -1,12 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonsQueryOptions } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson'
 import { useSession } from '@/entities/user'
 import { useWorkspaces } from '@/entities/workspace'
-import { CreateLessonDialog } from '@/features/lesson-create'
 import { DeleteLessonDialog } from '@/features/lesson-delete'
 import { LessonDetailsSheet } from '@/features/lesson-details'
 import { EditLessonDialog } from '@/features/lesson-edit'
@@ -15,8 +15,11 @@ import type { CalendarView } from '@/shared/lib'
 import { DataSwap, dataState, useEntranceVariants, wallClockToInstant } from '@/shared/lib'
 import { Button, Skeleton, ToggleGroup, ToggleGroupItem } from '@/shared/ui'
 import { useCalendarState, dayKeys } from '../model/use-calendar-state'
+import { draftOf } from '../model/draft'
+import type { LessonDraft } from '../model/draft'
 import { DayView } from './day-view'
 import { MonthView } from './month-view'
+import { QuickLesson } from './quick-lesson'
 import { WeekView } from './week-view'
 
 const VIEWS: readonly CalendarView[] = ['day', 'week', 'month']
@@ -45,12 +48,89 @@ export function ScheduleCalendar() {
     [workspaces],
   )
 
-  const [slot, setSlot] = useState<{ date: string; time?: string } | null>(null)
-  const [dialogOpen, setDialogOpen] = useState(false)
-  const openDialog = (date: string, time?: string) => {
-    setSlot({ date, time })
-    setDialogOpen(true)
+  // One draft at a time: a new lesson, or an existing one being edited in place.
+  const [draft, setDraft] = useState<LessonDraft | null>(null)
+  const [seed, setSeed] = useState<LessonDraft | null>(null)
+  const [draftKey, setDraftKey] = useState(0)
+  const [formKey, setFormKey] = useState(0)
+  const [quickOpen, setQuickOpen] = useState(false)
+  const [draftEdit, setDraftEdit] = useState<Partial<LessonDraft> | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const pointerRef = useRef({ x: 0, y: 0 })
+  const draftRef = useRef(draft)
+  useEffect(() => {
+    draftRef.current = draft
+  })
+  const startDraft = (next: LessonDraft) => {
+    setDraft(next)
+    setSeed(next)
+    setDraftEdit(null)
+    setDraftKey((key) => key + 1)
+    setFormKey((key) => key + 1)
   }
+  const openQuick = (date: string, time = '12:00') => {
+    startDraft({ date, time, durationMinutes: 60, title: '' })
+    setQuickOpen(true)
+  }
+  // Open after the press that picked the lesson, or the popover would read its
+  // click as a press outside and close at once.
+  const openLesson = (lesson: Lesson) => {
+    if (draftRef.current?.lessonId === lesson.id) return
+    setTimeout(() => {
+      startDraft(draftOf(lesson, state.timezone))
+      setQuickOpen(true)
+    })
+  }
+  // A draft pulled out of the grid gets its form once it is let go.
+  const pickUp = (next: LessonDraft) => {
+    setQuickOpen(false)
+    startDraft(next)
+  }
+  const releaseDraft = () => {
+    if (quickOpen) return
+    setTimeout(() => {
+      const placed = draftRef.current
+      if (!placed) return
+      setSeed(placed)
+      setFormKey((key) => key + 1)
+      setQuickOpen(true)
+    })
+  }
+  const closeQuick = () => {
+    setQuickOpen(false)
+    setDraft(null)
+  }
+  // Gestures on the draft edit the open form; the draft follows at once.
+  const editDraft = (edit: Partial<LessonDraft>) => {
+    setDraft((current) => current && { ...current, ...edit })
+    setDraftEdit(edit)
+  }
+  const syncDraft = useCallback((values: Omit<LessonDraft, 'lessonId'>) => {
+    setDraft((current) => current && { ...current, ...values })
+  }, [])
+  const draftProps = {
+    draft,
+    draftKey,
+    onSlotDrag: (date: string, time: string, durationMinutes: number) =>
+      pickUp({ date, time, durationMinutes, title: '' }),
+    onDraftStretch: (time: string, durationMinutes: number) =>
+      setDraft((current) => current && { ...current, time, durationMinutes }),
+    onDraftResize: (durationMinutes: number) => editDraft({ durationMinutes }),
+    onDraftMove: (date: string, time: string) => editDraft({ date, time }),
+    onLessonGrab: (lesson: Lesson) => pickUp(draftOf(lesson, state.timezone)),
+    onDraftRelease: releaseDraft,
+    onGestureChange: setDragging,
+  }
+  // The popover hangs off the visible block of the current draft; the month
+  // view has none, so it falls back to where the tutor clicked.
+  const quickAnchor = useCallback(() => {
+    const block = Array.from(
+      document.querySelectorAll<HTMLElement>(`[data-lesson-draft="${draftKey}"]`),
+    ).find((element) => element.getClientRects().length > 0)
+    if (block) return block
+    const { x, y } = pointerRef.current
+    return { getBoundingClientRect: () => DOMRect.fromRect({ x, y, width: 0, height: 0 }) }
+  }, [draftKey])
 
   const title = useMemo(() => {
     const anchor = state.anchor
@@ -98,6 +178,9 @@ export function ScheduleCalendar() {
       animate="visible"
       className="flex h-full min-h-0 flex-col gap-3 md:gap-4"
       aria-label={t('workspace.sidebar.nav.schedule')}
+      onPointerDownCapture={(event) => {
+        pointerRef.current = { x: event.clientX, y: event.clientY }
+      }}
     >
       <motion.div
         variants={item}
@@ -152,7 +235,7 @@ export function ScheduleCalendar() {
           workspaceId={state.workspaceId}
           onWorkspaceChange={state.setWorkspaceId}
         />
-        <Button className="ml-auto" onClick={() => openDialog(state.dateKey)}>
+        <Button className="ml-auto" onClick={() => openQuick(state.dateKey)}>
           <PlusIcon data-icon="inline-start" />
           {t('schedule.create.trigger')}
         </Button>
@@ -183,7 +266,7 @@ export function ScheduleCalendar() {
                 exit={{ opacity: 0, x: reducedMotion ? 0 : state.direction * -16 }}
                 transition={{ type: 'spring', visualDuration: 0.25, bounce: 0 }}
               >
-                {lessons.length === 0 && (
+                {lessons.length === 0 && !draft && (
                   <div className="pointer-events-none absolute inset-x-0 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-3 text-center">
                     <CalendarDaysIcon aria-hidden className="size-5 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground">{t('schedule.empty.title')}</p>
@@ -191,7 +274,7 @@ export function ScheduleCalendar() {
                       variant="outline"
                       size="sm"
                       className="pointer-events-auto"
-                      onClick={() => openDialog(state.dateKey)}
+                      onClick={() => openQuick(state.dateKey)}
                     >
                       {t('schedule.empty.cta')}
                     </Button>
@@ -205,8 +288,9 @@ export function ScheduleCalendar() {
                     locale={state.locale}
                     todayKey={state.todayKey}
                     workspaceNames={workspaceNames}
-                    onSlotClick={openDialog}
-                    onLessonOpen={state.setLessonId}
+                    onSlotClick={openQuick}
+                    onLessonOpen={openLesson}
+                    {...draftProps}
                   />
                 )}
                 {state.view === 'week' && (
@@ -217,10 +301,11 @@ export function ScheduleCalendar() {
                     locale={state.locale}
                     todayKey={state.todayKey}
                     workspaceNames={workspaceNames}
-                    onSlotClick={openDialog}
-                    onLessonOpen={state.setLessonId}
+                    onSlotClick={openQuick}
+                    onLessonOpen={openLesson}
                     onDayOpen={state.openDay}
                     onShiftWeek={state.shift}
+                    {...draftProps}
                   />
                 )}
                 {state.view === 'month' && (
@@ -233,7 +318,7 @@ export function ScheduleCalendar() {
                     todayKey={state.todayKey}
                     workspaceNames={workspaceNames}
                     onDayOpen={state.openDay}
-                    onSlotClick={openDialog}
+                    onSlotClick={openQuick}
                     onLessonOpen={state.setLessonId}
                   />
                 )}
@@ -243,13 +328,22 @@ export function ScheduleCalendar() {
         </DataSwap>
       </motion.div>
 
-      <CreateLessonDialog
-        key={slot ? `${slot.date}T${slot.time ?? ''}` : 'closed'}
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+      {/* Base UI resolves the anchor once per mount, so each draft gets its own popover. */}
+      <QuickLesson
+        key={draftKey}
+        open={quickOpen}
+        onOpenChange={(open) => (open ? setQuickOpen(true) : closeQuick())}
+        anchor={quickAnchor}
         timezone={state.timezone}
-        initialDate={slot?.date}
-        initialTime={slot?.time}
+        seed={seed}
+        formKey={formKey}
+        edit={draftEdit}
+        onDraftChange={syncDraft}
+        hidden={dragging}
+        onOpenDetails={(lessonId) => {
+          closeQuick()
+          state.setLessonId(lessonId)
+        }}
       />
 
       <LessonDetailsSheet

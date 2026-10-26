@@ -1,7 +1,8 @@
 import type { Lesson } from '@/entities/lesson'
+import type { DraftProps } from './time-grid'
 import { TimeGrid } from './time-grid'
 
-interface DayViewProps {
+interface DayViewProps extends DraftProps {
   dateKey: string
   lessons: Lesson[]
   timezone: string
@@ -9,7 +10,7 @@ interface DayViewProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
-  onLessonOpen: (lessonId: string) => void
+  onLessonOpen: (lesson: Lesson) => void
 }
 
 export function DayView({
@@ -21,6 +22,7 @@ export function DayView({
   workspaceNames,
   onSlotClick,
   onLessonOpen,
+  ...draftProps
 }: DayViewProps) {
   return (
     <TimeGrid
@@ -32,6 +34,7 @@ export function DayView({
       workspaceNames={workspaceNames}
       onSlotClick={onSlotClick}
       onLessonOpen={onLessonOpen}
+      {...draftProps}
     />
   )
 }
