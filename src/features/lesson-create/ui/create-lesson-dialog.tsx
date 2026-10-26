@@ -422,7 +422,7 @@ export function CreateLessonDialog({
 // If the chosen workspace has a price and the price field stays empty, the
 // backend fills it in — tell the user instead of copying the value into the
 // field (SCHEDULE.md §7).
-function WorkspacePriceHint({
+export function WorkspacePriceHint({
   workspaceId,
   price,
   locale,
