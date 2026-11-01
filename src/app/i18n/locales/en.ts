@@ -582,6 +582,17 @@ export const en = {
           nonexistentTime: 'This time does not exist on that date (clocks jump forward).',
         },
       },
+      quick: {
+        titlePlaceholder: 'Lesson title',
+        untitled: 'New lesson',
+        moreOptions: 'More options',
+        fewerOptions: 'Fewer options',
+        create: 'Create',
+        minutes: 'min',
+        durations: 'Lesson lengths',
+        save: 'Save',
+        details: 'Open details',
+      },
       meeting: {
         googleMeet: 'Google Meet',
         generate: 'Generate a meeting',

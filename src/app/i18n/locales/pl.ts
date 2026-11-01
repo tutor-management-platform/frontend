@@ -588,6 +588,17 @@ export const pl: typeof en = {
           nonexistentTime: 'Ta godzina nie istnieje w tym dniu (zegary przesuwają się do przodu).',
         },
       },
+      quick: {
+        titlePlaceholder: 'Tytuł lekcji',
+        untitled: 'Nowa lekcja',
+        moreOptions: 'Więcej opcji',
+        fewerOptions: 'Mniej opcji',
+        create: 'Utwórz',
+        minutes: 'min',
+        durations: 'Długość lekcji',
+        save: 'Zapisz',
+        details: 'Otwórz szczegóły',
+      },
       meeting: {
         googleMeet: 'Google Meet',
         generate: 'Wygeneruj spotkanie',

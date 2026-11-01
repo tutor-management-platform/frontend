@@ -5,9 +5,10 @@ import { cn } from '@/shared/lib/utils'
 import type { Range } from '@/shared/lib'
 import { wallClockToInstant } from '@/shared/lib'
 import { dayKeys } from '../model/use-calendar-state'
+import type { DraftProps } from './time-grid'
 import { TimeGrid } from './time-grid'
 
-interface WeekViewProps {
+interface WeekViewProps extends DraftProps {
   range: Range
   lessons: Lesson[]
   timezone: string
@@ -15,7 +16,7 @@ interface WeekViewProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
-  onLessonOpen: (lessonId: string) => void
+  onLessonOpen: (lesson: Lesson) => void
   onDayOpen: (dateKey: string) => void
   /** Crossing the week edge with a swipe moves the whole period. */
   onShiftWeek: (direction: 1 | -1) => void
@@ -32,6 +33,7 @@ export function WeekView({
   onLessonOpen,
   onDayOpen,
   onShiftWeek,
+  ...draftProps
 }: WeekViewProps) {
   const reducedMotion = useReducedMotion() ?? false
   const days = useMemo(() => dayKeys(range, 7, timezone), [range, timezone])
@@ -67,6 +69,7 @@ export function WeekView({
           todayKey={todayKey}
           workspaceNames={workspaceNames}
           onSlotClick={onSlotClick}
+          {...draftProps}
             onLessonOpen={onLessonOpen}
           onDayOpen={onDayOpen}
         />
@@ -120,6 +123,7 @@ export function WeekView({
             todayKey={todayKey}
             workspaceNames={workspaceNames}
             onSlotClick={onSlotClick}
+            {...draftProps}
             onLessonOpen={onLessonOpen}
           />
         </motion.div>

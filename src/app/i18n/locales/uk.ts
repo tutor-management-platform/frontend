@@ -584,6 +584,17 @@ export const uk: typeof en = {
           nonexistentTime: 'Такого часу в цю дату не існує (переведення годинника).',
         },
       },
+      quick: {
+        titlePlaceholder: 'Назва уроку',
+        untitled: 'Новий урок',
+        moreOptions: 'Більше опцій',
+        fewerOptions: 'Менше опцій',
+        create: 'Створити',
+        minutes: 'хв',
+        durations: 'Тривалість уроку',
+        save: 'Зберегти',
+        details: 'Відкрити деталі',
+      },
       meeting: {
         googleMeet: 'Google Meet',
         generate: 'Згенерувати зустріч',

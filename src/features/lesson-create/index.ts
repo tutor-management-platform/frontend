@@ -1,2 +1,2 @@
-export { CreateLessonDialog } from './ui/create-lesson-dialog'
+export { CreateLessonDialog, WorkspacePriceHint } from './ui/create-lesson-dialog'
 export { useCreateLesson } from './api/mutations'

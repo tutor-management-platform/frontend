@@ -162,3 +162,12 @@ export {
   ItemHeader,
   ItemFooter,
 } from './item'
+export { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from './popover'
+export {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompleteTrigger,
+} from './autocomplete'
