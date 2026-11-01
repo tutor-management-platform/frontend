@@ -38,7 +38,7 @@ export function useMeetingLink() {
       const generated = await createMeetingMutation.mutateAsync()
       if (session !== sessionRef.current) return undefined
       setMeeting(generated)
-      return generated.meetingUrl
+      return generated
     } catch {
       // toasted by the mutation's onError
       return undefined
