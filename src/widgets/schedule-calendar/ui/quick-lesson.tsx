@@ -27,6 +27,7 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
+import type { MeetingResponse } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 import { wallClockToInstant } from '@/shared/lib'
 import {
@@ -209,7 +210,8 @@ function EditLessonForm({
 }: FormHostProps & { lesson: LessonDetails; onOpenDetails: () => void }) {
   const { t } = useTranslation()
   const updateLesson = useUpdateLesson(lesson.id)
-  const [saved] = useState(() => lessonFormValues(lesson, props.timezone))
+  // What the lesson holds right now; a generated link is saved before Save.
+  const [saved, setSaved] = useState(() => lessonFormValues(lesson, props.timezone))
   // The draft may already sit somewhere else: it was dragged before the form opened.
   const [initial] = useState(() => ({
     ...saved,
@@ -241,6 +243,18 @@ function EditLessonForm({
           <PanelRightOpenIcon />
         </Button>
       }
+      onMeeting={async (meeting) => {
+        try {
+          await updateLesson.mutateAsync({
+            meetingUrl: meeting.meetingUrl,
+            googleMeetSpace: meeting.googleMeetSpace,
+          })
+          setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
+          toast.success(t('schedule.meeting.saved'))
+        } catch {
+          // Toasted by the mutation's onError; Save still sends the link with its space.
+        }
+      }}
       onSubmit={async (value, spaceFor) => {
         const changes = lessonChanges(saved, value, props.timezone)
         if (changes.meetingUrl) changes.googleMeetSpace = spaceFor(changes.meetingUrl)
@@ -263,6 +277,7 @@ function QuickLessonForm({
   submitLabel,
   pending,
   aside,
+  onMeeting,
   onSubmit,
 }: Omit<FormHostProps, 'seed'> & {
   initial: LessonFormValues
@@ -270,6 +285,8 @@ function QuickLessonForm({
   submitLabel: string
   pending: boolean
   aside?: ReactNode
+  /** Called once a generated meeting link is in the field. */
+  onMeeting?: (meeting: MeetingResponse) => Promise<void>
   onSubmit: (
     value: LessonFormValues,
     spaceFor: (meetingUrl: string) => string | undefined,
@@ -300,8 +317,10 @@ function QuickLessonForm({
   })
 
   const generateMeeting = async () => {
-    const meetingUrl = await meetingLink.generate()
-    if (meetingUrl) form.setFieldValue('meetingUrl', meetingUrl)
+    const meeting = await meetingLink.generate()
+    if (!meeting) return
+    form.setFieldValue('meetingUrl', meeting.meetingUrl)
+    await onMeeting?.(meeting)
   }
 
   useEffect(() => {

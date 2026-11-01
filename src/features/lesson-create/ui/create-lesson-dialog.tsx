@@ -122,8 +122,8 @@ export function CreateLessonDialog({
   }
 
   const generateMeeting = async () => {
-    const meetingUrl = await meetingLink.generate()
-    if (meetingUrl) form.setFieldValue('meetingUrl', meetingUrl)
+    const meeting = await meetingLink.generate()
+    if (meeting) form.setFieldValue('meetingUrl', meeting.meetingUrl)
   }
 
   return (

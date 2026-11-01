@@ -609,6 +609,7 @@ export const pl: typeof en = {
         copy: 'Kopiuj link',
         copied: 'Skopiowano link',
         copyFailed: 'Nie udało się skopiować linku.',
+        saved: 'Link do spotkania zapisany',
       },
       edit: {
         trigger: 'Edytuj',

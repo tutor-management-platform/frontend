@@ -603,6 +603,7 @@ export const en = {
         copy: 'Copy link',
         copied: 'Link copied',
         copyFailed: 'Could not copy the link.',
+        saved: 'Meeting link saved',
       },
       edit: {
         trigger: 'Edit',
