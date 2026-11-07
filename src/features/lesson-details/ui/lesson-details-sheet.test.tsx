@@ -20,6 +20,8 @@ function renderSheet() {
       locale="en"
       onClose={vi.fn()}
       actions={(lesson) => <button type="button">Act on {lesson.title}</button>}
+      statusActions={(lesson) => <button type="button">Change {lesson.status}</button>}
+      sections={(lesson) => <p>Students of {lesson.title}</p>}
     />,
     { wrapper },
   )
@@ -85,5 +87,33 @@ describe('LessonDetailsSheet', () => {
     await expect(navigator.clipboard.readText()).resolves.toBe(
       'https://meet.google.com/abc-mnop-xyz',
     )
+  })
+
+  it('shows the status with its actions and the composed sections', async () => {
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ title: 'Past simple' })),
+      ),
+    )
+    renderSheet()
+
+    expect(await screen.findByText('Scheduled')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Change SCHEDULED' })).toBeInTheDocument()
+    expect(screen.getByText('Students of Past simple')).toBeInTheDocument()
+  })
+
+  it.each([
+    [true, 'Students still pay'],
+    [false, 'No charge'],
+  ])('says whether a cancelled lesson charges (%s)', async (chargeable, note) => {
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ status: 'CANCELLED', chargeable })),
+      ),
+    )
+    renderSheet()
+
+    expect(await screen.findByText('Cancelled')).toBeInTheDocument()
+    expect(screen.getByText(note)).toBeInTheDocument()
   })
 })

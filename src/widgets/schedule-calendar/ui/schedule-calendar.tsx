@@ -10,6 +10,7 @@ import { useWorkspaces } from '@/entities/workspace'
 import { DeleteLessonDialog } from '@/features/lesson-delete'
 import { LessonDetailsSheet } from '@/features/lesson-details'
 import { EditLessonDialog } from '@/features/lesson-edit'
+import { LessonStatusActions } from '@/features/lesson-status'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
 import { DataSwap, dataState, useEntranceVariants, wallClockToInstant } from '@/shared/lib'
@@ -352,6 +353,9 @@ export function ScheduleCalendar() {
         timezone={state.timezone}
         locale={state.locale}
         onClose={() => state.setLessonId(undefined)}
+        statusActions={(lesson) => (
+          <LessonStatusActions lesson={lesson} timezone={state.timezone} locale={state.locale} />
+        )}
         actions={(lesson) => (
           <>
             <DeleteLessonDialog

@@ -2,11 +2,18 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { CopyMeetingUrlButton, MeetingLabel, lessonEnd, useLesson } from '@/entities/lesson'
-import type { LessonDetails } from '@/entities/lesson'
+import {
+  CopyMeetingUrlButton,
+  LessonStatusIcon,
+  MeetingLabel,
+  lessonEnd,
+  useLesson,
+} from '@/entities/lesson'
+import type { LessonDetails, LessonStatus } from '@/entities/lesson'
 import { isNotFoundError } from '@/shared/api'
 import { formatDate, formatTime } from '@/shared/lib'
 import {
+  Badge,
   Button,
   Separator,
   Sheet,
@@ -30,6 +37,10 @@ interface LessonDetailsSheetProps {
    * (edit, delete) here, since features don't import each other.
    */
   actions?: (lesson: LessonDetails) => ReactNode
+  /** Actions shown under the status, composed by the widget the same way. */
+  statusActions?: (lesson: LessonDetails) => ReactNode
+  /** Blocks shown under the fields, composed by the widget the same way. */
+  sections?: (lesson: LessonDetails) => ReactNode
 }
 
 export function LessonDetailsSheet({
@@ -39,6 +50,8 @@ export function LessonDetailsSheet({
   locale,
   onClose,
   actions,
+  statusActions,
+  sections,
 }: LessonDetailsSheetProps) {
   // Keeps the last lesson rendered while the sheet animates out.
   const [shownId, setShownId] = useState(lessonId)
@@ -55,6 +68,8 @@ export function LessonDetailsSheet({
             locale={locale}
             onClose={onClose}
             actions={actions}
+            statusActions={statusActions}
+            sections={sections}
           />
         )}
       </SheetContent>
@@ -69,6 +84,8 @@ function LessonDetailsBody({
   locale,
   onClose,
   actions,
+  statusActions,
+  sections,
 }: Omit<LessonDetailsSheetProps, 'lessonId'> & { lessonId: string }) {
   const { t } = useTranslation()
   const lessonQuery = useLesson(lessonId)
@@ -112,6 +129,8 @@ function LessonDetailsBody({
         workspaceName={lesson.workspaceId ? workspaceNames.get(lesson.workspaceId) : undefined}
         timezone={timezone}
         locale={locale}
+        statusActions={statusActions?.(lesson)}
+        sections={sections?.(lesson)}
       />
       {actions && (
         <>
@@ -128,11 +147,15 @@ function LessonDetailsView({
   workspaceName,
   timezone,
   locale,
+  statusActions,
+  sections,
 }: {
   lesson: LessonDetails
   workspaceName?: string
   timezone: string
   locale: string
+  statusActions?: ReactNode
+  sections?: ReactNode
 }) {
   const { t } = useTranslation()
   const day = formatDate(lesson.scheduledStart, timezone, locale, {
@@ -161,50 +184,77 @@ function LessonDetailsView({
         </SheetDescription>
       </SheetHeader>
       <Separator />
-      <dl className="flex flex-col gap-4 overflow-y-auto p-4">
-        <DetailRow label={t('schedule.details.fields.workspace')}>
-          {workspaceName ?? missing}
-        </DetailRow>
-        <DetailRow label={t('schedule.details.fields.time')}>
-          <span className="tabular-nums">{time}</span>
-          <span className="text-muted-foreground">
-            {' · '}
-            {t('schedule.create.fields.durationOption', { count: lesson.durationMinutes })}
-          </span>
-        </DetailRow>
-        <DetailRow label={t('schedule.details.fields.status')}>
-          {t(`schedule.details.status.${lesson.status}`)}
-        </DetailRow>
-        <DetailRow label={t('schedule.details.fields.price')}>
-          {price ? <span className="tabular-nums">{price}</span> : missing}
-        </DetailRow>
-        <DetailRow label={t('schedule.details.fields.meetingUrl')}>
-          {lesson.meetingUrl ? (
-            <div className="flex min-w-0 items-center gap-1">
-              <a
-                href={lesson.meetingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="focus-visible:ring-ring inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
-              >
-                <MeetingLabel icon url={lesson.meetingUrl} />
-                <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
-              </a>
-              <CopyMeetingUrlButton url={lesson.meetingUrl} className="shrink-0" />
+      <div className="flex flex-col gap-6 overflow-y-auto p-4">
+        <dl className="flex flex-col gap-4">
+          <DetailRow label={t('schedule.details.fields.workspace')}>
+            {workspaceName ?? missing}
+          </DetailRow>
+          <DetailRow label={t('schedule.details.fields.time')}>
+            <span className="tabular-nums">{time}</span>
+            <span className="text-muted-foreground">
+              {' · '}
+              {t('schedule.create.fields.durationOption', { count: lesson.durationMinutes })}
+            </span>
+          </DetailRow>
+          <DetailRow label={t('schedule.details.fields.status')}>
+            <div className="flex flex-col items-start gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={lesson.status} chargeable={lesson.chargeable} />
+                {lesson.status === 'CANCELLED' && (
+                  <span className="text-muted-foreground">
+                    {t(
+                      lesson.chargeable
+                        ? 'schedule.details.charge.paid'
+                        : 'schedule.details.charge.free',
+                    )}
+                  </span>
+                )}
+              </div>
+              {statusActions}
             </div>
-          ) : (
-            missing
-          )}
-        </DetailRow>
-        <DetailRow label={t('schedule.details.fields.description')}>
-          {lesson.description ? (
-            <p className="break-words whitespace-pre-wrap">{lesson.description}</p>
-          ) : (
-            missing
-          )}
-        </DetailRow>
-      </dl>
+          </DetailRow>
+          <DetailRow label={t('schedule.details.fields.price')}>
+            {price ? <span className="tabular-nums">{price}</span> : missing}
+          </DetailRow>
+          <DetailRow label={t('schedule.details.fields.meetingUrl')}>
+            {lesson.meetingUrl ? (
+              <div className="flex min-w-0 items-center gap-1">
+                <a
+                  href={lesson.meetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-visible:ring-ring inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+                >
+                  <MeetingLabel icon url={lesson.meetingUrl} />
+                  <ExternalLinkIcon aria-hidden className="size-3.5 shrink-0" />
+                </a>
+                <CopyMeetingUrlButton url={lesson.meetingUrl} className="shrink-0" />
+              </div>
+            ) : (
+              missing
+            )}
+          </DetailRow>
+          <DetailRow label={t('schedule.details.fields.description')}>
+            {lesson.description ? (
+              <p className="break-words whitespace-pre-wrap">{lesson.description}</p>
+            ) : (
+              missing
+            )}
+          </DetailRow>
+        </dl>
+        {sections}
+      </div>
     </>
+  )
+}
+
+function StatusBadge({ status, chargeable }: { status: LessonStatus; chargeable: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <Badge variant="outline">
+      <LessonStatusIcon status={status} chargeable={chargeable} data-icon="inline-start" />
+      {t(`schedule.details.status.${status}`)}
+    </Badge>
   )
 }
 
