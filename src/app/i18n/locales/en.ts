@@ -510,6 +510,7 @@ export const en = {
         allDay: 'Lessons',
         noTitle: 'Lesson',
         nowLine: 'Current time',
+        cancelled: 'Cancelled',
       },
       empty: {
         title: 'No lessons in this period',
@@ -532,6 +533,12 @@ export const en = {
         },
         status: {
           SCHEDULED: 'Scheduled',
+          COMPLETED: 'Completed',
+          CANCELLED: 'Cancelled',
+        },
+        charge: {
+          paid: 'Students still pay',
+          free: 'No charge',
         },
         notFound: {
           title: 'Lesson not found',
@@ -617,6 +624,47 @@ export const en = {
         description: '“{{title}}” on {{date}} will be removed from your calendar. This cannot be undone.',
         submit: 'Delete lesson',
         success: 'Lesson deleted',
+      },
+      status: {
+        complete: 'Mark as completed',
+        completed: 'Lesson marked as completed',
+        undoComplete: 'Undo completion',
+        restore: 'Restore lesson',
+        restored: 'Lesson is back on the schedule',
+        menu: {
+          trigger: 'Status: {{status}}',
+          SCHEDULED: { title: 'Scheduled', hint: 'Charged once it takes place' },
+          COMPLETED: { title: 'Completed', hint: 'Students pay for it' },
+          CANCELLED: { title: 'Cancelled', hint: 'Choose who pays' },
+          back: 'Cancel the lesson',
+          free: { title: 'Nobody pays', hint: 'The lesson is free' },
+          paid: { title: 'Students still pay', hint: 'Charged as usual' },
+        },
+        cancel: {
+          trigger: 'Cancel lesson',
+          title: 'Cancel this lesson?',
+          description: '“{{title}}” on {{date}} stays in your calendar, marked as cancelled.',
+          charge: 'Students still pay',
+          chargeHint: 'Everyone in the group is charged, except students marked absent without payment.',
+          keep: 'Keep lesson',
+          submit: 'Cancel lesson',
+          success: 'Lesson cancelled',
+        },
+      },
+      attendance: {
+        title: 'Students',
+        standalone: 'Add the lesson to a workspace to track who attended.',
+        empty: 'This workspace has no students yet.',
+        present: 'Present',
+        absent: 'Absent',
+        toggle: 'Attendance of {{name}}',
+        absence: 'Absence of {{name}}',
+        notified: 'Warned in advance',
+        pays: 'Still pays',
+        error: {
+          title: 'Could not load the students',
+          description: 'Check your connection and try again.',
+        },
       },
     },
     integrations: {

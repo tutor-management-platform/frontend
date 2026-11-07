@@ -1,4 +1,4 @@
-export type LessonStatus = 'SCHEDULED'
+export type LessonStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
 
 export interface Lesson {
   id: string
@@ -7,6 +7,8 @@ export interface Lesson {
   scheduledStart: string
   durationMinutes: number
   status: LessonStatus
+  /** Charges its students: always once completed, by the tutor's choice once cancelled. */
+  chargeable: boolean
 }
 
 export interface LessonDetails extends Lesson {
@@ -14,6 +16,17 @@ export interface LessonDetails extends Lesson {
   meetingUrl?: string
   price?: number
   currency?: string
+}
+
+export type AttendanceStatus = 'ATTENDED' | 'ABSENT'
+
+export interface LessonParticipant {
+  tutorStudentId: string
+  fullName: string
+  photoUrl?: string
+  status: AttendanceStatus
+  chargeable: boolean
+  notified: boolean
 }
 
 export function lessonEnd(lesson: Lesson): Date {

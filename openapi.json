@@ -24,69 +24,6 @@
         }
       }
     },
-    "/api/auth/google/meet": {
-      "get": {
-        "tags": [
-          "auth"
-        ],
-        "summary": "Connect Google Meet",
-        "operationId": "connectGoogleMeet",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          },
-          {
-            "name": "access_token",
-            "in": "cookie",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Access Token"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/auth/callback/google": {
       "get": {
         "tags": [
@@ -2094,6 +2031,341 @@
               "type": "string",
               "format": "uuid",
               "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{lesson_id}/status": {
+      "patch": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Change Lesson Status",
+        "operationId": "changeLessonStatus",
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeLessonStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{lesson_id}/attendance": {
+      "get": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Get Lesson Attendance",
+        "operationId": "getLessonAttendance",
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LessonParticipantResponse"
+                  },
+                  "title": "Response Getlessonattendance"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lessons/{lesson_id}/attendance/{tutor_student_id}": {
+      "put": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Set Lesson Attendance",
+        "operationId": "setLessonAttendance",
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "tutor_student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tutor Student Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetLessonAttendanceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonParticipantResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Reset Lesson Attendance",
+        "operationId": "resetLessonAttendance",
+        "parameters": [
+          {
+            "name": "lesson_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "tutor_student_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Tutor Student Id"
             }
           },
           {
@@ -4602,6 +4874,37 @@
         ],
         "title": "AttachmentSource"
       },
+      "AttendanceStatus": {
+        "type": "string",
+        "enum": [
+          "ATTENDED",
+          "ABSENT"
+        ],
+        "title": "AttendanceStatus"
+      },
+      "ChangeLessonStatusRequest": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "chargeable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chargeable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "ChangeLessonStatusRequest"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "currentPassword": {
@@ -5164,6 +5467,57 @@
         ],
         "title": "IntegrationResponse"
       },
+      "LessonParticipantResponse": {
+        "properties": {
+          "tutorStudentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tutorstudentid"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photourl"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AttendanceStatus"
+          },
+          "chargeable": {
+            "type": "boolean",
+            "title": "Chargeable"
+          },
+          "notified": {
+            "type": "boolean",
+            "title": "Notified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tutorStudentId",
+          "studentId",
+          "fullName",
+          "photoUrl",
+          "status",
+          "chargeable",
+          "notified"
+        ],
+        "title": "LessonParticipantResponse"
+      },
       "LessonResponse": {
         "properties": {
           "id": {
@@ -5232,6 +5586,10 @@
           "status": {
             "$ref": "#/components/schemas/LessonStatus"
           },
+          "chargeable": {
+            "type": "boolean",
+            "title": "Chargeable"
+          },
           "price": {
             "anyOf": [
               {
@@ -5275,6 +5633,7 @@
           "scheduledStart",
           "durationMinutes",
           "status",
+          "chargeable",
           "price",
           "currency",
           "createdAt",
@@ -5285,7 +5644,9 @@
       "LessonStatus": {
         "type": "string",
         "enum": [
-          "SCHEDULED"
+          "SCHEDULED",
+          "COMPLETED",
+          "CANCELLED"
         ],
         "title": "LessonStatus"
       },
@@ -5329,6 +5690,10 @@
           },
           "status": {
             "$ref": "#/components/schemas/LessonStatus"
+          },
+          "chargeable": {
+            "type": "boolean",
+            "title": "Chargeable"
           }
         },
         "type": "object",
@@ -5338,7 +5703,8 @@
           "title",
           "scheduledStart",
           "durationMinutes",
-          "status"
+          "status",
+          "chargeable"
         ],
         "title": "LessonSummaryResponse"
       },
@@ -5849,6 +6215,30 @@
           "STUDENT"
         ],
         "title": "Role"
+      },
+      "SetLessonAttendanceRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ABSENT",
+            "title": "Status"
+          },
+          "chargeable": {
+            "type": "boolean",
+            "title": "Chargeable"
+          },
+          "notified": {
+            "type": "boolean",
+            "title": "Notified"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "chargeable",
+          "notified"
+        ],
+        "title": "SetLessonAttendanceRequest"
       },
       "StudentResponse": {
         "properties": {

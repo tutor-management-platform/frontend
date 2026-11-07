@@ -516,6 +516,7 @@ export const pl: typeof en = {
         allDay: 'Lekcje',
         noTitle: 'Lekcja',
         nowLine: 'Bieżąca godzina',
+        cancelled: 'Odwołana',
       },
       empty: {
         title: 'Brak lekcji w tym okresie',
@@ -538,6 +539,12 @@ export const pl: typeof en = {
         },
         status: {
           SCHEDULED: 'Zaplanowana',
+          COMPLETED: 'Odbyta',
+          CANCELLED: 'Odwołana',
+        },
+        charge: {
+          paid: 'Uczniowie i tak płacą',
+          free: 'Bez opłaty',
         },
         notFound: {
           title: 'Nie znaleziono lekcji',
@@ -624,6 +631,47 @@ export const pl: typeof en = {
           '„{{title}}” z dnia {{date}} zniknie z twojego kalendarza. Tej operacji nie można cofnąć.',
         submit: 'Usuń lekcję',
         success: 'Lekcja usunięta',
+      },
+      status: {
+        complete: 'Oznacz jako odbytą',
+        completed: 'Lekcja oznaczona jako odbyta',
+        undoComplete: 'Cofnij oznaczenie',
+        restore: 'Przywróć lekcję',
+        restored: 'Lekcja wróciła do planu',
+        menu: {
+          trigger: 'Status: {{status}}',
+          SCHEDULED: { title: 'Zaplanowana', hint: 'Opłata dopiero, gdy się odbędzie' },
+          COMPLETED: { title: 'Odbyta', hint: 'Uczniowie płacą za lekcję' },
+          CANCELLED: { title: 'Odwołana', hint: 'Wybierz, kto płaci' },
+          back: 'Odwołaj lekcję',
+          free: { title: 'Nikt nie płaci', hint: 'Lekcja jest bezpłatna' },
+          paid: { title: 'Uczniowie i tak płacą', hint: 'Opłata jak zwykle' },
+        },
+        cancel: {
+          trigger: 'Odwołaj lekcję',
+          title: 'Odwołać tę lekcję?',
+          description: '„{{title}}”, {{date}}, zostanie w kalendarzu jako odwołana.',
+          charge: 'Uczniowie i tak płacą',
+          chargeHint: 'Opłata obejmuje całą grupę oprócz uczniów oznaczonych jako nieobecni bez opłaty.',
+          keep: 'Zostaw lekcję',
+          submit: 'Odwołaj lekcję',
+          success: 'Lekcja odwołana',
+        },
+      },
+      attendance: {
+        title: 'Uczniowie',
+        standalone: 'Dodaj lekcję do przestrzeni, aby zapisywać obecność.',
+        empty: 'W tej przestrzeni nie ma jeszcze uczniów.',
+        present: 'Obecny',
+        absent: 'Nieobecny',
+        toggle: 'Obecność: {{name}}',
+        absence: 'Nieobecność: {{name}}',
+        notified: 'Uprzedzono wcześniej',
+        pays: 'Płaci mimo nieobecności',
+        error: {
+          title: 'Nie udało się wczytać uczniów',
+          description: 'Sprawdź połączenie i spróbuj ponownie.',
+        },
       },
     },
     integrations: {

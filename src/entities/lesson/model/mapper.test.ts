@@ -1,5 +1,10 @@
-import { UUID, lessonResponse, lessonSummaryResponse } from '@/test/fixtures'
-import { toLesson, toLessonDetails } from './mapper'
+import {
+  UUID,
+  lessonParticipantResponse,
+  lessonResponse,
+  lessonSummaryResponse,
+} from '@/test/fixtures'
+import { toLesson, toLessonDetails, toLessonParticipant } from './mapper'
 import { lessonEnd } from './types'
 
 describe('toLesson', () => {
@@ -25,6 +30,13 @@ describe('toLesson', () => {
     expect(mapped.scheduledStart).toBe('2026-09-01T17:00:00Z')
     expect(mapped.durationMinutes).toBe(60)
     expect(mapped.status).toBe('SCHEDULED')
+  })
+
+  it('keeps the outcome the calendar shows', () => {
+    const mapped = toLesson(lessonSummaryResponse({ status: 'CANCELLED', chargeable: true }))
+
+    expect(mapped.status).toBe('CANCELLED')
+    expect(mapped.chargeable).toBe(true)
   })
 })
 
@@ -60,5 +72,25 @@ describe('toLessonDetails', () => {
     expect(mapped.meetingUrl).toBe('https://meet.example.com/abc')
     expect(mapped.price).toBe(25.5)
     expect(mapped.currency).toBe('EUR')
+  })
+})
+
+describe('toLessonParticipant', () => {
+  it('turns a missing photo into an optional field', () => {
+    expect(toLessonParticipant(lessonParticipantResponse()).photoUrl).toBeUndefined()
+  })
+
+  it('keeps the absence flags', () => {
+    const mapped = toLessonParticipant(
+      lessonParticipantResponse({ status: 'ABSENT', chargeable: false, notified: true }),
+    )
+
+    expect(mapped).toMatchObject({
+      tutorStudentId: UUID.rosterEntry,
+      fullName: 'John Doe',
+      status: 'ABSENT',
+      chargeable: false,
+      notified: true,
+    })
   })
 })

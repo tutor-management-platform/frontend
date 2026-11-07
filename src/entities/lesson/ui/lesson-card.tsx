@@ -42,6 +42,15 @@ export function LessonCard({
 }: LessonCardProps) {
   const { t } = useTranslation()
   const title = lesson.title ?? t('schedule.grid.noTitle')
+  const cancelled = lesson.status === 'CANCELLED'
+  const titleContent = (
+    <>
+      <span className={cn('truncate font-medium', cancelled && 'text-muted-foreground line-through')}>
+        {title}
+      </span>
+      {cancelled && <span className="sr-only">{`, ${t('schedule.grid.cancelled')}`}</span>}
+    </>
+  )
   const start = formatTime(lesson.scheduledStart, timezone, locale)
   const hue = lesson.workspaceId ? workspaceHue(lesson.workspaceId) : undefined
   const marker =
@@ -74,7 +83,7 @@ export function LessonCard({
           style={marker}
         />
         <span className="shrink-0 text-muted-foreground tabular-nums">{start}</span>
-        <span className="truncate font-medium">{title}</span>
+        {titleContent}
       </Root>
     )
   }
@@ -91,6 +100,7 @@ export function LessonCard({
       className={cn(
         'relative flex h-full min-w-0 overflow-hidden rounded-lg border bg-card pr-2 pl-2.5 text-xs shadow-xs',
         dense ? 'items-center gap-1' : 'flex-col gap-0.5 py-1',
+        cancelled && 'border-dashed bg-muted/40 shadow-none',
         interactiveClass,
         onOpen &&
           'justify-start transition-[background-color,scale] hover:bg-muted/60 active:scale-[0.98]',
@@ -102,7 +112,7 @@ export function LessonCard({
         className="absolute inset-y-1 left-1 w-0.5 rounded-full bg-primary"
         style={marker}
       />
-      <span className="min-w-0 truncate font-medium leading-tight">{title}</span>
+      <span className="flex min-w-0 items-center gap-1 leading-tight">{titleContent}</span>
       {dense ? (
         <span className="shrink-0 text-muted-foreground tabular-nums">{start}</span>
       ) : (
