@@ -70,7 +70,9 @@ export {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
   FieldSeparator,
+  FieldSet,
 } from './field'
 export { Input } from './input'
 export {
