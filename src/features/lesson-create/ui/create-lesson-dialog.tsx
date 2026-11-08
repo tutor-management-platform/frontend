@@ -54,6 +54,8 @@ interface CreateLessonDialogProps {
   initialDate?: string
   /** 'HH:mm' — set when the dialog opens from an empty grid slot. */
   initialTime?: string
+  /** Set when opened from a workspace page: the lesson goes there, the field is locked. */
+  workspaceId?: string
 }
 
 export function CreateLessonDialog({
@@ -62,6 +64,7 @@ export function CreateLessonDialog({
   timezone,
   initialDate,
   initialTime,
+  workspaceId,
 }: CreateLessonDialogProps) {
   const { t } = useTranslation()
   const locale = useUserLocale()
@@ -75,14 +78,14 @@ export function CreateLessonDialog({
       date: initialDate ?? localDateKey(new Date(), timezone),
       time: initialTime ?? '12:00',
       durationMinutes: 60 as number,
-      workspaceId: '',
+      workspaceId: workspaceId ?? '',
       title: '',
       description: '',
       meetingUrl: '',
       price: '',
       currency: 'EUR' as string,
     }),
-    [initialDate, initialTime, timezone],
+    [initialDate, initialTime, workspaceId, timezone],
   )
 
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
@@ -96,7 +99,7 @@ export function CreateLessonDialog({
       const meetingUrl = value.meetingUrl.trim()
       try {
         await createLesson.mutateAsync({
-          workspaceId: value.workspaceId || undefined,
+          workspaceId: workspaceId ?? (value.workspaceId || undefined),
           title: value.title.trim() || undefined,
           description: value.description.trim() || undefined,
           meetingUrl: meetingUrl || undefined,
@@ -234,6 +237,7 @@ export function CreateLessonDialog({
                       {t('schedule.create.fields.workspace')}
                     </FieldLabel>
                     <Select
+                      disabled={Boolean(workspaceId)}
                       value={field.state.value || NO_WORKSPACE}
                       onValueChange={(value) =>
                         field.handleChange(value === NO_WORKSPACE ? '' : String(value))

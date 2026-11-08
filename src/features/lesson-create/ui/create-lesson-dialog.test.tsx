@@ -6,7 +6,14 @@ import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import type { CreateLessonRequest } from '@/shared/api'
 import { server } from '@/test/mocks/server'
-import { integrationResponse, lessonResponse, meetingResponse, pageResponse } from '@/test/fixtures'
+import {
+  UUID,
+  integrationResponse,
+  lessonResponse,
+  meetingResponse,
+  pageResponse,
+  workspaceSummaryResponse,
+} from '@/test/fixtures'
 import { CreateLessonDialog } from './create-lesson-dialog'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
@@ -60,6 +67,26 @@ async function chooseGoogleMeet(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('CreateLessonDialog', () => {
+  it('locks the workspace it was opened from and sends it', async () => {
+    let body: CreateLessonRequest | undefined
+    server.use(
+      http.get('/api/workspaces', () =>
+        HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
+      ),
+      http.post('/api/lessons', async ({ request }) => {
+        body = (await request.json()) as CreateLessonRequest
+        return HttpResponse.json(lessonResponse(), { status: 201 })
+      }),
+    )
+    renderDialog({ workspaceId: UUID.workspace })
+
+    expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Workspace' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Create lesson' }))
+
+    await waitFor(() => expect(body?.workspaceId).toBe(UUID.workspace))
+  })
+
   it('sends the wall-clock time as a UTC instant', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
