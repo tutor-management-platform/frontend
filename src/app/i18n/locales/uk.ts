@@ -605,6 +605,7 @@ export const uk: typeof en = {
       },
       create: {
         trigger: 'Додати урок',
+        fromWorkspace: 'Запланувати урок',
         title: 'Новий урок',
         description: 'Час вводиться у вашому часовому поясі ({{timezone}}).',
         fields: {

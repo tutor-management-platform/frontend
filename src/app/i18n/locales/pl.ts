@@ -609,6 +609,7 @@ export const pl: typeof en = {
       },
       create: {
         trigger: 'Dodaj lekcję',
+        fromWorkspace: 'Zaplanuj lekcję',
         title: 'Nowa lekcja',
         description: 'Godzinę podajesz w swojej strefie czasowej ({{timezone}}).',
         fields: {

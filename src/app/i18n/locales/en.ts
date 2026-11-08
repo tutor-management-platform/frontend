@@ -603,6 +603,7 @@ export const en = {
       },
       create: {
         trigger: 'Add lesson',
+        fromWorkspace: 'Schedule lesson',
         title: 'New lesson',
         description: 'Time is entered in your timezone ({{timezone}}).',
         fields: {

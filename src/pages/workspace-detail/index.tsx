@@ -8,6 +8,7 @@ import { ArrowLeftIcon, BanknoteIcon, FolderXIcon, RefreshCwIcon } from 'lucide-
 import { useTranslation } from 'react-i18next'
 import type { HomeworkStatus } from '@/entities/homework'
 import { workspaceQueryOptions, WorkspaceStatusPill } from '@/entities/workspace'
+import { ScheduleLessonButton } from '@/features/lesson-create'
 import { EditWorkspaceDialog } from '@/features/workspace-edit'
 import { WorkspaceArchiveActions } from '@/features/workspace-archive'
 import { isNotFoundError } from '@/shared/api'
@@ -138,7 +139,8 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
           </p>
         </div>
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {workspace.status === 'ACTIVE' && <ScheduleLessonButton workspaceId={workspace.id} />}
           <EditWorkspaceDialog workspace={workspace} />
           <WorkspaceArchiveActions workspace={workspace} />
         </div>
