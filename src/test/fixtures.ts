@@ -11,6 +11,7 @@ import type {
   PageResponseMaterialSummaryResponse,
   PageResponseWorkspaceMaterialResponse,
   WorkspaceMaterialResponse,
+  WorkspaceMemberResponse,
   StudentResponse,
   UserResponse,
   WorkspaceResponse,
@@ -39,6 +40,9 @@ export const UUID = {
   homework: '16161616-1616-4161-8161-161616161616',
   homeworkFile: '17171717-1717-4171-8171-171717171717',
   homeworkLink: '18181818-1818-4181-8181-181818181818',
+  membership: '19191919-1919-4191-8191-191919191919',
+  otherRosterEntry: '1a1a1a1a-1a1a-41a1-81a1-1a1a1a1a1a1a',
+  otherStudent: '1b1b1b1b-1b1b-41b1-81b1-1b1b1b1b1b1b',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -284,6 +288,20 @@ export function integrationResponse(
     connected: true,
     accountEmail: 'ann@gmail.com',
     permissions: [{ permission: 'MEET', enabled: true }],
+    ...overrides,
+  }
+}
+
+export function workspaceMemberResponse(
+  overrides: Partial<WorkspaceMemberResponse> = {},
+): WorkspaceMemberResponse {
+  return {
+    id: UUID.membership,
+    tutorStudentId: UUID.rosterEntry,
+    studentId: UUID.student,
+    fullName: 'Ivan Student',
+    email: 'ivan@example.com',
+    addedAt: '2026-07-03T10:00:00Z',
     ...overrides,
   }
 }

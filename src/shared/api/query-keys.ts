@@ -10,10 +10,12 @@ export const queryKeys = {
     all: ['workspaces'] as const,
     list: (status?: string) => ['workspaces', { status: status ?? null }] as const,
     detail: (id: string) => ['workspaces', id] as const,
+    members: (id: string) => ['workspaces', id, 'members'] as const,
   },
   students: {
     all: ['students'] as const,
     list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
+    active: ['students', 'active'] as const,
     detail: (id: string) => ['students', id] as const,
   },
   homework: {

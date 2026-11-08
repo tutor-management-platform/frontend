@@ -17,6 +17,12 @@ export function isConflictError(error: unknown): boolean {
   return isAxiosError(error) && error.response?.status === 409
 }
 
+// The backend's own message, for the few errors a screen tells apart by it.
+export function apiErrorMessage(error: unknown): string | undefined {
+  if (!isAxiosError(error)) return undefined
+  return (error.response?.data as { message?: string } | undefined)?.message
+}
+
 export function handleApiError(error: unknown): void {
   if (!isAxiosError(error)) {
     toast.error(FALLBACK_MESSAGE)
