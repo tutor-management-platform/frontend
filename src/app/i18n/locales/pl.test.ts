@@ -20,4 +20,12 @@ describe('Polish plurals', () => {
       '12 plików',
     ])
   })
+
+  it('counts the students of a workspace', () => {
+    expect([1, 3, 5].map((count) => t('workspaceMembers.count', { count }))).toEqual([
+      '1 uczeń',
+      '3 uczniowie',
+      '5 uczniów',
+    ])
+  })
 })

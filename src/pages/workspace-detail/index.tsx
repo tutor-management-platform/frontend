@@ -25,8 +25,9 @@ import {
 } from '@/shared/ui'
 import { HomeworksPanel } from '@/widgets/homeworks'
 import { WorkspaceMaterialsPanel } from '@/widgets/workspace-materials'
+import { WorkspaceMembersPanel } from '@/widgets/workspace-members'
 
-const TABS = ['overview', 'materials', 'homework'] as const
+const TABS = ['overview', 'members', 'materials', 'homework'] as const
 
 type WorkspaceTab = (typeof TABS)[number]
 
@@ -197,6 +198,11 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
                 </div>
               </ValueWell>
             </div>
+          </TabPanel>
+
+          {/* Members tab */}
+          <TabPanel value="members">
+            <WorkspaceMembersPanel workspaceId={workspaceId} />
           </TabPanel>
 
           {/* Materials tab */}
