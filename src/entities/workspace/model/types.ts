@@ -22,3 +22,13 @@ export interface Workspace {
   createdAt: string
   updatedAt: string
 }
+
+// A student in the workspace (GET /api/workspaces/{id}/students). `tutorStudentId`
+// is the roster entry the membership points at; the remove call takes it.
+export interface WorkspaceMember {
+  tutorStudentId: string
+  studentId: string
+  fullName: string
+  email: string
+  addedAt: string
+}

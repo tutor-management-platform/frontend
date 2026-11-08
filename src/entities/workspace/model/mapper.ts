@@ -1,6 +1,10 @@
-import type { WorkspaceResponse, WorkspaceSummaryResponse } from '@/shared/api'
+import type {
+  WorkspaceMemberResponse,
+  WorkspaceResponse,
+  WorkspaceSummaryResponse,
+} from '@/shared/api'
 import { toAmount } from '@/shared/lib'
-import type { Workspace, WorkspaceSummary } from './types'
+import type { Workspace, WorkspaceMember, WorkspaceSummary } from './types'
 
 // wire → domain boundary. If the backend contract drifts, the regenerated
 // DTOs change and these functions fail to compile — one place to fix,
@@ -27,5 +31,15 @@ export function toWorkspace(dto: WorkspaceResponse): Workspace {
     status: dto.status,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
+  }
+}
+
+export function toWorkspaceMember(dto: WorkspaceMemberResponse): WorkspaceMember {
+  return {
+    tutorStudentId: dto.tutorStudentId,
+    studentId: dto.studentId,
+    fullName: dto.fullName,
+    email: dto.email,
+    addedAt: dto.addedAt,
   }
 }

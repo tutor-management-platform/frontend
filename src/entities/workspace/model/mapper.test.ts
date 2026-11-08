@@ -1,5 +1,6 @@
 import type { WorkspaceResponse, WorkspaceSummaryResponse } from '@/shared/api'
-import { toWorkspace, toWorkspaceSummary } from './mapper'
+import { UUID, workspaceMemberResponse } from '@/test/fixtures'
+import { toWorkspace, toWorkspaceMember, toWorkspaceSummary } from './mapper'
 
 const validSummary: WorkspaceSummaryResponse = {
   id: 'w1',
@@ -62,5 +63,17 @@ describe('toWorkspace', () => {
     expect(() => toWorkspace({ ...validResponse, lessonPrice: 'free' })).toThrow(
       /expected a decimal string/,
     )
+  })
+})
+
+describe('toWorkspaceMember', () => {
+  it('keeps the roster entry the membership points at', () => {
+    expect(toWorkspaceMember(workspaceMemberResponse())).toEqual({
+      tutorStudentId: UUID.rosterEntry,
+      studentId: UUID.student,
+      fullName: 'Ivan Student',
+      email: 'ivan@example.com',
+      addedAt: '2026-07-03T10:00:00Z',
+    })
   })
 })
