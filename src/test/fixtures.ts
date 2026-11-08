@@ -2,6 +2,7 @@ import type {
   HomeworkAttachmentResponse,
   HomeworkResponse,
   IntegrationResponse,
+  LessonParticipantResponse,
   LessonResponse,
   LessonSummaryResponse,
   MaterialCategoryResponse,
@@ -121,6 +122,7 @@ export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonR
     scheduledStart: '2026-09-01T17:00:00Z',
     durationMinutes: 60,
     status: 'SCHEDULED',
+    chargeable: false,
     price: null,
     currency: null,
     createdAt: '2026-08-16T10:00:00Z',
@@ -139,6 +141,22 @@ export function lessonSummaryResponse(
     scheduledStart: '2026-09-01T17:00:00Z',
     durationMinutes: 60,
     status: 'SCHEDULED',
+    chargeable: false,
+    ...overrides,
+  }
+}
+
+export function lessonParticipantResponse(
+  overrides: Partial<LessonParticipantResponse> = {},
+): LessonParticipantResponse {
+  return {
+    tutorStudentId: UUID.rosterEntry,
+    studentId: UUID.student,
+    fullName: 'John Doe',
+    photoUrl: null,
+    status: 'ATTENDED',
+    chargeable: true,
+    notified: false,
     ...overrides,
   }
 }

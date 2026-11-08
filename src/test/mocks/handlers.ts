@@ -19,6 +19,7 @@ export const handlers = [
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.post('*/api/lessons/meetings', () => HttpResponse.json(meetingResponse())),
+  http.get('*/api/lessons/:lessonId/attendance', () => HttpResponse.json([])),
   http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
   http.post('*/api/materials', () =>
     HttpResponse.json(

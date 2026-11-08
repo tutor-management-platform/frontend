@@ -43,6 +43,7 @@ import { useUserLocale } from '@/entities/user'
 import { useMeetEnabled } from '@/entities/integration'
 import { WorkspacePriceHint, useCreateLesson } from '@/features/lesson-create'
 import { lessonChanges, lessonFormValues, useUpdateLesson } from '@/features/lesson-edit'
+import { LessonStatusMenu } from '@/features/lesson-status'
 import type { LessonDraft } from '../model/draft'
 
 const NO_WORKSPACE = 'none'
@@ -231,6 +232,7 @@ function EditLessonForm({
       }
       submitLabel={t('schedule.quick.save')}
       pending={updateLesson.isPending}
+      chips={<LessonStatusMenu lesson={lesson} />}
       aside={
         <Button
           type="button"
@@ -277,6 +279,7 @@ function QuickLessonForm({
   submitLabel,
   pending,
   aside,
+  chips,
   onMeeting,
   onSubmit,
 }: Omit<FormHostProps, 'seed'> & {
@@ -285,6 +288,8 @@ function QuickLessonForm({
   submitLabel: string
   pending: boolean
   aside?: ReactNode
+  /** Extra chips after the workspace one; they act on the saved lesson right away. */
+  chips?: ReactNode
   /** Called once a generated meeting link is in the field. */
   onMeeting?: (meeting: MeetingResponse) => Promise<void>
   onSubmit: (
@@ -475,6 +480,7 @@ function QuickLessonForm({
             </DropdownMenu>
           )}
         </form.Field>
+        {chips}
       </div>
 
       <form.Subscribe

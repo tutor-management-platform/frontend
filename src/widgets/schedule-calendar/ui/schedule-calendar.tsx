@@ -7,9 +7,11 @@ import { lessonsQueryOptions } from '@/entities/lesson'
 import type { Lesson } from '@/entities/lesson'
 import { useSession } from '@/entities/user'
 import { useWorkspaces } from '@/entities/workspace'
+import { LessonParticipants } from '@/features/lesson-attendance'
 import { DeleteLessonDialog } from '@/features/lesson-delete'
 import { LessonDetailsSheet } from '@/features/lesson-details'
 import { EditLessonDialog } from '@/features/lesson-edit'
+import { LessonStatusActions } from '@/features/lesson-status'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
 import { DataSwap, dataState, useEntranceVariants, wallClockToInstant } from '@/shared/lib'
@@ -352,6 +354,10 @@ export function ScheduleCalendar() {
         timezone={state.timezone}
         locale={state.locale}
         onClose={() => state.setLessonId(undefined)}
+        statusActions={(lesson) => (
+          <LessonStatusActions lesson={lesson} timezone={state.timezone} locale={state.locale} />
+        )}
+        sections={(lesson) => <LessonParticipants lesson={lesson} />}
         actions={(lesson) => (
           <>
             <DeleteLessonDialog

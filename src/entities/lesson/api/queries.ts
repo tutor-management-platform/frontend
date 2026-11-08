@@ -1,19 +1,21 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import {
   getLesson as getLessonRequest,
+  getLessonAttendance as getLessonAttendanceRequest,
   getLessons as getLessonsRequest,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
-import { toLesson, toLessonDetails } from '../model/mapper'
+import { toLesson, toLessonDetails, toLessonParticipant } from '../model/mapper'
+import type { LessonStatus } from '../model/types'
 
 export interface LessonsFilter {
   /** UTC ISO, inclusive. */
   from: string
   /** UTC ISO, exclusive. */
   to: string
-  /** Plumbed through for when the backend grows more statuses; no UI yet. */
-  status?: 'SCHEDULED'
+  /** Filters by the reported status; no UI yet. */
+  status?: LessonStatus
   workspaceId?: string
 }
 
@@ -57,4 +59,24 @@ export function lessonQueryOptions(id: string) {
 
 export function useLesson(id: string) {
   return useQuery(lessonQueryOptions(id))
+}
+
+// The participants block renders its own error state, so the toast is skipped.
+export function lessonAttendanceQueryOptions(lessonId: string) {
+  return queryOptions({
+    queryKey: queryKeys.lessons.attendance(lessonId),
+    queryFn: async () => {
+      const { data } = await getLessonAttendanceRequest({
+        path: { lesson_id: lessonId },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
+      return data.map(toLessonParticipant)
+    },
+    staleTime: 30_000,
+  })
+}
+
+export function useLessonAttendance(lessonId: string) {
+  return useQuery(lessonAttendanceQueryOptions(lessonId))
 }
