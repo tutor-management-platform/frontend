@@ -142,12 +142,12 @@ describe('AddMemberDialog', () => {
     expect(added).toEqual([])
   })
 
-  it('rejects an address that is not an email', async () => {
+  it.each(['nobody', 'nobody@@example.com'])('rejects %s as an email', async (email) => {
     serveRoster()
     await openDialog()
     await screen.findByText('Ann Smith')
 
-    await submitEmail('nobody')
+    await submitEmail(email)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid email.')
   })

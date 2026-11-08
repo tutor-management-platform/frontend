@@ -38,7 +38,7 @@ import {
 import { useAddRosterStudent, useAddStudentByEmail } from '../api/mutations'
 import { failureOf } from '../model/errors'
 
-const EMAIL = /^\S+@\S+\.\S+$/
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 interface AddMemberDialogProps {
   workspaceId: string
