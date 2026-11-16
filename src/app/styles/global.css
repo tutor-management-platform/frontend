@@ -41,6 +41,7 @@
   --popover-foreground: oklch(0.155 0.004 85);
   --primary: oklch(0.546 0.19 262);
   --primary: oklch(from var(--brand) 0.546 c h);
+  --primary-solid: var(--primary);
   --primary-foreground: oklch(0.985 0.002 262);
   --secondary: oklch(0.967 0.004 85);
   --secondary-foreground: oklch(0.205 0.004 85);
@@ -49,7 +50,8 @@
   --accent: oklch(0.955 0.005 85);
   --accent-foreground: oklch(0.205 0.004 85);
   --destructive: oklch(0.577 0.245 27.325);
-  --success: oklch(0.578 0.148 152);
+  --success: oklch(0.52 0.148 152);
+  --warning: oklch(0.55 0.13 75);
   --file-pdf: oklch(0.577 0.21 27);
   --file-document: oklch(0.53 0.16 255);
   --file-spreadsheet: oklch(0.55 0.15 150);
@@ -122,6 +124,7 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-file-pdf: var(--file-pdf);
   --color-file-document: var(--file-document);
   --color-file-spreadsheet: var(--file-spreadsheet);
@@ -147,6 +150,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-solid: var(--primary-solid);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -182,6 +186,8 @@
   --popover-foreground: oklch(0.985 0.002 262);
   --primary: oklch(0.628 0.21 262);
   --primary: oklch(from var(--brand) 0.628 c h);
+  --primary-solid: oklch(0.56 0.21 262);
+  --primary-solid: oklch(from var(--brand) 0.56 c h);
   --primary-foreground: oklch(0.985 0.002 262);
   --secondary: oklch(0.27 0.005 262);
   --secondary-foreground: oklch(0.985 0.002 262);
@@ -191,6 +197,7 @@
   --accent-foreground: oklch(0.985 0.002 262);
   --destructive: oklch(0.704 0.191 22.216);
   --success: oklch(0.72 0.17 152);
+  --warning: oklch(0.78 0.13 85);
   --file-pdf: oklch(0.7 0.19 27);
   --file-document: oklch(0.7 0.15 255);
   --file-spreadsheet: oklch(0.72 0.16 150);
