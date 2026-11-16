@@ -1,4 +1,5 @@
 import type {
+  BalanceResponse,
   HomeworkAttachmentResponse,
   HomeworkResponse,
   IntegrationResponse,
@@ -11,6 +12,7 @@ import type {
   MeetingResponse,
   PageResponseMaterialSummaryResponse,
   PageResponseWorkspaceMaterialResponse,
+  PaymentResponse,
   WorkspaceMaterialResponse,
   WorkspaceMemberResponse,
   StudentResponse,
@@ -44,6 +46,7 @@ export const UUID = {
   membership: '19191919-1919-4191-8191-191919191919',
   otherRosterEntry: '1a1a1a1a-1a1a-41a1-81a1-1a1a1a1a1a1a',
   otherStudent: '1b1b1b1b-1b1b-41b1-81b1-1b1b1b1b1b1b',
+  payment: '1c1c1c1c-1c1c-41c1-81c1-1c1c1c1c1c1c',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -320,6 +323,33 @@ export function workspaceMemberResponse(
     fullName: 'Ivan Student',
     email: 'ivan@example.com',
     addedAt: '2026-07-03T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function paymentResponse(overrides: Partial<PaymentResponse> = {}): PaymentResponse {
+  return {
+    id: UUID.payment,
+    tutorStudentId: UUID.rosterEntry,
+    amount: '200.00',
+    currency: 'PLN',
+    method: 'CASH',
+    paidOn: '2026-11-05',
+    note: null,
+    createdAt: '2026-11-05T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function balanceResponse(overrides: Partial<BalanceResponse> = {}): BalanceResponse {
+  return {
+    tutorStudentId: UUID.rosterEntry,
+    currency: 'PLN',
+    charged: '270.00',
+    paid: '200.00',
+    balance: '-70.00',
+    lastChargedOn: '2026-11-13',
+    lastPaidOn: '2026-11-05',
     ...overrides,
   }
 }

@@ -13,4 +13,6 @@ export interface User {
   /** BCP-47 tag — language, time format and first day of week. Not a timezone. */
   locale: string
   isActive: boolean
+  /** ISO instant the account was created. */
+  createdAt: string
 }

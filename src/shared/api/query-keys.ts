@@ -16,6 +16,7 @@ export const queryKeys = {
     all: ['students'] as const,
     list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
     active: ['students', 'active'] as const,
+    roster: ['students', 'roster'] as const,
     detail: (id: string) => ['students', id] as const,
   },
   homework: {
@@ -39,6 +40,13 @@ export const queryKeys = {
     byWorkspace: (workspaceId: string) => ['workspace-materials', workspaceId] as const,
     list: (workspaceId: string, page?: number) =>
       ['workspace-materials', workspaceId, { page: page ?? 0 }] as const,
+  },
+  payments: {
+    all: ['payments'] as const,
+    month: (month: string) => ['payments', { month }] as const,
+  },
+  balances: {
+    all: ['balances'] as const,
   },
   lessons: {
     all: ['lessons'] as const,

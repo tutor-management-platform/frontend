@@ -7,6 +7,10 @@ const FALLBACK_MESSAGE = 'An unexpected error occurred'
 // this user" — route loaders convert these to a not-found page. Every other
 // failure (500, network, timeout) must stay distinguishable so it isn't
 // mislabelled as "not found".
+export function isApiError(error: unknown): boolean {
+  return isAxiosError(error)
+}
+
 export function isNotFoundError(error: unknown): boolean {
   if (!isAxiosError(error)) return false
   const status = error.response?.status

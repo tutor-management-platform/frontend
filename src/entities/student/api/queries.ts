@@ -70,3 +70,26 @@ export function activeRosterQueryOptions() {
 export function useActiveRoster(enabled: boolean) {
   return useQuery({ ...activeRosterQueryOptions(), enabled })
 }
+
+// Active and archived students alike: payments and balances outlive archiving.
+export function rosterQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.students.roster,
+    queryFn: async () => {
+      const students: RosterStudent[] = []
+      for (let page = 0; ; page += 1) {
+        const { data } = await getStudents({
+          query: { page, size: 100 },
+          throwOnError: true,
+          ...skipErrorToast,
+        })
+        students.push(...(data.content ?? []).map(toRosterStudent))
+        if (page + 1 >= (data.totalPages ?? 0)) return students
+      }
+    },
+  })
+}
+
+export function useRoster() {
+  return useQuery(rosterQueryOptions())
+}

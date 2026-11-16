@@ -5,7 +5,7 @@ export type { DataState } from './data-state'
 export { formatFileSize } from './file-size'
 export { initialsOf } from './initials'
 export { titleFromFileName } from './file-name'
-export { toAmount } from './money'
+export { formatMoney, toAmount } from './money'
 export {
   deviceTimezone,
   firstDayOfWeek,
