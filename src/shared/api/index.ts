@@ -3,6 +3,7 @@ export { sessionEvents, SESSION_EXPIRED, emitSessionExpired } from './session-ev
 export {
   apiErrorMessage,
   handleApiError,
+  isApiError,
   isConflictError,
   isNotFoundError,
 } from './error-handler'
