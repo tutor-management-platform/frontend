@@ -10,3 +10,18 @@ export function toAmount(value: string | null | undefined): number | undefined {
   }
   return amount
 }
+
+// Always the symbol (zł, €, ₴): locales otherwise mix codes and symbols on one screen.
+export function formatMoney(
+  amount: number,
+  currency: string,
+  locale: string,
+  options: Intl.NumberFormatOptions = {},
+): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    ...options,
+  }).format(amount)
+}
