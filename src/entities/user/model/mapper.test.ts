@@ -28,6 +28,7 @@ describe('toUser', () => {
       timezone: 'Europe/Kyiv',
       locale: 'uk',
       isActive: true,
+      createdAt: '2026-07-01T10:00:00Z',
     })
   })
 
