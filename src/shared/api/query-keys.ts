@@ -16,6 +16,7 @@ export const queryKeys = {
     all: ['students'] as const,
     list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
     active: ['students', 'active'] as const,
+    roster: ['students', 'roster'] as const,
     detail: (id: string) => ['students', id] as const,
   },
   homework: {
