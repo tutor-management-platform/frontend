@@ -41,6 +41,13 @@ export const queryKeys = {
     list: (workspaceId: string, page?: number) =>
       ['workspace-materials', workspaceId, { page: page ?? 0 }] as const,
   },
+  payments: {
+    all: ['payments'] as const,
+    month: (month: string) => ['payments', { month }] as const,
+  },
+  balances: {
+    all: ['balances'] as const,
+  },
   lessons: {
     all: ['lessons'] as const,
     // The visible window is part of the key: navigating back to an already
