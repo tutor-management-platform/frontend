@@ -17,6 +17,15 @@ export interface Payment {
   createdAt: string
 }
 
+// One calendar month ('YYYY-MM') in one currency: what lessons charged and
+// what payments brought in. Months without money are zeros, not gaps.
+export interface MonthlyFigure {
+  month: string
+  currency: string
+  earned: number
+  received: number
+}
+
 // One row per student and currency. Positive = prepaid, negative = debt.
 export interface Balance {
   tutorStudentId: string

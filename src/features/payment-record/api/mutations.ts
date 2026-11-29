@@ -9,7 +9,7 @@ export function useRecordPayment() {
     onSuccess: async () => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.payments.all }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.balances.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
       ])
     },
   })

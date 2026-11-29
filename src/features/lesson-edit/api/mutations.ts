@@ -10,7 +10,8 @@ import {
 
 // The dialog owns success UX (toast + close); errors are toasted once here.
 // A lesson deleted elsewhere is refetched so the details sheet shows its
-// not-found state instead of the stale lesson.
+// not-found state instead of the stale lesson. Price and time decide what a
+// lesson earns and in which month, so finances refresh too.
 export function useUpdateLesson(lessonId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -22,7 +23,10 @@ export function useUpdateLesson(lessonId: string) {
         ...skipErrorToast,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
+      ])
     },
     onError: (error) => {
       handleApiError(error)

@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { getBalances, getPayments, queryKeys, skipErrorToast } from '@/shared/api'
+import { getBalances, getMonthlyFigures, getPayments, queryKeys, skipErrorToast } from '@/shared/api'
 import type { Payment } from '../model/types'
-import { toBalance, toPayment } from '../model/mapper'
+import { toBalance, toMonthlyFigure, toPayment } from '../model/mapper'
 import { monthRange } from '../model/month'
 
 // One calendar month ('YYYY-MM') of payments, newest first, every page of it:
@@ -40,7 +40,7 @@ export function useMonthPayments(month: string) {
 
 export function balancesQueryOptions() {
   return queryOptions({
-    queryKey: queryKeys.balances.all,
+    queryKey: queryKeys.finance.balances,
     queryFn: async () => {
       const { data } = await getBalances({ throwOnError: true, ...skipErrorToast })
       return data.map(toBalance)
@@ -50,4 +50,19 @@ export function balancesQueryOptions() {
 
 export function useBalances() {
   return useQuery(balancesQueryOptions())
+}
+
+// The last twelve months, oldest first, ending with the tutor's current month.
+export function monthlyFiguresQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.finance.monthly,
+    queryFn: async () => {
+      const { data } = await getMonthlyFigures({ query: { months: 12 }, throwOnError: true, ...skipErrorToast })
+      return data.map(toMonthlyFigure)
+    },
+  })
+}
+
+export function useMonthlyFigures() {
+  return useQuery(monthlyFiguresQueryOptions())
 }

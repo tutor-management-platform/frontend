@@ -13,6 +13,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import {
   balanceResponse,
+  monthlyFigureResponse,
   pageResponse,
   paymentResponse,
   studentResponse,
@@ -24,15 +25,21 @@ import { FinancesPage } from './index'
 function renderFinances({
   balances = [balanceResponse()],
   payments = [paymentResponse({ note: 'For November' })],
+  figures = [monthlyFigureResponse({ month: '2026-10-01', earned: '180.00', received: '0' }), monthlyFigureResponse()],
+  figureFailures = 0,
   pageSize,
 }: {
   balances?: ReturnType<typeof balanceResponse>[]
   payments?: ReturnType<typeof paymentResponse>[]
+  figures?: ReturnType<typeof monthlyFigureResponse>[]
+  // How many /finance/monthly requests fail before it answers.
+  figureFailures?: number
   pageSize?: number
 } = {}) {
   const deleted: string[] = []
   const requests: URLSearchParams[] = []
   const recorded: unknown[] = []
+  let failures = figureFailures
 
   server.use(
     http.get('*/api/users/me', () =>
@@ -42,6 +49,9 @@ function renderFinances({
       HttpResponse.json(pageResponse([studentResponse({ fullName: 'Marta Lis' })])),
     ),
     http.get('*/api/balances', () => HttpResponse.json(balances)),
+    http.get('*/api/finance/monthly', () =>
+      failures-- > 0 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(figures),
+    ),
     http.get('*/api/payments', ({ request }) => {
       const query = new URL(request.url).searchParams
       requests.push(query)
@@ -218,6 +228,77 @@ describe('FinancesPage', () => {
     expect(await screen.findByText('No payments in November')).toBeInTheDocument()
     expect(screen.getByText('Nothing yet')).toBeInTheDocument()
     expect(screen.getByText('No balances yet')).toBeInTheDocument()
+  })
+
+  it('compares what lessons earned with what came in, month by month', async () => {
+    renderFinances()
+
+    const table = await screen.findByRole('table', { name: 'Earned and received by month' })
+    const november = within(table).getByRole('row', { name: /November 2026/ })
+    expect(within(november).getByText(/^zł\s?270\.00$/)).toBeInTheDocument()
+    expect(within(november).getByText(/^zł\s?200\.00$/)).toBeInTheDocument()
+    const october = within(table).getByRole('row', { name: /October 2026/ })
+    expect(within(october).getByText(/^zł\s?180\.00$/)).toBeInTheDocument()
+  })
+
+  it('splits the month it shows by payment method', async () => {
+    renderFinances({
+      payments: [
+        paymentResponse({ method: 'CASH', amount: '120.00' }),
+        paymentResponse({ id: UUID.otherStudent, method: 'CARD', amount: '80.00' }),
+      ],
+    })
+
+    await screen.findByRole('heading', { name: 'Earned and received' })
+    const card = region('Earned and received')
+    expect(await within(card).findByText('Received by method')).toBeInTheDocument()
+    const cash = within(card).getByRole('progressbar', { name: 'Cash' })
+    expect(cash).toHaveAttribute('aria-valuenow', '60')
+    expect(within(card).getByRole('progressbar', { name: 'Card' })).toHaveAttribute('aria-valuenow', '40')
+  })
+
+  it('switches currency only when the figures hold more than one', async () => {
+    const user = userEvent.setup()
+    renderFinances({
+      figures: [monthlyFigureResponse(), monthlyFigureResponse({ currency: 'EUR', earned: '20.00', received: '0' })],
+    })
+
+    const currency = await screen.findByRole('group', { name: 'Currency' })
+    await user.click(within(currency).getByRole('button', { name: 'EUR' }))
+
+    const table = screen.getByRole('table', { name: 'Earned and received by month' })
+    const november = within(table).getByRole('row', { name: /November 2026/ })
+    expect(within(november).getByText(/^€\s?20\.00$/)).toBeInTheDocument()
+  })
+
+  it('shows no currency switch for a single currency', async () => {
+    renderFinances()
+
+    await screen.findByRole('table', { name: 'Earned and received by month' })
+    expect(screen.queryByRole('group', { name: 'Currency' })).not.toBeInTheDocument()
+  })
+
+  it('says when there is nothing to chart yet', async () => {
+    renderFinances({ figures: [] })
+
+    await screen.findByRole('heading', { name: 'Earned and received' })
+    const card = region('Earned and received')
+    expect(await within(card).findByText('Nothing to chart yet')).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Earned and received by month' })).not.toBeInTheDocument()
+  })
+
+  it('offers a retry when the figures fail to load', async () => {
+    const user = userEvent.setup()
+    renderFinances({ figureFailures: 1 })
+
+    await screen.findByRole('heading', { name: 'Earned and received' })
+    const card = region('Earned and received')
+    const alert = await within(card).findByRole('alert')
+    expect(alert).toHaveTextContent('Could not load the data')
+
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('table', { name: 'Earned and received by month' })).toBeInTheDocument()
   })
 
   it('deletes a payment after confirmation', async () => {

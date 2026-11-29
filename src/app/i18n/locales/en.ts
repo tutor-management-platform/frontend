@@ -847,6 +847,21 @@ export const en = {
           description: 'Record a payment or look at another month.',
         },
       },
+      trend: {
+        title: 'Earned and received',
+        description: 'Last 12 months',
+        earned: 'Earned',
+        received: 'Received',
+        currency: 'Currency',
+        byMethod: 'Received by method',
+        noPayments: 'No payments this month',
+        table: 'Earned and received by month',
+        month: 'Month',
+        empty: {
+          title: 'Nothing to chart yet',
+          description: 'Lessons you hold and payments you record will show up here month by month.',
+        },
+      },
       delete: {
         title: 'Delete this payment?',
         description: 'The payment {{summary}} will be removed and the balance recalculated.',

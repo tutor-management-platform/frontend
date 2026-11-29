@@ -10,6 +10,7 @@ import type {
   MaterialResponse,
   MaterialSummaryResponse,
   MeetingResponse,
+  MonthlyFigureResponse,
   PageResponseMaterialSummaryResponse,
   PageResponseWorkspaceMaterialResponse,
   PaymentResponse,
@@ -350,6 +351,16 @@ export function balanceResponse(overrides: Partial<BalanceResponse> = {}): Balan
     balance: '-70.00',
     lastChargedOn: '2026-11-13',
     lastPaidOn: '2026-11-05',
+    ...overrides,
+  }
+}
+
+export function monthlyFigureResponse(overrides: Partial<MonthlyFigureResponse> = {}): MonthlyFigureResponse {
+  return {
+    month: '2026-11-01',
+    currency: 'PLN',
+    earned: '270.00',
+    received: '200.00',
     ...overrides,
   }
 }

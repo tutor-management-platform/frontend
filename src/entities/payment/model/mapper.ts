@@ -1,6 +1,6 @@
-import type { BalanceResponse, PaymentResponse } from '@/shared/api'
+import type { BalanceResponse, MonthlyFigureResponse, PaymentResponse } from '@/shared/api'
 import { toAmount } from '@/shared/lib'
-import type { Balance, Payment } from './types'
+import type { Balance, MonthlyFigure, Payment } from './types'
 
 export function toPayment(dto: PaymentResponse): Payment {
   return {
@@ -24,5 +24,14 @@ export function toBalance(dto: BalanceResponse): Balance {
     balance: toAmount(dto.balance) ?? 0,
     lastChargedOn: dto.lastChargedOn ?? undefined,
     lastPaidOn: dto.lastPaidOn ?? undefined,
+  }
+}
+
+export function toMonthlyFigure(dto: MonthlyFigureResponse): MonthlyFigure {
+  return {
+    month: dto.month.slice(0, 7),
+    currency: dto.currency,
+    earned: toAmount(dto.earned) ?? 0,
+    received: toAmount(dto.received) ?? 0,
   }
 }

@@ -18,6 +18,7 @@ import { useRoster } from '@/entities/student'
 import { useTimezone, useUserLocale } from '@/entities/user'
 import { CURRENCIES } from '@/entities/workspace'
 import { isApiError } from '@/shared/api'
+import { ACCOUNT_CURRENCY } from '@/shared/config'
 import { formatMoney, localDateKey } from '@/shared/lib'
 import {
   Button,
@@ -46,8 +47,6 @@ import {
 } from '@/shared/ui'
 import { useRecordPayment } from '../api/mutations'
 
-// The account currency comes from the tutor profile once LMN-137 exposes it.
-const ACCOUNT_CURRENCY = 'PLN'
 const AMOUNT_PATTERN = /^\d+([.,]\d{1,2})?$/
 
 export interface RecordPaymentPrefill {
