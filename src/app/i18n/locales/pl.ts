@@ -854,6 +854,21 @@ export const pl: typeof en = {
           description: 'Zapisz płatność lub wybierz inny miesiąc.',
         },
       },
+      trend: {
+        title: 'Zarobione i otrzymane',
+        description: 'Ostatnie 12 miesięcy',
+        earned: 'Zarobione',
+        received: 'Otrzymane',
+        currency: 'Waluta',
+        byMethod: 'Otrzymane według metody',
+        noPayments: 'Brak płatności w tym miesiącu',
+        table: 'Zarobione i otrzymane według miesięcy',
+        month: 'Miesiąc',
+        empty: {
+          title: 'Na razie nie ma czego pokazać',
+          description: 'Przeprowadzone lekcje i zapisane płatności pojawią się tutaj miesiąc po miesiącu.',
+        },
+      },
       delete: {
         title: 'Usunąć tę płatność?',
         description: 'Płatność {{summary}} zostanie usunięta, a saldo przeliczone.',

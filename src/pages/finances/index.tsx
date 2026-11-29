@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react'
-import type { LucideIcon } from 'lucide-react'
-import type { Variants } from 'framer-motion'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import {
-  BanknoteIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CreditCardIcon,
-  LandmarkIcon,
   PlusIcon,
   ReceiptTextIcon,
-  RefreshCwIcon,
   Trash2Icon,
   WalletIcon,
 } from 'lucide-react'
-import type { Payment, PaymentMethod, StudentBalance } from '@/entities/payment'
+import type { Payment, StudentBalance } from '@/entities/payment'
 import { groupByStudent, owedTotals, shiftMonth, useBalances, useMonthPayments } from '@/entities/payment'
 import type { RosterStudent } from '@/entities/student'
 import { useRoster } from '@/entities/student'
@@ -53,12 +47,9 @@ import {
   Skeleton,
   Spinner,
 } from '@/shared/ui'
-
-const METHOD_ICONS: Record<PaymentMethod, LucideIcon> = {
-  CASH: BanknoteIcon,
-  CARD: CreditCardIcon,
-  BANK_TRANSFER: LandmarkIcon,
-}
+import { METHOD_ICONS, formatMonth, useMonthSlide } from './lib'
+import { EarningsCard } from './ui/earnings-card'
+import { LoadError } from './ui/load-error'
 
 type StudentLookup = (id: string) => { student?: RosterStudent; name: string }
 
@@ -66,31 +57,6 @@ type StudentLookup = (id: string) => { student?: RosterStudent; name: string }
 // so a tutor west of Greenwich does not see the day before.
 function formatDay(day: string, locale: string): string {
   return formatDate(day, 'UTC', locale, { day: 'numeric', month: 'short' })
-}
-
-function formatMonth(month: string, currentMonth: string, locale: string): string {
-  const sameYear = month.slice(0, 4) === currentMonth.slice(0, 4)
-  return formatDate(`${month}-01`, 'UTC', locale, sameYear ? { month: 'long' } : { month: 'long', year: 'numeric' })
-}
-
-// Month switching slides the way the user paged: back comes in from the left.
-// The old month leaves before the new one arrives, so the two never blur together;
-// critically damped, opacity only with reduced motion.
-function useMonthSlide(distance: number): Variants {
-  const shift = useReducedMotion() ? 0 : distance
-  return {
-    enter: (direction: number) => ({ opacity: 0, x: direction * shift }),
-    center: {
-      opacity: 1,
-      x: 0,
-      transition: { type: 'spring', visualDuration: 0.3, bounce: 0, delay: 0.1 },
-    },
-    exit: (direction: number) => ({
-      opacity: 0,
-      x: -direction * shift,
-      transition: { duration: 0.12, ease: [0.22, 1, 0.36, 1] },
-    }),
-  }
 }
 
 function StudentAvatar({ student, name }: { student?: RosterStudent; name: string }) {
@@ -116,19 +82,6 @@ function ListSkeleton() {
           <Skeleton className="h-4 w-20" />
         </div>
       ))}
-    </div>
-  )
-}
-
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  const { t } = useTranslation()
-  return (
-    <div role="alert" className="flex flex-col items-center justify-center gap-3 p-10 text-center">
-      <p className="text-sm text-muted-foreground">{t('finances.loadError')}</p>
-      <Button variant="outline" onClick={onRetry}>
-        <RefreshCwIcon data-icon="inline-start" />
-        {t('common.retry')}
-      </Button>
     </div>
   )
 }
@@ -669,6 +622,21 @@ export function FinancesPage() {
       <motion.div variants={item} className="grid gap-4 md:gap-6 lg:grid-cols-2">
         <OwedTile locale={locale} />
         <ReceivedTile nav={nav} locale={locale} />
+      </motion.div>
+
+      <motion.div variants={item}>
+        <EarningsCard
+          month={month}
+          currentMonth={currentMonth}
+          minMonth={nav.minMonth}
+          direction={direction}
+          locale={locale}
+          onSelectMonth={(target) => {
+            if (target === month) return
+            setDirection(target < month ? -1 : 1)
+            setMonth(target)
+          }}
+        />
       </motion.div>
 
       <motion.div variants={item} className="grid gap-4 md:gap-6 lg:grid-cols-2 lg:items-start">
