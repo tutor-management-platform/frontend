@@ -34,7 +34,9 @@ export {
   EmptyMedia,
   EmptyTitle,
 } from './empty'
-export { Progress, ProgressIndicator, ProgressTrack } from './progress'
+export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from './progress'
+export type { ChartConfig } from './chart'
+export { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from './chart'
 export {
   Dialog,
   DialogClose,
