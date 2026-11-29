@@ -8,9 +8,15 @@ import {
   skipErrorToast,
 } from '@/shared/api'
 
+// An uncharged absence takes the lesson off that student's bill, so finances
+// refresh with the attendance.
 function useInvalidateAttendance(lessonId: string) {
   const queryClient = useQueryClient()
-  return () => queryClient.invalidateQueries({ queryKey: queryKeys.lessons.attendance(lessonId) })
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.lessons.attendance(lessonId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
+    ])
 }
 
 export function useMarkAbsent(lessonId: string, tutorStudentId: string) {

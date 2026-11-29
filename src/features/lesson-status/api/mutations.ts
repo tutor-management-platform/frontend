@@ -9,7 +9,8 @@ import {
 } from '@/shared/api'
 
 // The caller owns the success toast; errors are toasted once here. The whole
-// lessons key is invalidated: the calendar shows the status too.
+// lessons key is invalidated: the calendar shows the status too. Status
+// decides whether a lesson charges, so finances refresh as well.
 export function useChangeLessonStatus(lessonId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -21,7 +22,10 @@ export function useChangeLessonStatus(lessonId: string) {
         ...skipErrorToast,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
+      ])
     },
     onError: (error) => {
       handleApiError(error)
