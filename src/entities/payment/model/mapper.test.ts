@@ -1,5 +1,5 @@
-import type { BalanceResponse, PaymentResponse } from '@/shared/api'
-import { toBalance, toPayment } from './mapper'
+import type { BalanceResponse, MonthlyFigureResponse, PaymentResponse } from '@/shared/api'
+import { toBalance, toMonthlyFigure, toPayment } from './mapper'
 
 describe('toPayment', () => {
   it('parses the decimal amount and drops an empty note', () => {
@@ -48,5 +48,13 @@ describe('toBalance', () => {
       lastChargedOn: '2026-11-13',
       lastPaidOn: undefined,
     })
+  })
+})
+
+describe('toMonthlyFigure', () => {
+  it('keys the month as YYYY-MM and parses both amounts', () => {
+    const dto: MonthlyFigureResponse = { month: '2026-11-01', currency: 'PLN', earned: '270.00', received: '0' }
+
+    expect(toMonthlyFigure(dto)).toEqual({ month: '2026-11', currency: 'PLN', earned: 270, received: 0 })
   })
 })

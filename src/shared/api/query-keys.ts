@@ -45,8 +45,12 @@ export const queryKeys = {
     all: ['payments'] as const,
     month: (month: string) => ['payments', { month }] as const,
   },
-  balances: {
-    all: ['balances'] as const,
+  // Money derived from lessons and payments: whatever charges or pays for a
+  // lesson invalidates `finance.all`, balances and monthly figures alike.
+  finance: {
+    all: ['finance'] as const,
+    balances: ['finance', 'balances'] as const,
+    monthly: ['finance', 'monthly'] as const,
   },
   lessons: {
     all: ['lessons'] as const,
