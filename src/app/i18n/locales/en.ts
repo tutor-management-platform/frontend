@@ -23,6 +23,21 @@ export const en = {
         loading: 'Signing you in…',
         failed: 'Google sign-in failed. Please try again.',
       },
+      roleDescription: {
+        TUTOR: 'Teach and manage students',
+        STUDENT: 'Book and learn from tutors',
+      },
+      chooseRole: {
+        title: 'Finish signing up',
+        description: "Choose how you'll use Lumen. This can't be changed later.",
+        legend: 'I am a...',
+        submit: 'Create account',
+        notYou: 'Not your account?',
+        backToLogin: 'Back to sign in',
+        expired: 'Your Google sign-in has expired. Continue with Google again.',
+        quote: 'Everything you need to run tutoring — from first lesson to steady schedule.',
+        subtitle: 'Tutor management, simplified.',
+      },
     },
     workspace: {
       sidebar: {

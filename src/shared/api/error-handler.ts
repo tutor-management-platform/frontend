@@ -21,6 +21,10 @@ export function isConflictError(error: unknown): boolean {
   return isAxiosError(error) && error.response?.status === 409
 }
 
+export function isUnauthorizedError(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 401
+}
+
 // The backend's own message, for the few errors a screen tells apart by it.
 export function apiErrorMessage(error: unknown): string | undefined {
   if (!isAxiosError(error)) return undefined

@@ -7,7 +7,7 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
   _skipErrorHandler?: boolean
 }
 
-const AUTH_PATHS_NO_REFRESH = ['/api/auth/login', '/api/auth/register']
+const AUTH_PATHS_NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/google/signup']
 
 let isRefreshing = false
 let refreshSubscribers: Array<{

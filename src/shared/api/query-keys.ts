@@ -3,6 +3,7 @@
 // Status params stay plain strings here: `shared` must not import entity types.
 export const queryKeys = {
   session: ['session'] as const,
+  googleSignup: ['google-signup'] as const,
   integrations: {
     all: ['integrations'] as const,
   },
