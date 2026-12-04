@@ -5,7 +5,7 @@ import {
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
-import type { StudentStatus } from '../model/types'
+import type { RosterStudent, StudentStatus } from '../model/types'
 import { toRosterStudent } from '../model/mapper'
 
 export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
@@ -45,4 +45,51 @@ export function useStudents(page: number = 0, status?: StudentStatus) {
 
 export function useStudent(id: string) {
   return useQuery(studentQueryOptions(id))
+}
+
+// Every active roster entry, page after page, for pickers that filter on the
+// client. The picker renders its own error state, so the toast is skipped.
+export function activeRosterQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.students.active,
+    queryFn: async () => {
+      const students: RosterStudent[] = []
+      for (let page = 0; ; page += 1) {
+        const { data } = await getStudents({
+          query: { page, size: 100, status: 'ACTIVE' },
+          throwOnError: true,
+          ...skipErrorToast,
+        })
+        students.push(...(data.content ?? []).map(toRosterStudent))
+        if (page + 1 >= (data.totalPages ?? 0)) return students
+      }
+    },
+  })
+}
+
+export function useActiveRoster(enabled: boolean) {
+  return useQuery({ ...activeRosterQueryOptions(), enabled })
+}
+
+// Active and archived students alike: payments and balances outlive archiving.
+export function rosterQueryOptions() {
+  return queryOptions({
+    queryKey: queryKeys.students.roster,
+    queryFn: async () => {
+      const students: RosterStudent[] = []
+      for (let page = 0; ; page += 1) {
+        const { data } = await getStudents({
+          query: { page, size: 100 },
+          throwOnError: true,
+          ...skipErrorToast,
+        })
+        students.push(...(data.content ?? []).map(toRosterStudent))
+        if (page + 1 >= (data.totalPages ?? 0)) return students
+      }
+    },
+  })
+}
+
+export function useRoster() {
+  return useQuery(rosterQueryOptions())
 }

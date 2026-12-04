@@ -3,6 +3,7 @@ import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from 'lucide-r
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/user'
 import { useLogout } from '@/features/auth'
+import { initialsOf } from '@/shared/lib'
 import {
   Avatar,
   AvatarFallback,
@@ -20,15 +21,6 @@ import {
   Skeleton,
   useSidebar,
 } from '@/shared/ui'
-
-function initialsOf(fullName: string) {
-  return fullName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('')
-}
 
 // Sidebar footer: the signed-in user (GET /api/users/me) with a dropdown menu.
 // Profile is a placeholder (#25); Settings opens /settings.

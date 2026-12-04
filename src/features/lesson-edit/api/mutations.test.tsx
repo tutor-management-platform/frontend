@@ -15,6 +15,7 @@ vi.mock('sonner', () => ({
 
 const rangeKey = queryKeys.lessons.range('2026-08-31T22:00:00Z', '2026-09-07T22:00:00Z')
 const detailKey = queryKeys.lessons.detail(UUID.lesson)
+const financeKeys = [queryKeys.finance.balances, queryKeys.finance.monthly]
 
 function renderUpdateLesson() {
   const queryClient = new QueryClient({
@@ -22,6 +23,7 @@ function renderUpdateLesson() {
   })
   queryClient.setQueryData(rangeKey, [])
   queryClient.setQueryData(detailKey, {})
+  for (const key of financeKeys) queryClient.setQueryData(key, [])
 
   function Wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -59,6 +61,15 @@ describe('useUpdateLesson', () => {
 
     expect(queryClient.getQueryState(rangeKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true)
+  })
+
+  it('refreshes finances: the lesson changes what was earned', async () => {
+    server.use(http.patch('*/api/lessons/:lessonId', () => HttpResponse.json(lessonResponse())))
+    const { result, queryClient } = renderUpdateLesson()
+
+    await result.current.mutateAsync({ price: 150 })
+
+    expect(financeKeys.map((key) => queryClient.getQueryState(key)?.isInvalidated)).toEqual([true, true])
   })
 
   it('refreshes the details of a lesson that is gone so they show it', async () => {

@@ -25,6 +25,7 @@ export {
   CardHeader,
   CardTitle,
 } from './card'
+export { Checkbox } from './checkbox'
 export {
   Empty,
   EmptyContent,
@@ -33,7 +34,9 @@ export {
   EmptyMedia,
   EmptyTitle,
 } from './empty'
-export { Progress, ProgressIndicator, ProgressTrack } from './progress'
+export { Progress, ProgressIndicator, ProgressLabel, ProgressTrack } from './progress'
+export type { ChartConfig } from './chart'
+export { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from './chart'
 export {
   Dialog,
   DialogClose,
@@ -69,7 +72,9 @@ export {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
   FieldSeparator,
+  FieldSet,
 } from './field'
 export { Input } from './input'
 export {
@@ -161,3 +166,12 @@ export {
   ItemHeader,
   ItemFooter,
 } from './item'
+export { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from './popover'
+export {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteInput,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompleteTrigger,
+} from './autocomplete'

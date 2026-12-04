@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -13,6 +13,8 @@ import { http, HttpResponse } from 'msw'
 import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import {
+  UUID,
+  lessonResponse,
   pageResponse,
   userResponse,
   workspaceMaterialResponse,
@@ -152,6 +154,31 @@ describe('WorkspaceDetailPage', () => {
     await waitFor(() => expect(actions).toEqual(['archive']))
     expect(await screen.findByText('Archived')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Activate' })).toBeInTheDocument()
+  })
+
+  it('schedules a lesson in this workspace from the page', async () => {
+    const user = userEvent.setup()
+    const lessons: unknown[] = []
+    server.use(
+      http.post('*/api/lessons', async ({ request }) => {
+        lessons.push(await request.json())
+        return HttpResponse.json(lessonResponse({ workspaceId: UUID.workspace }), { status: 201 })
+      }),
+    )
+    renderDetail()
+
+    await user.click(await screen.findByRole('button', { name: 'Schedule lesson' }))
+    const dialog = await screen.findByRole('dialog', { name: 'New lesson' })
+    await user.click(within(dialog).getByRole('button', { name: 'Create lesson' }))
+
+    await waitFor(() => expect(lessons).toMatchObject([{ workspaceId: UUID.workspace }]))
+  })
+
+  it('offers no lesson scheduling in an archived workspace', async () => {
+    renderDetail(undefined, { status: 'ARCHIVED' })
+
+    expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Schedule lesson' })).toBeNull()
   })
 
   it('opens on the overview tab and keeps the other panels closed', async () => {

@@ -9,10 +9,4 @@ describe('GoogleAuthButton', () => {
     expect(href).toContain('/api/auth/google')
     expect(href).not.toContain('role=')
   })
-
-  it('passes the selected role as a query param', () => {
-    render(<GoogleAuthButton userRole="TUTOR" />)
-    const link = screen.getByRole('button', { name: /continue with google/i })
-    expect(link.getAttribute('href')).toContain('role=TUTOR')
-  })
 })

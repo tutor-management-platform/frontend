@@ -1,9 +1,12 @@
 export { useEntranceVariants } from './motion'
+export { useIsMobile } from './hooks/use-mobile'
 export { DataSwap } from './data-swap'
 export { dataState } from './data-state'
 export type { DataState } from './data-state'
 export { formatFileSize } from './file-size'
-export { toAmount } from './money'
+export { initialsOf } from './initials'
+export { titleFromFileName } from './file-name'
+export { formatMoney, toAmount } from './money'
 export {
   deviceTimezone,
   firstDayOfWeek,

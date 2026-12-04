@@ -3,6 +3,7 @@
 // Status params stay plain strings here: `shared` must not import entity types.
 export const queryKeys = {
   session: ['session'] as const,
+  googleSignup: ['google-signup'] as const,
   integrations: {
     all: ['integrations'] as const,
   },
@@ -10,16 +11,21 @@ export const queryKeys = {
     all: ['workspaces'] as const,
     list: (status?: string) => ['workspaces', { status: status ?? null }] as const,
     detail: (id: string) => ['workspaces', id] as const,
+    members: (id: string) => ['workspaces', id, 'members'] as const,
   },
   students: {
     all: ['students'] as const,
     list: (status?: string, page?: number) => ['students', { status: status ?? null, page: page ?? 0 }] as const,
+    active: ['students', 'active'] as const,
+    roster: ['students', 'roster'] as const,
     detail: (id: string) => ['students', id] as const,
   },
   homework: {
     all: ['homework'] as const,
     list: (params: Record<string, unknown> = {}) =>
       [...queryKeys.homework.all, 'list', params] as const,
+    attachments: (homeworkId: string) =>
+      [...queryKeys.homework.all, 'attachments', homeworkId] as const,
   },
   materialCategories: {
     all: ['material-categories'] as const,
@@ -36,6 +42,17 @@ export const queryKeys = {
     list: (workspaceId: string, page?: number) =>
       ['workspace-materials', workspaceId, { page: page ?? 0 }] as const,
   },
+  payments: {
+    all: ['payments'] as const,
+    month: (month: string) => ['payments', { month }] as const,
+  },
+  // Money derived from lessons and payments: whatever charges or pays for a
+  // lesson invalidates `finance.all`, balances and monthly figures alike.
+  finance: {
+    all: ['finance'] as const,
+    balances: ['finance', 'balances'] as const,
+    monthly: ['finance', 'monthly'] as const,
+  },
   lessons: {
     all: ['lessons'] as const,
     // The visible window is part of the key: navigating back to an already
@@ -43,5 +60,6 @@ export const queryKeys = {
     range: (from: string, to: string, status?: string, workspaceId?: string) =>
       ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
     detail: (id: string) => ['lessons', 'detail', id] as const,
+    attendance: (id: string) => ['lessons', 'attendance', id] as const,
   },
 } as const

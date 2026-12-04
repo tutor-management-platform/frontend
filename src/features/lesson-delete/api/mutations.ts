@@ -8,7 +8,8 @@ import {
 } from '@/shared/api'
 
 // Invalidation is not awaited: the dialog closes the details as soon as the
-// API answers 204 instead of waiting for the calendar to refetch.
+// API answers 204 instead of waiting for the calendar to refetch. A deleted
+// lesson no longer charges anyone, so finances refresh too.
 export function useDeleteLesson(lessonId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -21,6 +22,7 @@ export function useDeleteLesson(lessonId: string) {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.finance.all })
     },
     onError: (error) => {
       handleApiError(error)

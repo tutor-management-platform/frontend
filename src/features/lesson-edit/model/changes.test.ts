@@ -13,6 +13,7 @@ const lesson: LessonDetails = {
   scheduledStart: '2026-09-01T17:00:00Z',
   durationMinutes: 60,
   status: 'SCHEDULED',
+  chargeable: false,
   price: 150,
   currency: 'PLN',
 }

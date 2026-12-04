@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
-import { LessonCard, lessonEnd } from '@/entities/lesson'
+import { LessonCard, lessonEnd, lessonQueryOptions } from '@/entities/lesson'
 import { cn } from '@/shared/lib/utils'
 import { formatTime, localDateKey, minutesIntoDay, wallClockToInstant } from '@/shared/lib'
+import type { LessonDraft } from '../model/draft'
 
 export const HOUR_PX = 56
 const DAY_MINUTES = 24 * 60
@@ -99,9 +102,29 @@ export interface TimeGridProps {
   todayKey: string
   workspaceNames: ReadonlyMap<string, string>
   onSlotClick: (dateKey: string, time: string) => void
-  onLessonOpen: (lessonId: string) => void
+  /** A click on a lesson picks it for editing in place. */
+  onLessonOpen: (lesson: Lesson) => void
   /** Week view: clicking a day header narrows to that day. */
   onDayOpen?: (dateKey: string) => void
+}
+
+export interface DraftProps {
+  /** The lesson being created or edited, drawn live where it will land. */
+  draft?: LessonDraft | null
+  /** Changes with every new draft, so one never slides into the place of another. */
+  draftKey?: number
+  /** A press on an empty slot pulled up or down starts a new draft there. */
+  onSlotDrag?: (dateKey: string, time: string, durationMinutes: number) => void
+  onDraftStretch?: (time: string, durationMinutes: number) => void
+  /** Dragging the draft's bottom edge changes its length. */
+  onDraftResize?: (durationMinutes: number) => void
+  /** Dragging the draft itself moves it to another time or day. */
+  onDraftMove?: (dateKey: string, time: string) => void
+  /** Pressing a lesson and pulling it turns it into the draft being moved. */
+  onLessonGrab?: (lesson: Lesson) => void
+  /** A move or stretch of the draft has ended. */
+  onDraftRelease?: () => void
+  onGestureChange?: (active: boolean) => void
 }
 
 export function TimeGrid({
@@ -114,9 +137,110 @@ export function TimeGrid({
   onSlotClick,
   onLessonOpen,
   onDayOpen,
-}: TimeGridProps) {
+  draft,
+  draftKey,
+  onSlotDrag,
+  onDraftStretch,
+  onDraftResize,
+  onDraftMove,
+  onLessonGrab,
+  onDraftRelease,
+  onGestureChange,
+}: TimeGridProps & DraftProps) {
   const { t } = useTranslation()
+  const queryClient = useQueryClient()
   const scrollRef = useRef<HTMLDivElement>(null)
+  const gridRef = useRef<HTMLDivElement>(null)
+
+  // Every gesture works in grid minutes and stays inside the part of the day
+  // that is on screen, so a draft can never be pulled out of sight.
+  const visibleRange = () => {
+    const grid = gridRef.current?.getBoundingClientRect()
+    const view = scrollRef.current?.getBoundingClientRect()
+    if (!grid || !view) return { from: 0, to: DAY_MINUTES }
+    const at = (y: number) => Math.min(DAY_MINUTES, Math.max(0, ((y - grid.top) / HOUR_PX) * 60))
+    return { from: snapUp(at(view.top)), to: snapDown(at(view.bottom)) }
+  }
+  const minutesAt = (clientY: number) => {
+    const grid = gridRef.current?.getBoundingClientRect()
+    const { from, to } = visibleRange()
+    const minutes = grid ? ((clientY - grid.top) / HOUR_PX) * 60 : 0
+    return Math.min(to, Math.max(from, minutes))
+  }
+  const draftStart = draft ? minutesOf(draft.time) : 0
+  const resizeDraftTo = (clientY: number) => {
+    if (!draft || !onDraftResize) return
+    const end = snapUp(minutesAt(clientY))
+    onDraftResize(Math.min(DAY_MINUTES - draftStart, Math.max(SLOT_MINUTES, end - draftStart)))
+  }
+
+  // Moving is a real drag and drop: the block rides under the pointer where it
+  // was grabbed, a ghost marks the slot it will land in, and on release it
+  // settles into that slot.
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const gestureRef = useRef<{ kind: 'move' | 'resize'; grabX: number; grabY: number } | null>(
+    null,
+  )
+  const [gesture, setGesture] = useState<'move' | 'resize' | null>(null)
+  const [floating, setFloating] = useState<{ top: number; left: number } | null>(null)
+  const moveDraftTo = (clientX: number, clientY: number) => {
+    const overlay = overlayRef.current?.getBoundingClientRect()
+    const grab = gestureRef.current
+    if (!overlay || !grab || !draft || !onDraftMove) return
+    const columnWidth = overlay.width / days.length
+    const { from, to } = visibleRange()
+    const latest = Math.max(from, Math.min(to, DAY_MINUTES) - draft.durationMinutes)
+    const top = clamp(
+      clientY - overlay.top - grab.grabY,
+      (from / 60) * HOUR_PX,
+      (latest / 60) * HOUR_PX,
+    )
+    const left = clamp(clientX - overlay.left - grab.grabX, 0, overlay.width - columnWidth)
+    setFloating({ top, left: (left / overlay.width) * 100 })
+    const start = Math.round((top / HOUR_PX) * (60 / SLOT_MINUTES)) * SLOT_MINUTES
+    onDraftMove(days[Math.round(left / columnWidth)], timeKey(clamp(start, from, latest)))
+  }
+  const beginGesture = (
+    kind: 'move' | 'resize',
+    event: React.PointerEvent<HTMLElement>,
+    block: Element,
+  ) => {
+    const rect = block.getBoundingClientRect()
+    gestureRef.current = { kind, grabX: event.clientX - rect.left, grabY: event.clientY - rect.top }
+    setGesture(kind)
+    onGestureChange?.(true)
+  }
+  const followGesture = (event: React.PointerEvent<HTMLElement>) => {
+    if (gestureRef.current?.kind === 'move') moveDraftTo(event.clientX, event.clientY)
+    if (gestureRef.current?.kind === 'resize') resizeDraftTo(event.clientY)
+  }
+  const endGesture = () => {
+    if (!gestureRef.current) return
+    gestureRef.current = null
+    setGesture(null)
+    setFloating(null)
+    onGestureChange?.(false)
+    onDraftRelease?.()
+  }
+  const pressRef = useRef<{ lesson: Lesson; x: number; y: number } | null>(null)
+
+  // Drag-to-create, Google Calendar style: press on an empty slot, pull down
+  // (or up), release to open the form with that time and length. The pointer
+  // is captured so the stretch keeps tracking outside the column.
+  const dragRef = useRef<{
+    dayKey: string
+    startMin: number
+    originY: number
+    started: boolean
+  } | null>(null)
+  const pressHandledRef = useRef(false)
+  const [stretching, setStretching] = useState(false)
+  const stretchTo = (clientY: number, drag: { startMin: number }) => {
+    const here = Math.min(DAY_MINUTES - SLOT_MINUTES, minutesAt(clientY))
+    return here < drag.startMin
+      ? { startMin: snapDown(here), endMin: drag.startMin + SLOT_MINUTES }
+      : { startMin: drag.startMin, endMin: Math.max(drag.startMin + SLOT_MINUTES, snapUp(here)) }
+  }
 
   const byDay = useMemo(
     () => days.map((dayKey) => ({ dayKey, segments: segmentsForDay(lessons, dayKey, timezone) })),
@@ -195,6 +319,7 @@ export function TimeGrid({
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div
+          ref={gridRef}
           className="relative grid"
           style={{
             gridTemplateColumns: `3rem repeat(${days.length}, 1fr)`,
@@ -241,7 +366,57 @@ export function TimeGrid({
                 type="button"
                 aria-label={t('schedule.empty.cta')}
                 className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                onPointerDown={(event) => {
+                  if (event.button !== 0 || event.pointerType === 'touch') return
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                  dragRef.current = {
+                    dayKey,
+                    startMin: snapDown(Math.min(DAY_MINUTES - SLOT_MINUTES, minutesAt(event.clientY))),
+                    originY: event.clientY,
+                    started: false,
+                  }
+                }}
+                onPointerMove={(event) => {
+                  const drag = dragRef.current
+                  if (!drag || !onSlotDrag) return
+                  if (!drag.started && Math.abs(event.clientY - drag.originY) < 6) return
+                  const range = stretchTo(event.clientY, drag)
+                  const time = timeKey(range.startMin)
+                  if (drag.started) {
+                    onDraftStretch?.(time, range.endMin - range.startMin)
+                    return
+                  }
+                  drag.started = true
+                  setStretching(true)
+                  onSlotDrag(drag.dayKey, time, range.endMin - range.startMin)
+                }}
+                onPointerUp={() => {
+                  const drag = dragRef.current
+                  dragRef.current = null
+                  if (!drag) return
+                  pressHandledRef.current = true
+                  if (drag.started) {
+                    setStretching(false)
+                    onDraftRelease?.()
+                    return
+                  }
+                  // Open after this press's click has fired, or the new popover
+                  // would read that click as a press outside and close at once.
+                  setTimeout(() => onSlotClick(drag.dayKey, timeKey(drag.startMin)))
+                }}
+                onPointerCancel={() => {
+                  const drag = dragRef.current
+                  dragRef.current = null
+                  if (!drag?.started) return
+                  setStretching(false)
+                  onDraftRelease?.()
+                }}
                 onClick={(event) => {
+                  // Mouse presses are handled above; this keeps taps and the keyboard.
+                  if (pressHandledRef.current) {
+                    pressHandledRef.current = false
+                    return
+                  }
                   const rect = event.currentTarget.getBoundingClientRect()
                   const clickedMinutes =
                     event.clientY <= rect.top
@@ -254,38 +429,244 @@ export function TimeGrid({
                 }}
               />
 
-              {segments.map((segment) => (
-                <div
-                  key={`${segment.lesson.id}-${segment.startMin}`}
-                  className="pointer-events-none absolute px-0.5"
-                  style={{
-                    top: (segment.startMin / 60) * HOUR_PX + 1,
-                    height: Math.max(20, ((segment.endMin - segment.startMin) / 60) * HOUR_PX - 2),
-                    left: `${(segment.col / segment.cols) * 100}%`,
-                    width: `${100 / segment.cols}%`,
-                  }}
-                >
-                  <LessonCard
-                    lesson={segment.lesson}
-                    dense={((segment.endMin - segment.startMin) / 60) * HOUR_PX < 48}
-                    workspaceName={
-                      segment.lesson.workspaceId
-                        ? workspaceNames.get(segment.lesson.workspaceId)
-                        : undefined
-                    }
-                    timezone={timezone}
-                    locale={locale}
-                    onOpen={() => onLessonOpen(segment.lesson.id)}
-                    className="pointer-events-auto"
-                  />
-                </div>
-              ))}
+              {segments.map((segment) => {
+                const selected = draft?.lessonId === segment.lesson.id
+                return (
+                  <div
+                    key={`${segment.lesson.id}-${segment.startMin}`}
+                    className={cn('pointer-events-none absolute px-0.5', selected && 'opacity-0')}
+                    style={{
+                      top: (segment.startMin / 60) * HOUR_PX + 1,
+                      height: Math.max(20, ((segment.endMin - segment.startMin) / 60) * HOUR_PX - 2),
+                      left: `${(segment.col / segment.cols) * 100}%`,
+                      width: `${100 / segment.cols}%`,
+                    }}
+                    onPointerEnter={() => {
+                      void queryClient.prefetchQuery(lessonQueryOptions(segment.lesson.id))
+                    }}
+                    onPointerDown={(event) => {
+                      if (event.button !== 0 || event.pointerType === 'touch' || !onLessonGrab) return
+                      event.preventDefault()
+                      pressRef.current = { lesson: segment.lesson, x: event.clientX, y: event.clientY }
+                    }}
+                    onPointerMove={(event) => {
+                      if (gestureRef.current) {
+                        followGesture(event)
+                        return
+                      }
+                      const press = pressRef.current
+                      if (!press || Math.hypot(event.clientX - press.x, event.clientY - press.y) < 6)
+                        return
+                      pressRef.current = null
+                      event.currentTarget.setPointerCapture(event.pointerId)
+                      onLessonGrab?.(press.lesson)
+                      beginGesture('move', event, event.currentTarget)
+                    }}
+                    onPointerUp={() => {
+                      pressRef.current = null
+                      endGesture()
+                    }}
+                    onPointerCancel={() => {
+                      pressRef.current = null
+                      endGesture()
+                    }}
+                  >
+                    <LessonCard
+                      lesson={segment.lesson}
+                      dense={((segment.endMin - segment.startMin) / 60) * HOUR_PX < 48}
+                      workspaceName={
+                        segment.lesson.workspaceId
+                          ? workspaceNames.get(segment.lesson.workspaceId)
+                          : undefined
+                      }
+                      timezone={timezone}
+                      locale={locale}
+                      onOpen={() => onLessonOpen(segment.lesson)}
+                      className={
+                        selected && !gesture ? 'pointer-events-none' : 'pointer-events-auto'
+                      }
+                    />
+                  </div>
+                )
+              })}
 
               {dayKey === todayKey && <NowLine timezone={timezone} locale={locale} />}
             </div>
           ))}
+
+          {/* One layer over all day columns: the draft slides between days
+              instead of being re-created in each column. */}
+          <div ref={overlayRef} className="pointer-events-none absolute inset-y-0 right-0 left-12">
+            <AnimatePresence>
+              {floating && draft && days.includes(draft.date) && (
+                <motion.div
+                  key="ghost"
+                  aria-hidden
+                  className="absolute z-20 px-0.5"
+                  initial={false}
+                  animate={placement(draft, days.indexOf(draft.date), days.length)}
+                  exit={{ opacity: 0 }}
+                  transition={{ type: 'spring', visualDuration: 0.2, bounce: 0 }}
+                >
+                  <div className="h-full rounded-lg border-2 border-dashed border-primary/50 bg-primary/10" />
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <AnimatePresence>
+              {draft && days.includes(draft.date) && (
+                <DraftBlock
+                  key={`draft-${draftKey}`}
+                  draft={draft}
+                  draftKey={draftKey ?? 0}
+                  column={days.indexOf(draft.date)}
+                  columns={days.length}
+                  locale={locale}
+                  floating={floating}
+                  tracking={stretching || gesture !== null}
+                  interactive={!stretching && Boolean(onDraftResize && onDraftMove)}
+                  onBegin={beginGesture}
+                  onFollow={followGesture}
+                  onEnd={endGesture}
+                />
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </div>
   )
 }
+
+function placement(draft: LessonDraft, column: number, columns: number) {
+  const startMin = minutesOf(draft.time)
+  return {
+    top: (startMin / 60) * HOUR_PX + 1,
+    height: Math.max(20, (draft.durationMinutes / 60) * HOUR_PX - 2),
+    left: `${(column / columns) * 100}%`,
+    width: `${100 / columns}%`,
+  }
+}
+
+function DraftBlock({
+  draft,
+  draftKey,
+  column,
+  columns,
+  locale,
+  floating,
+  tracking,
+  interactive,
+  onBegin,
+  onFollow,
+  onEnd,
+}: {
+  draft: LessonDraft
+  draftKey: number
+  column: number
+  columns: number
+  locale: string
+  /** Free position under the pointer while it is being moved. */
+  floating: { top: number; left: number } | null
+  /** Under the pointer: follow it closely instead of easing. */
+  tracking: boolean
+  interactive: boolean
+  onBegin: (
+    gesture: 'move' | 'resize',
+    event: React.PointerEvent<HTMLElement>,
+    block: Element,
+  ) => void
+  onFollow: (event: React.PointerEvent<HTMLElement>) => void
+  onEnd: () => void
+}) {
+  const { t } = useTranslation()
+  const reducedMotion = useReducedMotion() ?? false
+  const blockRef = useRef<HTMLDivElement>(null)
+  const startMin = minutesOf(draft.time)
+  const endMin = startMin + draft.durationMinutes
+  const place = placement(draft, column, columns)
+  const compact = place.height < 48
+  const title =
+    draft.title.trim() || t(draft.lessonId ? 'schedule.grid.noTitle' : 'schedule.quick.untitled')
+  // Wall-clock minutes formatted in the user's locale, like the lesson cards.
+  const format = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  })
+  const at = (total: number) => new Date(Date.UTC(2000, 0, 1, 0, total))
+  const glide = { type: 'spring', visualDuration: tracking ? 0.12 : 0.3, bounce: 0 } as const
+
+  const begin = (event: React.PointerEvent<HTMLElement>, gesture: 'move' | 'resize') => {
+    if (event.button !== 0) return
+    // Keep focus in the open form and the press away from the column below.
+    event.preventDefault()
+    event.stopPropagation()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    onBegin(gesture, event, blockRef.current ?? event.currentTarget)
+  }
+
+  return (
+    <motion.div
+      ref={blockRef}
+      // Tells the current draft apart from one still fading out elsewhere.
+      data-lesson-draft={draftKey}
+      aria-hidden
+      className={cn('absolute px-0.5', floating ? 'z-30' : 'z-10')}
+      // An existing lesson turns into the draft in place, without popping in.
+      initial={
+        draft.lessonId ? false : { opacity: 0, scale: reducedMotion ? 1 : 0.92, ...place }
+      }
+      animate={{
+        opacity: 1,
+        scale: floating && !reducedMotion ? 1.03 : 1,
+        ...place,
+        ...(floating && { top: floating.top, left: `${floating.left}%` }),
+      }}
+      exit={{ opacity: 0, scale: reducedMotion ? 1 : 0.92 }}
+      transition={floating ? { ...glide, top: { duration: 0 }, left: { duration: 0 } } : glide}
+    >
+      <div
+        className={cn(
+          'relative flex h-full overflow-hidden rounded-lg bg-primary px-2 text-xs text-primary-foreground shadow-lg shadow-primary/25 transition-shadow',
+          compact ? 'items-center gap-1' : 'flex-col py-1',
+          tracking && 'shadow-xl shadow-primary/35',
+          interactive && 'pointer-events-auto cursor-grab active:cursor-grabbing',
+        )}
+        onPointerDown={interactive ? (event) => begin(event, 'move') : undefined}
+        onPointerMove={interactive ? onFollow : undefined}
+        onPointerUp={interactive ? onEnd : undefined}
+        onPointerCancel={interactive ? onEnd : undefined}
+      >
+        <span className="min-w-0 truncate font-medium">{title}</span>
+        <span className={cn('tabular-nums opacity-80', compact ? 'shrink-0' : 'truncate')}>
+          {compact
+            ? format.format(at(startMin))
+            : format.formatRange(at(startMin), at(endMin))}
+        </span>
+        {interactive && (
+          <div
+            className="group/resize absolute inset-x-0 bottom-0 flex h-3 cursor-ns-resize items-end justify-center pb-0.5"
+            onPointerDown={(event) => begin(event, 'resize')}
+            onPointerMove={onFollow}
+            onPointerUp={onEnd}
+            onPointerCancel={onEnd}
+          >
+            {!compact && (
+              <span className="h-1 w-6 rounded-full bg-primary-foreground/50 transition-[width,background-color] group-hover/resize:w-8 group-hover/resize:bg-primary-foreground/80" />
+            )}
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+const minutesOf = (time: string) => {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+const snapDown = (minutes: number) => Math.floor(minutes / SLOT_MINUTES) * SLOT_MINUTES
+const snapUp = (minutes: number) => Math.ceil(minutes / SLOT_MINUTES) * SLOT_MINUTES
+const timeKey = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`

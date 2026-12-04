@@ -25,6 +25,7 @@ export type NavRoute =
   | '/homeworks'
   | '/schedule'
   | '/materials'
+  | '/finances'
 
 interface NavItem {
   key: NavKey
@@ -43,5 +44,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'homeworks', icon: NotebookPenIcon, to: '/homeworks' },
   { key: 'schedule', icon: CalendarDaysIcon, to: '/schedule' },
   { key: 'materials', icon: LibraryIcon, to: '/materials' },
-  { key: 'finances', icon: WalletIcon },
+  { key: 'finances', icon: WalletIcon, to: '/finances' },
 ]

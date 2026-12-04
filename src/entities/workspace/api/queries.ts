@@ -1,12 +1,7 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import {
-  getWorkspace,
-  getWorkspaces,
-  queryKeys,
-  skipErrorToast,
-} from '@/shared/api'
+import { getMembers, getWorkspace, getWorkspaces, queryKeys, skipErrorToast } from '@/shared/api'
 import type { WorkspaceStatus } from '../model/types'
-import { toWorkspace, toWorkspaceSummary } from '../model/mapper'
+import { toWorkspace, toWorkspaceMember, toWorkspaceSummary } from '../model/mapper'
 
 // These queries own their error UI (page-level error / not-found states), so
 // they opt out of the global axios error toast via the shared `skipErrorToast`.
@@ -48,4 +43,22 @@ export function useWorkspaces(status?: WorkspaceStatus) {
 
 export function useWorkspace(id: string) {
   return useQuery(workspaceQueryOptions(id))
+}
+
+export function workspaceMembersQueryOptions(workspaceId: string) {
+  return queryOptions({
+    queryKey: queryKeys.workspaces.members(workspaceId),
+    queryFn: async () => {
+      const { data } = await getMembers({
+        path: { workspace_id: workspaceId },
+        throwOnError: true,
+        ...skipErrorToast,
+      })
+      return data.map(toWorkspaceMember)
+    },
+  })
+}
+
+export function useWorkspaceMembers(workspaceId: string) {
+  return useQuery(workspaceMembersQueryOptions(workspaceId))
 }

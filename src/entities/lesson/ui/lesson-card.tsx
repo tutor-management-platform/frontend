@@ -23,7 +23,7 @@ interface LessonCardProps {
   locale: string
   /** 'block' = positioned box in the time grid; 'row' = compact month line. */
   variant?: 'block' | 'row'
-  /** Short grid blocks show the title only — no half-clipped lines. */
+  /** Short grid blocks fit the title and start time on one line. */
   dense?: boolean
   /** Turns the card into a button that opens the lesson. */
   onOpen?: () => void
@@ -42,6 +42,15 @@ export function LessonCard({
 }: LessonCardProps) {
   const { t } = useTranslation()
   const title = lesson.title ?? t('schedule.grid.noTitle')
+  const cancelled = lesson.status === 'CANCELLED'
+  const titleContent = (
+    <>
+      <span className={cn('truncate font-medium', cancelled && 'text-muted-foreground line-through')}>
+        {title}
+      </span>
+      {cancelled && <span className="sr-only">{`, ${t('schedule.grid.cancelled')}`}</span>}
+    </>
+  )
   const start = formatTime(lesson.scheduledStart, timezone, locale)
   const hue = lesson.workspaceId ? workspaceHue(lesson.workspaceId) : undefined
   const marker =
@@ -74,18 +83,27 @@ export function LessonCard({
           style={marker}
         />
         <span className="shrink-0 text-muted-foreground tabular-nums">{start}</span>
-        <span className="truncate font-medium">{title}</span>
+        {titleContent}
       </Root>
     )
   }
+
+  const range = new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: timezone,
+  }).formatRange(new Date(lesson.scheduledStart), lessonEnd(lesson))
 
   return (
     <Root
       {...interactive}
       className={cn(
-        'relative flex h-full min-w-0 flex-col gap-0.5 overflow-hidden rounded-lg border bg-card py-1 pr-2 pl-2.5 text-xs shadow-xs',
+        'relative flex h-full min-w-0 overflow-hidden rounded-lg border bg-card pr-2 pl-2.5 text-xs shadow-xs',
+        dense ? 'items-center gap-1' : 'flex-col gap-0.5 py-1',
+        cancelled && 'border-dashed bg-muted/40 shadow-none',
         interactiveClass,
-        onOpen && 'justify-start hover:bg-muted/60',
+        onOpen &&
+          'justify-start transition-[background-color,scale] hover:bg-muted/60 active:scale-[0.98]',
         className,
       )}
     >
@@ -94,11 +112,11 @@ export function LessonCard({
         className="absolute inset-y-1 left-1 w-0.5 rounded-full bg-primary"
         style={marker}
       />
-      <span className="truncate font-medium leading-tight">{title}</span>
-      {!dense && (
-        <span className="truncate text-muted-foreground tabular-nums">
-          {start}–{formatTime(lessonEnd(lesson), timezone, locale)}
-        </span>
+      <span className="flex min-w-0 items-center gap-1 leading-tight">{titleContent}</span>
+      {dense ? (
+        <span className="shrink-0 text-muted-foreground tabular-nums">{start}</span>
+      ) : (
+        <span className="truncate text-muted-foreground tabular-nums">{range}</span>
       )}
       {!dense && workspaceName && (
         <span className="mt-auto truncate text-[11px] text-muted-foreground">

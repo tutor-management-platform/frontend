@@ -85,6 +85,8 @@ function EditLessonForm({
   const updateLesson = useUpdateLesson(lesson.id)
   const { data: workspaces } = useWorkspaces()
   const [initial] = useState(() => lessonFormValues(lesson, timezone))
+  // What the lesson holds right now; a generated link is saved before Save.
+  const [saved, setSaved] = useState(initial)
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
   const meetEnabled = useMeetEnabled()
   const meetingLink = useMeetingLink()
@@ -99,7 +101,7 @@ function EditLessonForm({
     defaultValues: initial,
     validators: { onMount: schema, onChange: schema },
     onSubmit: async ({ value }) => {
-      const changes = lessonChanges(initial, value, timezone)
+      const changes = lessonChanges(saved, value, timezone)
       if (changes.meetingUrl) changes.googleMeetSpace = meetingLink.spaceFor(changes.meetingUrl)
       if (Object.keys(changes).length === 0) {
         onDone()
@@ -117,9 +119,22 @@ function EditLessonForm({
     },
   })
 
+  // The lesson already exists, so a generated link is saved at once: closing
+  // the dialog without Save must not lose it.
   const generateMeeting = async () => {
-    const meetingUrl = await meetingLink.generate()
-    if (meetingUrl) form.setFieldValue('meetingUrl', meetingUrl)
+    const meeting = await meetingLink.generate()
+    if (!meeting) return
+    form.setFieldValue('meetingUrl', meeting.meetingUrl)
+    try {
+      await updateLesson.mutateAsync({
+        meetingUrl: meeting.meetingUrl,
+        googleMeetSpace: meeting.googleMeetSpace,
+      })
+      setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
+      toast.success(t('schedule.meeting.saved'))
+    } catch {
+      // Toasted by the mutation's onError; Save still sends the link with its space.
+    }
   }
 
   return (
