@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import type { GoogleSignupRequest, LoginRequest, RegisterRequest } from '@/shared/api'
+import { signInLanding } from '../model/landing'
 import {
   completeGoogleSignup,
   handleApiError,
@@ -23,7 +24,7 @@ export function useLogin() {
     onSuccess: async () => {
       // The workspace overview lives at `/` behind the auth guard.
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
-      await navigate({ to: '/' })
+      await navigate(signInLanding())
     },
     onError: handleApiError,
   })
@@ -53,7 +54,7 @@ export function useCompleteGoogleSignup() {
     onSuccess: async () => {
       queryClient.removeQueries({ queryKey: queryKeys.googleSignup })
       await queryClient.invalidateQueries({ queryKey: queryKeys.session })
-      await navigate({ to: '/' })
+      await navigate(signInLanding())
     },
   })
 }

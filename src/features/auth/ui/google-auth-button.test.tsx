@@ -9,4 +9,9 @@ describe('GoogleAuthButton', () => {
     expect(href).toContain('/api/auth/google')
     expect(href).not.toContain('role=')
   })
+  it('asks the backend to sign up a student straight away', () => {
+    render(<GoogleAuthButton signUpAs="STUDENT" />)
+    const href = screen.getByRole('button', { name: /continue with google/i }).getAttribute('href')
+    expect(new URL(href ?? '').searchParams.get('role')).toBe('STUDENT')
+  })
 })
