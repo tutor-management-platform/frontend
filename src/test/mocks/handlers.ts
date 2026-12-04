@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 
 import {
   integrationResponse,
+  pageResponse,
   materialResponse,
   materialsPageResponse,
   meetingResponse,
@@ -10,6 +11,7 @@ import {
 } from '../fixtures'
 
 export const handlers = [
+  http.get('*/api/students/invitations', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
   }),

@@ -3,6 +3,8 @@ import type {
   HomeworkAttachmentResponse,
   HomeworkResponse,
   IntegrationResponse,
+  InvitationPreviewResponse,
+  InvitationResponse,
   LessonParticipantResponse,
   LessonResponse,
   LessonSummaryResponse,
@@ -48,6 +50,7 @@ export const UUID = {
   otherRosterEntry: '1a1a1a1a-1a1a-41a1-81a1-1a1a1a1a1a1a',
   otherStudent: '1b1b1b1b-1b1b-41b1-81b1-1b1b1b1b1b1b',
   payment: '1c1c1c1c-1c1c-41c1-81c1-1c1c1c1c1c1c',
+  invitation: '1d1d1d1d-1d1d-41d1-81d1-1d1d1d1d1d1d',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -361,6 +364,34 @@ export function monthlyFigureResponse(overrides: Partial<MonthlyFigureResponse> 
     currency: 'PLN',
     earned: '270.00',
     received: '200.00',
+    ...overrides,
+  }
+}
+
+export function invitationResponse(overrides: Partial<InvitationResponse> = {}): InvitationResponse {
+  return {
+    id: UUID.invitation,
+    email: 'john@example.com',
+    status: 'PENDING',
+    expired: false,
+    expiresAt: '2026-12-11T10:00:00Z',
+    lastSentAt: '2026-12-04T10:00:05Z',
+    sendFailedAt: null,
+    createdAt: '2026-12-04T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function invitationPreviewResponse(
+  overrides: Partial<InvitationPreviewResponse> = {},
+): InvitationPreviewResponse {
+  return {
+    tutorName: 'Iryna Melnyk',
+    tutorPhotoUrl: null,
+    email: 'john@example.com',
+    status: 'PENDING',
+    expired: false,
+    expiresAt: '2026-12-11T10:00:00Z',
     ...overrides,
   }
 }

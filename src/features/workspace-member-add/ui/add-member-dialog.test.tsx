@@ -46,11 +46,6 @@ async function openDialog(memberIds: string[] = []) {
   return screen.findByRole('dialog')
 }
 
-async function submitEmail(email: string) {
-  await userEvent.type(screen.getByRole('textbox', { name: 'Add by email' }), email)
-  await userEvent.click(screen.getByRole('button', { name: 'Add' }))
-}
-
 describe('AddMemberDialog', () => {
   it('marks the roster students who are already in the workspace', async () => {
     serveRoster()
@@ -83,72 +78,20 @@ describe('AddMemberDialog', () => {
     expect(screen.queryByText('Ivan Student')).toBeNull()
   })
 
-  it('puts a new student on the roster first, then into the workspace', async () => {
+  it('adds only students who are already on the roster', async () => {
     serveRoster()
-    const added = captureMemberships()
-    const emails: unknown[] = []
-    server.use(
-      http.post('*/api/students', async ({ request }) => {
-        const body = (await request.json()) as { email: string }
-        emails.push(body.email)
-        return HttpResponse.json(
-          studentResponse({ id: UUID.newWorkspace, email: body.email, fullName: 'Ola New' }),
-          { status: 201 },
-        )
-      }),
-    )
     await openDialog()
     await screen.findByText('Ann Smith')
 
-    await submitEmail('ola@example.com')
-
-    await waitFor(() => expect(added).toEqual([UUID.newWorkspace]))
-    expect(emails).toEqual(['ola@example.com'])
-    expect(screen.getByRole('textbox', { name: 'Add by email' })).toHaveValue('')
+    expect(screen.queryByRole('textbox', { name: 'Add by email' })).not.toBeInTheDocument()
   })
 
-  it('adds a roster student typed by email without asking for the roster again', async () => {
-    serveRoster()
-    const added = captureMemberships()
-    let rosterCalls = 0
-    server.use(
-      http.post('*/api/students', () => {
-        rosterCalls += 1
-        return new HttpResponse(null, { status: 500 })
-      }),
-    )
+  it('points to the invitations when the roster is empty', async () => {
+    server.use(http.get('*/api/students', () => HttpResponse.json(pageResponse([]))))
     await openDialog()
-    await screen.findByText('Ann Smith')
 
-    await submitEmail('ANN@example.com')
-
-    await waitFor(() => expect(added).toEqual([UUID.otherRosterEntry]))
-    expect(rosterCalls).toBe(0)
-  })
-
-  it.each([
-    [404, 'User not found: nobody@example.com', 'No Lumen account uses this email.'],
-    [400, 'User is not a student', 'This account belongs to a tutor, not a student.'],
-  ])('explains a %i from the roster in plain words', async (status, message, shown) => {
-    serveRoster()
-    const added = captureMemberships()
-    server.use(http.post('*/api/students', () => HttpResponse.json({ message }, { status })))
-    await openDialog()
-    await screen.findByText('Ann Smith')
-
-    await submitEmail('nobody@example.com')
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(shown)
-    expect(added).toEqual([])
-  })
-
-  it.each(['nobody', 'nobody@@example.com'])('rejects %s as an email', async (email) => {
-    serveRoster()
-    await openDialog()
-    await screen.findByText('Ann Smith')
-
-    await submitEmail(email)
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a valid email.')
+    expect(
+      await screen.findByText('Your roster is empty. Invite students on the Students page first.'),
+    ).toBeInTheDocument()
   })
 })
