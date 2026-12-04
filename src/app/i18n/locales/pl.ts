@@ -25,6 +25,21 @@ export const pl: typeof en = {
         loading: 'Logowanie…',
         failed: 'Nie udało się zalogować przez Google. Spróbuj ponownie.',
       },
+      roleDescription: {
+        TUTOR: 'Ucz i zarządzaj uczniami',
+        STUDENT: 'Zapisuj się na zajęcia i ucz się z korepetytorami',
+      },
+      chooseRole: {
+        title: 'Dokończ rejestrację',
+        description: 'Wybierz, jak będziesz korzystać z Lumen. Później nie da się tego zmienić.',
+        legend: 'Jestem…',
+        submit: 'Utwórz konto',
+        notYou: 'To nie Twoje konto?',
+        backToLogin: 'Wróć do logowania',
+        expired: 'Logowanie przez Google wygasło. Kontynuuj z Google jeszcze raz.',
+        quote: 'Wszystko, czego potrzebujesz do korepetycji — od pierwszej lekcji po stały grafik.',
+        subtitle: 'Zarządzanie korepetycjami, po prostu.',
+      },
     },
     workspace: {
       sidebar: {

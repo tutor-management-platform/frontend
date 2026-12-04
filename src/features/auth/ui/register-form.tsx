@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
-import { BookOpen, EyeIcon, EyeOffIcon, GraduationCap } from 'lucide-react'
+import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { useEntranceVariants } from '@/shared/lib'
 import {
@@ -25,37 +25,12 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  RadioGroup,
-  RadioGroupItem,
   Spinner,
 } from '@/shared/ui'
 import { registerFormSchema } from '../model/register-schema'
 import { useRegister } from '../api/mutations'
-import { asOAuthRole } from '../model/oauth'
 import { GoogleAuthButton } from './google-auth-button'
-
-const ROLE_OPTIONS = [
-  { value: 'TUTOR', label: 'Tutor', description: 'Teach and manage students', icon: GraduationCap },
-  { value: 'STUDENT', label: 'Student', description: 'Book and learn from tutors', icon: BookOpen },
-] as const
-
-function RoleCard({ value, label, description, icon: Icon }: (typeof ROLE_OPTIONS)[number]) {
-  return (
-    <FieldLabel
-      htmlFor={`role-${value}`}
-      className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors hover:border-primary/40 has-[[data-slot=radio-group-item][data-checked]]:border-primary has-[[data-slot=radio-group-item][data-checked]]:bg-primary/5"
-    >
-      <RadioGroupItem id={`role-${value}`} value={value} className="mt-0.5" />
-      <div className="grid gap-1">
-        <span className="flex items-center gap-2 font-medium">
-          <Icon className="size-4" />
-          {label}
-        </span>
-        <span className="text-sm text-muted-foreground">{description}</span>
-      </div>
-    </FieldLabel>
-  )
-}
+import { RolePicker } from './role-picker'
 
 export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
   const { t } = useTranslation()
@@ -225,15 +200,10 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
                       return (
                         <Field data-invalid={invalid || undefined}>
                           <FieldLabel>I am a...</FieldLabel>
-                          <RadioGroup
-                            className="grid grid-cols-1 gap-3 sm:grid-cols-2"
+                          <RolePicker
                             value={field.state.value}
-                            onValueChange={(value) => field.handleChange(String(value))}
-                          >
-                            {ROLE_OPTIONS.map((option) => (
-                              <RoleCard key={option.value} {...option} />
-                            ))}
-                          </RadioGroup>
+                            onValueChange={field.handleChange}
+                          />
                           {invalid && <FieldError errors={field.state.meta.errors} />}
                         </Field>
                       )
@@ -264,12 +234,7 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
                 <motion.div variants={item}>
                   <Field>
-                    {/* Role rides along to the OAuth start URL. The backend does not
-                        read it yet — every Google sign-up becomes a TUTOR — see the
-                        TODO on `googleAuthUrl`. */}
-                    <form.Subscribe selector={(state) => state.values.role}>
-                      {(role) => <GoogleAuthButton userRole={asOAuthRole(role)} />}
-                    </form.Subscribe>
+                    <GoogleAuthButton />
                     <FieldDescription className="text-center">
                       Already have an account? <Link to="/login">Sign in</Link>
                     </FieldDescription>

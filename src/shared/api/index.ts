@@ -6,6 +6,7 @@ export {
   isApiError,
   isConflictError,
   isNotFoundError,
+  isUnauthorizedError,
 } from './error-handler'
 export { queryKeys } from './query-keys'
 export { uploadToPresignedUrl, fetchAsObjectUrl } from './storage'
