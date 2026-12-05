@@ -12,6 +12,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { AuthCallbackPage } from '@/pages/auth-callback'
+import { pendingInvitation } from '@/shared/lib'
 
 function renderCallback(path: string) {
   const rootRoute = createRootRoute({ component: Outlet })
@@ -36,8 +37,14 @@ function renderCallback(path: string) {
     component: () => <div>LOGIN</div>,
   })
 
+  const invitationRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/invitations/$token',
+    component: () => <div>INVITATION {invitationRoute.useParams().token}</div>,
+  })
+
   const router = createRouter({
-    routeTree: rootRoute.addChildren([callbackRoute, homeRoute, loginRoute]),
+    routeTree: rootRoute.addChildren([callbackRoute, homeRoute, loginRoute, invitationRoute]),
     history: createMemoryHistory({ initialEntries: [path] }),
   })
 
@@ -60,6 +67,16 @@ describe('AuthCallbackPage', () => {
 
     renderCallback('/auth/callback')
     expect(await screen.findByText('HOME')).toBeInTheDocument()
+  })
+
+  it('goes back to a remembered invitation instead of the app', async () => {
+    server.use(http.get('/api/users/me', () => HttpResponse.json(userResponse())))
+    pendingInvitation.remember('abc')
+
+    renderCallback('/auth/callback')
+
+    expect(await screen.findByText('INVITATION abc')).toBeInTheDocument()
+    expect(pendingInvitation.take()).toBeNull()
   })
 
   it('sends the user to /login when the backend reports an OAuth error', async () => {
