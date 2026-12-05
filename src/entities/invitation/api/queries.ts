@@ -1,4 +1,4 @@
-import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
+import { queryOptions, useQuery } from '@tanstack/react-query'
 import {
   getInvitationPreview,
   getInvitations,
@@ -6,33 +6,37 @@ import {
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
+import type { Invitation } from '../model/types'
 import { invitationDelivery, toInvitation, toInvitationPreview } from '../model/mapper'
 
-export function invitationsQueryOptions(page: number = 0) {
+// Every pending invitation, page after page: a tutor must be able to resend or
+// revoke any of them, and there are rarely many.
+export function pendingInvitationsQueryOptions() {
   return queryOptions({
-    queryKey: queryKeys.invitations.list(page),
+    queryKey: queryKeys.invitations.pending,
     queryFn: async () => {
-      const { data } = await getInvitations({
-        query: { page, size: 20, status: 'PENDING' },
-        throwOnError: true,
-        ...skipErrorToast,
-      })
-      return {
-        content: (data.content ?? []).map(toInvitation),
-        totalElements: data.totalElements ?? 0,
+      const invitations: Invitation[] = []
+      for (let page = 0; ; page += 1) {
+        const { data } = await getInvitations({
+          query: { page, size: 100, status: 'PENDING' },
+          throwOnError: true,
+          ...skipErrorToast,
+        })
+        invitations.push(...(data.content ?? []).map(toInvitation))
+        if (page + 1 >= (data.totalPages ?? 0)) return invitations
       }
     },
     // The email goes out after the API answers 202; poll until every row
     // knows whether it was delivered.
     refetchInterval: (query) =>
-      query.state.data?.content.some((invitation) => invitationDelivery(invitation) === 'sending')
+      query.state.data?.some((invitation) => invitationDelivery(invitation) === 'sending')
         ? 2000
         : false,
   })
 }
 
-export function useInvitations(page: number = 0) {
-  return useQuery({ ...invitationsQueryOptions(page), placeholderData: keepPreviousData })
+export function usePendingInvitations() {
+  return useQuery(pendingInvitationsQueryOptions())
 }
 
 // Public: the visitor may have no session at all, and an unknown token is a

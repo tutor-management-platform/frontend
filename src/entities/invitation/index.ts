@@ -8,7 +8,7 @@ export { invitationDelivery, toInvitation, toInvitationPreview } from './model/m
 export { isResendCooldown } from './model/errors'
 export {
   invitationPreviewQueryOptions,
-  invitationsQueryOptions,
+  pendingInvitationsQueryOptions,
   useInvitationPreview,
-  useInvitations,
+  usePendingInvitations,
 } from './api/queries'

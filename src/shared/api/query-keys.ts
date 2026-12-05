@@ -22,7 +22,7 @@ export const queryKeys = {
   },
   invitations: {
     all: ['invitations'] as const,
-    list: (page?: number) => ['invitations', { page: page ?? 0 }] as const,
+    pending: ['invitations', 'pending'] as const,
     preview: (token: string) => ['invitations', 'preview', token] as const,
   },
   homework: {

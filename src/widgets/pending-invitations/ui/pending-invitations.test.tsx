@@ -82,6 +82,33 @@ describe('PendingInvitations', () => {
     expect(await screen.findByText('Sent', {}, { timeout: 4000 })).toBeInTheDocument()
   })
 
+  it('lists every pending invitation, page after page', async () => {
+    const all = Array.from({ length: 25 }, (_, index) =>
+      invitationResponse({
+        id: `1d1d1d1d-1d1d-41d1-81d1-${String(index).padStart(12, '0')}`,
+        email: `student${index}@example.com`,
+      }),
+    )
+    server.use(
+      http.get('*/api/students/invitations', ({ request }) => {
+        const query = new URL(request.url).searchParams
+        const page = Number(query.get('page'))
+        const size = Number(query.get('size'))
+        return HttpResponse.json({
+          content: all.slice(page * size, (page + 1) * size),
+          page,
+          size,
+          totalElements: all.length,
+          totalPages: Math.ceil(all.length / size),
+        })
+      }),
+    )
+    renderWidget()
+
+    const list = await screen.findByRole('list', { name: 'Pending invitations' })
+    await waitFor(() => expect(within(list).getAllByRole('listitem')).toHaveLength(25))
+  })
+
   it('renders nothing when no invitation is pending', async () => {
     let asked = false
     server.use(

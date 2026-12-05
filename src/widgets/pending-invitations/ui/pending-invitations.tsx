@@ -1,7 +1,7 @@
 import { RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { invitationDelivery, isResendCooldown, useInvitations } from '@/entities/invitation'
+import { invitationDelivery, isResendCooldown, usePendingInvitations } from '@/entities/invitation'
 import type { Invitation, InvitationDelivery } from '@/entities/invitation'
 import { useTimezone, useUserLocale } from '@/entities/user'
 import { useResendInvitation } from '@/features/invitation-resend'
@@ -29,7 +29,7 @@ const BADGE: Record<InvitationDelivery, 'secondary' | 'destructive' | 'outline'>
 
 export function PendingInvitations() {
   const { t } = useTranslation()
-  const invitations = useInvitations()
+  const invitations = usePendingInvitations()
 
   if (invitations.isError) {
     return (
@@ -38,7 +38,7 @@ export function PendingInvitations() {
       </Alert>
     )
   }
-  if (!invitations.data || invitations.data.content.length === 0) return null
+  if (!invitations.data || invitations.data.length === 0) return null
 
   const title = t('students.invitations.title')
   return (
@@ -48,7 +48,7 @@ export function PendingInvitations() {
       </CardHeader>
       <CardContent>
         <ul aria-label={title} className="flex flex-col divide-y">
-          {invitations.data.content.map((invitation) => (
+          {invitations.data.map((invitation) => (
             <InvitationRow key={invitation.id} invitation={invitation} />
           ))}
         </ul>
