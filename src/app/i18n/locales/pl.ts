@@ -896,6 +896,10 @@ export const pl: typeof en = {
         cancel: 'Anuluj',
         success: 'Zaproszenie wysłane na {{email}}',
         alreadyInRoster: 'Ten uczeń jest już na Twojej liście',
+        errors: {
+          required: 'Podaj e-mail ucznia',
+          invalid: 'Podaj poprawny adres e-mail',
+        },
       },
       invitations: {
         title: 'Oczekujące zaproszenia',

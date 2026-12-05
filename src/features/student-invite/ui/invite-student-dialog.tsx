@@ -3,6 +3,7 @@ import { useForm } from '@tanstack/react-form'
 import { MailPlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { z } from 'zod'
 import { isResendCooldown } from '@/entities/invitation'
 import { handleApiError, isConflictError } from '@/shared/api'
 import {
@@ -24,24 +25,23 @@ import {
 } from '@/shared/ui'
 import { useInviteStudent } from '../api/mutations'
 
-const EMAIL = /^\S+@\S+\.\S+$/
-
 export function InviteStudentDialog() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [conflict, setConflict] = useState<string>()
   const inviteStudent = useInviteStudent()
 
+  const schema = z.object({
+    email: z
+      .string()
+      .trim()
+      .min(1, t('students.invite.errors.required'))
+      .email(t('students.invite.errors.invalid')),
+  })
+
   const form = useForm({
     defaultValues: { email: '' },
-    validators: {
-      onChange({ value }) {
-        const email = value.email.trim()
-        if (!email) return 'Email is required'
-        if (!EMAIL.test(email)) return 'Enter a valid email'
-        return undefined
-      },
-    },
+    validators: { onChange: schema, onSubmit: schema },
     onSubmit: async ({ value }) => {
       const email = value.email.trim()
       try {
@@ -131,13 +131,13 @@ export function InviteStudentDialog() {
             <form.Subscribe
               selector={(state) => ({
                 isSubmitting: state.isSubmitting,
-                email: state.values.email,
+                canSubmit: state.canSubmit,
               })}
             >
-              {({ isSubmitting, email }) => (
+              {({ isSubmitting, canSubmit }) => (
                 <Button
                   type="submit"
-                  disabled={!EMAIL.test(email.trim()) || isSubmitting || inviteStudent.isPending}
+                  disabled={!canSubmit || isSubmitting || inviteStudent.isPending}
                 >
                   {(isSubmitting || inviteStudent.isPending) && (
                     <Spinner data-icon="inline-start" />

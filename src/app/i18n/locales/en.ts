@@ -889,6 +889,10 @@ export const en = {
         cancel: 'Cancel',
         success: 'Invitation sent to {{email}}',
         alreadyInRoster: 'This student is already in your roster',
+        errors: {
+          required: 'Enter the student’s email',
+          invalid: 'Enter a valid email address',
+        },
       },
       invitations: {
         title: 'Pending invitations',

@@ -48,6 +48,23 @@ describe('InviteStudentDialog', () => {
     expect(toast.success).toHaveBeenCalledWith('Invitation sent to john@example.com')
   })
 
+  it('explains an address that is not an email', async () => {
+    await openDialog()
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Student email' }), 'john@example')
+
+    expect(await screen.findByText('Enter a valid email address')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Send invitation' })).toBeDisabled()
+  })
+
+  it('asks for the address when the form is sent empty', async () => {
+    await openDialog()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send invitation' }))
+
+    expect(await screen.findByText('Enter the student’s email')).toBeInTheDocument()
+  })
+
   it('shows the conflict message when the student is already in the roster', async () => {
     server.use(
       http.post('*/api/students/invitations', () =>

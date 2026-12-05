@@ -891,6 +891,10 @@ export const uk: typeof en = {
         cancel: 'Скасувати',
         success: 'Запрошення надіслано на {{email}}',
         alreadyInRoster: 'Цей учень уже у вашому списку',
+        errors: {
+          required: 'Вкажіть email учня',
+          invalid: 'Вкажіть коректну адресу email',
+        },
       },
       invitations: {
         title: 'Очікують відповіді',
