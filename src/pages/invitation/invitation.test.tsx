@@ -109,6 +109,21 @@ describe('InvitationPage', () => {
     expect(sessionStorage.getItem('lumen.pendingInvitation')).toBe('abc')
   })
 
+  it('waits for the new session after the visitor signs in elsewhere', async () => {
+    server.use(...signedOut)
+    servePreview()
+    const router = renderPage()
+    await userEvent.click(await screen.findByRole('link', { name: 'Log in' }))
+    await screen.findByText('login stub')
+    sessionStorage.clear()
+    server.use(signedInAs('john@example.com'))
+
+    await router.navigate({ to: '/invitations/$token', params: { token: 'abc' } })
+
+    expect(await screen.findByRole('button', { name: 'Accept invitation' })).toBeInTheDocument()
+    expect(sessionStorage.getItem('lumen.pendingInvitation')).toBeNull()
+  })
+
   it('accepts as the invited student and lands on the overview', async () => {
     const accepted: string[] = []
     server.use(
@@ -140,6 +155,25 @@ describe('InvitationPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out and continue' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Accept invitation' })).not.toBeInTheDocument()
+  })
+
+  it('logs out a mismatched account and remembers the invitation', async () => {
+    let loggedOut = false
+    server.use(
+      signedInAs('ann@example.com'),
+      http.post('*/api/auth/logout', () => {
+        loggedOut = true
+        return new HttpResponse(null, { status: 204 })
+      }),
+    )
+    servePreview()
+    renderPage()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Log out and continue' }))
+
+    expect(await screen.findByText('login stub')).toBeInTheDocument()
+    expect(loggedOut).toBe(true)
+    expect(sessionStorage.getItem('lumen.pendingInvitation')).toBe('abc')
   })
 
   it('treats a tutor account as a mismatch', async () => {

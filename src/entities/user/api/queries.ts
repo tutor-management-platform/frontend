@@ -32,7 +32,8 @@ async function me(): Promise<User> {
 
 // For public pages: asks who the visitor is without sending a stranger to
 // /login. The request bypasses the refresh interceptor, refreshes once by hand
-// and settles to null when there is no session.
+// and settles to null when there is no session. Nothing is cached once the page
+// is left, so coming back after signing in never shows the old answer.
 export function optionalSessionQueryOptions() {
   return queryOptions({
     queryKey: [...queryKeys.session, 'optional'],
@@ -51,5 +52,6 @@ export function optionalSessionQueryOptions() {
       }
     },
     retry: false,
+    gcTime: 0,
   })
 }
