@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { CheckIcon, PlusIcon, RefreshCwIcon, SearchIcon, UserPlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -23,22 +23,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldSeparator,
-  Input,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   Skeleton,
   Spinner,
 } from '@/shared/ui'
-import { useAddRosterStudent, useAddStudentByEmail } from '../api/mutations'
+import { useAddRosterStudent } from '../api/mutations'
 import { failureOf } from '../model/errors'
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 interface AddMemberDialogProps {
   workspaceId: string
@@ -53,11 +45,8 @@ export function AddMemberDialog({ workspaceId, memberIds }: AddMemberDialogProps
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [email, setEmail] = useState('')
-  const [emailError, setEmailError] = useState<string>()
   const roster = useActiveRoster(open)
   const addRosterStudent = useAddRosterStudent(workspaceId)
-  const addByEmail = useAddStudentByEmail(workspaceId)
   const members = new Set(memberIds)
 
   const added = (member: WorkspaceMember) =>
@@ -69,35 +58,6 @@ export function AddMemberDialog({ workspaceId, memberIds }: AddMemberDialogProps
       onError: (error) => toast.error(t(`workspaceMembers.add.errors.${failureOf(error)}`)),
     })
 
-  const submitEmail = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    event.stopPropagation()
-    const address = email.trim()
-    if (!EMAIL.test(address)) {
-      setEmailError(t('workspaceMembers.add.errors.invalidEmail'))
-      return
-    }
-    const onRoster = roster.data?.find(
-      (student) => student.email.toLowerCase() === address.toLowerCase(),
-    )
-    if (onRoster && members.has(onRoster.id)) {
-      setEmailError(t('workspaceMembers.add.errors.duplicate'))
-      return
-    }
-    const handlers = {
-      onSuccess: (member: WorkspaceMember) => {
-        added(member)
-        setEmail('')
-        setEmailError(undefined)
-      },
-      onError: (error: unknown) =>
-        setEmailError(t(`workspaceMembers.add.errors.${failureOf(error)}`)),
-    }
-    if (onRoster) addRosterStudent.mutate(onRoster.id, handlers)
-    else addByEmail.mutate(address, handlers)
-  }
-
-  const emailPending = addByEmail.isPending
   const query = search.trim().toLowerCase()
   const matches = (roster.data ?? []).filter(
     (student) =>
@@ -109,11 +69,7 @@ export function AddMemberDialog({ workspaceId, memberIds }: AddMemberDialogProps
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
-        if (!next) {
-          setSearch('')
-          setEmail('')
-          setEmailError(undefined)
-        }
+        if (!next) setSearch('')
       }}
     >
       <DialogTrigger
@@ -210,39 +166,6 @@ export function AddMemberDialog({ workspaceId, memberIds }: AddMemberDialogProps
               }}
             />
           )}
-
-          <FieldSeparator>{t('workspaceMembers.add.or')}</FieldSeparator>
-
-          <form noValidate onSubmit={submitEmail}>
-            <Field data-invalid={emailError ? true : undefined}>
-              <FieldLabel htmlFor="workspace-member-email">
-                {t('workspaceMembers.add.byEmail')}
-              </FieldLabel>
-              <div className="flex gap-2">
-                <Input
-                  id="workspace-member-email"
-                  type="email"
-                  autoComplete="off"
-                  placeholder={t('workspaceMembers.add.emailPlaceholder')}
-                  value={email}
-                  aria-invalid={emailError ? true : undefined}
-                  onChange={(event) => {
-                    setEmail(event.target.value)
-                    setEmailError(undefined)
-                  }}
-                />
-                <Button type="submit" variant="outline" disabled={emailPending || !email.trim()}>
-                  {emailPending && <Spinner data-icon="inline-start" />}
-                  {t('workspaceMembers.add.submit')}
-                </Button>
-              </div>
-              {emailError ? (
-                <FieldError>{emailError}</FieldError>
-              ) : (
-                <FieldDescription>{t('workspaceMembers.add.emailHint')}</FieldDescription>
-              )}
-            </Field>
-          </form>
         </div>
 
         <DialogFooter>

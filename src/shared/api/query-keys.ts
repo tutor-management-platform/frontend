@@ -20,6 +20,11 @@ export const queryKeys = {
     roster: ['students', 'roster'] as const,
     detail: (id: string) => ['students', id] as const,
   },
+  invitations: {
+    all: ['invitations'] as const,
+    pending: ['invitations', 'pending'] as const,
+    preview: (token: string) => ['invitations', 'preview', token] as const,
+  },
   homework: {
     all: ['homework'] as const,
     list: (params: Record<string, unknown> = {}) =>

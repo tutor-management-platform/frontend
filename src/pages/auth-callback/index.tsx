@@ -4,6 +4,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { sessionQueryOptions } from '@/entities/user'
+import { signInLanding } from '@/features/auth'
 import { Spinner } from '@/shared/ui'
 
 // Landing pad for the backend's OAuth2 redirect. By the time the browser gets
@@ -24,7 +25,7 @@ export function AuthCallbackPage() {
       toast.error(t('auth.callback.failed'))
       void navigate({ to: '/login', replace: true })
     } else if (session.isSuccess) {
-      void navigate({ to: '/', replace: true })
+      void navigate({ ...signInLanding(), replace: true })
     }
   }, [failed, session.isSuccess, navigate, t])
 

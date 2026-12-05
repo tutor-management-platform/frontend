@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
+import type { UserRole } from '@/entities/user'
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { cn } from '@/shared/lib/utils'
 import { useEntranceVariants } from '@/shared/lib'
@@ -32,14 +33,19 @@ import { useRegister } from '../api/mutations'
 import { GoogleAuthButton } from './google-auth-button'
 import { RolePicker } from './role-picker'
 
-export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
+export function RegisterForm({
+  className,
+  email = '',
+  role,
+  ...props
+}: ComponentProps<'div'> & { email?: string; role?: UserRole }) {
   const { t } = useTranslation()
   const register = useRegister()
   const [showPassword, setShowPassword] = useState(false)
   const { container, item } = useEntranceVariants()
 
   const form = useForm({
-    defaultValues: { fullName: '', email: '', password: '', confirmPassword: '', role: '' },
+    defaultValues: { fullName: '', email, password: '', confirmPassword: '', role: role ?? '' },
     validators: { onMount: registerFormSchema, onChange: registerFormSchema },
     onSubmit: async ({ value }) => {
       // `role` starts out empty, so the form's value type is a plain string while
@@ -234,7 +240,11 @@ export function RegisterForm({ className, ...props }: ComponentProps<'div'>) {
 
                 <motion.div variants={item}>
                   <Field>
-                    <GoogleAuthButton />
+                    <form.Subscribe selector={(state) => state.values.role}>
+                      {(picked) => (
+                        <GoogleAuthButton signUpAs={picked === role ? role : undefined} />
+                      )}
+                    </form.Subscribe>
                     <FieldDescription className="text-center">
                       Already have an account? <Link to="/login">Sign in</Link>
                     </FieldDescription>

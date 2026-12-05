@@ -7,6 +7,7 @@ export { formatFileSize } from './file-size'
 export { initialsOf } from './initials'
 export { titleFromFileName } from './file-name'
 export { formatMoney, toAmount } from './money'
+export { pendingInvitation } from './pending-invitation'
 export {
   deviceTimezone,
   firstDayOfWeek,
