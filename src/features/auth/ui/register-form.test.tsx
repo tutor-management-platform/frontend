@@ -54,6 +54,15 @@ describe('RegisterForm', () => {
     expect(new URL(google.getAttribute('href') ?? '').searchParams.get('role')).toBe('STUDENT')
   })
 
+  it('stops sending the invited role to Google once the visitor picks another one', async () => {
+    renderForm({ email: 'john@example.com', role: 'STUDENT' })
+
+    await userEvent.click(screen.getByRole('radio', { name: /^tutor/i }))
+
+    const google = screen.getByRole('button', { name: /continue with google/i })
+    expect(new URL(google.getAttribute('href') ?? '').searchParams.has('role')).toBe(false)
+  })
+
   it('binds labels and shows both role options', () => {
     renderForm()
     expect(screen.getByLabelText('Full name')).toBeInTheDocument()

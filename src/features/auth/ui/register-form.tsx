@@ -240,7 +240,11 @@ export function RegisterForm({
 
                 <motion.div variants={item}>
                   <Field>
-                    <GoogleAuthButton signUpAs={role} />
+                    <form.Subscribe selector={(state) => state.values.role}>
+                      {(picked) => (
+                        <GoogleAuthButton signUpAs={picked === role ? role : undefined} />
+                      )}
+                    </form.Subscribe>
                     <FieldDescription className="text-center">
                       Already have an account? <Link to="/login">Sign in</Link>
                     </FieldDescription>
