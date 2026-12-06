@@ -100,7 +100,20 @@ export function LoginForm({ className, ...props }: ComponentProps<'div'>) {
                         field.state.meta.isTouched && field.state.meta.errors.length > 0
                       return (
                         <Field data-invalid={invalid || undefined}>
-                          <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                          <div className="flex items-center">
+                            <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                            <form.Subscribe selector={(state) => state.values.email}>
+                              {(email) => (
+                                <Link
+                                  to="/forgot-password"
+                                  search={email ? { email } : {}}
+                                  className="ml-auto text-sm underline-offset-4 hover:underline"
+                                >
+                                  {t('auth.passwordReset.forgotLink')}
+                                </Link>
+                              )}
+                            </form.Subscribe>
+                          </div>
                           <InputGroup>
                             <InputGroupInput
                               id={field.name}

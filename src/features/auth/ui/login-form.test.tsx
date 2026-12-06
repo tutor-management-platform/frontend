@@ -14,8 +14,13 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => navigateMock,
-    Link: ({ to, children, ...rest }: { to: string } & ComponentProps<'a'>) => (
-      <a href={to} {...rest}>
+    Link: ({
+      to,
+      search,
+      children,
+      ...rest
+    }: { to: string; search?: Record<string, string> } & ComponentProps<'a'>) => (
+      <a href={search ? `${to}?${new URLSearchParams(search).toString()}` : to} {...rest}>
         {children}
       </a>
     ),
@@ -55,6 +60,16 @@ describe('LoginForm', () => {
     await userEvent.type(screen.getByLabelText('Password'), 'secret')
 
     await waitFor(() => expect(submit).toBeEnabled())
+  })
+
+  it('links to password reset, carrying the typed email', async () => {
+    renderForm()
+    const link = screen.getByRole('link', { name: 'Forgot password?' })
+    expect(link).toHaveAttribute('href', '/forgot-password?')
+
+    await userEvent.type(screen.getByLabelText('Email'), 'ann@example.com')
+
+    expect(link).toHaveAttribute('href', '/forgot-password?email=ann%40example.com')
   })
 
   it('toggles password visibility', async () => {
