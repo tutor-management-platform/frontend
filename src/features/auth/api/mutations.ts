@@ -1,14 +1,22 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import type { GoogleSignupRequest, LoginRequest, RegisterRequest } from '@/shared/api'
+import type {
+  GoogleSignupRequest,
+  LoginRequest,
+  PasswordResetConfirmRequest,
+  PasswordResetRequest,
+  RegisterRequest,
+} from '@/shared/api'
 import { signInLanding } from '../model/landing'
 import {
   completeGoogleSignup,
+  confirmPasswordReset,
   handleApiError,
   login,
   logout,
   queryKeys,
   register,
+  requestPasswordReset,
   skipErrorToast,
 } from '@/shared/api'
 
@@ -69,5 +77,22 @@ export function useLogout() {
       await navigate({ to: '/login' })
     },
     onError: handleApiError,
+  })
+}
+
+export function useRequestPasswordReset() {
+  return useMutation({
+    mutationFn: (body: PasswordResetRequest) =>
+      requestPasswordReset({ body, throwOnError: true, ...skipErrorToast }),
+    onError: handleApiError,
+  })
+}
+
+// Errors are left to the caller: a rejected link (400) is a state of the page,
+// not a toast.
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: (body: PasswordResetConfirmRequest) =>
+      confirmPasswordReset({ body, throwOnError: true, ...skipErrorToast }),
   })
 }
