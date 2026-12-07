@@ -247,6 +247,8 @@ export const en = {
       form: {
         answer: 'Answer',
         answerPlaceholder: 'Write your answer here',
+        answerTooLong: 'Keep the answer under {{max}} characters, or attach it as a file.',
+        answerLength: '{{length}} of {{max}} characters',
         attachments: 'Files and links',
         attachFile: 'Attach files',
         addLink: 'Add a link',
@@ -266,6 +268,8 @@ export const en = {
         },
       },
       upload: {
+        empty: '{{name}} is empty, so there is nothing to upload.',
+        nameTooLong: 'Rename the file to {{max}} characters or fewer, then attach it again.',
         progress: 'Uploading {{name}}, {{percent}}%',
         failed: 'Upload failed',
         retry: 'Retry uploading {{name}}',

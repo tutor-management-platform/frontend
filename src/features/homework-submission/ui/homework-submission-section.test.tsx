@@ -7,6 +7,7 @@ import { toHomework } from '@/entities/homework'
 import type { HomeworkSubmissionResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import {
+  UUID,
   homeworkResponse,
   submissionFileResponse,
   submissionResponse,
@@ -17,12 +18,19 @@ const UPLOAD_URL = 'https://storage.test/submissions/answer.pdf?signature=upload
 const homework = toHomework(homeworkResponse({ dueDate: '2099-01-01T00:00:00Z' }))
 
 function renderSection(initial: HomeworkSubmissionResponse | null = null) {
-  const state = { submission: initial, submitted: [] as unknown[] }
+  const state = {
+    submission: initial,
+    submitted: [] as unknown[],
+    reserved: 0,
+    links: [] as unknown[],
+    removed: [] as string[],
+  }
 
   server.use(
     http.get('*/api/homeworks/:id/submission', () => HttpResponse.json(state.submission)),
-    http.post('*/api/homeworks/:id/submission/attachments/uploads', () =>
-      HttpResponse.json(
+    http.post('*/api/homeworks/:id/submission/attachments/uploads', () => {
+      state.reserved += 1
+      return HttpResponse.json(
         {
           key: 'homeworks/h/submissions/s/answer.pdf',
           url: UPLOAD_URL,
@@ -30,15 +38,25 @@ function renderSection(initial: HomeworkSubmissionResponse | null = null) {
           expiresAt: '2099-01-01T00:15:00Z',
         },
         { status: 201 },
-      ),
-    ),
-    http.post('*/api/homeworks/:id/submission/attachments', () => {
-      const attachment = submissionFileResponse({ name: 'answer.pdf' })
+      )
+    }),
+    http.post('*/api/homeworks/:id/submission/attachments', async ({ request }) => {
+      const body = (await request.json()) as { kind: string; url?: string; name?: string }
+      if (body.kind === 'LINK') state.links.push(body)
+      const attachment =
+        body.kind === 'LINK'
+          ? submissionFileResponse({ kind: 'LINK', name: body.name ?? null, url: body.url, mimeType: null, fileSizeBytes: null })
+          : submissionFileResponse({ name: 'answer.pdf' })
       state.submission = submissionResponse({
         ...state.submission,
         attachments: [...(state.submission?.attachments ?? []), attachment],
       })
       return HttpResponse.json(attachment, { status: 201 })
+    }),
+    http.delete('*/api/homeworks/:id/submission/attachments/:attachmentId', ({ params }) => {
+      state.removed.push(String(params.attachmentId))
+      state.submission = submissionResponse({ ...state.submission, attachments: [] })
+      return new HttpResponse(null, { status: 204 })
     }),
     http.post('*/api/homeworks/:id/submission/submit', async ({ request }) => {
       const body = (await request.json()) as { answer?: string }
@@ -153,5 +171,97 @@ describe('HomeworkSubmissionSection', () => {
     expect(within(grade.parentElement as HTMLElement).getByText('8')).toBeInTheDocument()
     expect(screen.getByText('Check exercise 3.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Download my-answers.pdf' })).toBeInTheDocument()
+  })
+
+  it('keeps the answer and the form when handing in fails', async () => {
+    const user = userEvent.setup()
+    renderSection()
+    server.use(
+      http.post('*/api/homeworks/:id/submission/submit', () => new HttpResponse(null, { status: 500 })),
+    )
+
+    await user.type(await screen.findByLabelText('Answer'), 'x = 4')
+    await user.click(screen.getByRole('button', { name: 'Hand in' }))
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Hand in' })).toBeEnabled())
+    expect(screen.getByLabelText('Answer')).toHaveValue('x = 4')
+  })
+
+  it('stops an answer longer than the API accepts and says why', async () => {
+    const user = userEvent.setup()
+    renderSection()
+
+    await user.click(await screen.findByLabelText('Answer'))
+    await user.paste('a'.repeat(10_001))
+
+    expect(
+      screen.getByText('Keep the answer under 10000 characters, or attach it as a file.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hand in' })).toBeDisabled()
+  })
+
+  it('turns away an empty file instead of offering a retry', async () => {
+    const user = userEvent.setup()
+    const state = renderSection()
+
+    await user.upload(
+      await screen.findByLabelText('Attach files'),
+      new File([], 'empty.pdf', { type: 'application/pdf' }),
+    )
+
+    expect(screen.queryByText('empty.pdf')).not.toBeInTheDocument()
+    expect(state.reserved).toBe(0)
+  })
+
+  it('adds a link and refuses an address that is not a web page', async () => {
+    const user = userEvent.setup()
+    const state = renderSection()
+
+    await user.click(await screen.findByRole('button', { name: 'Add a link' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add a link' })
+    const url = within(dialog).getByLabelText('Link')
+
+    await user.type(url, 'javascript:alert(1)')
+    await user.tab()
+    expect(
+      within(dialog).getByText('Use a full web address that starts with http:// or https://'),
+    ).toBeInTheDocument()
+
+    await user.clear(url)
+    await user.type(url, 'https://docs.example.com/answer')
+    await user.type(within(dialog).getByLabelText('Label'), 'My answer')
+    await user.click(within(dialog).getByRole('button', { name: 'Add link' }))
+
+    expect(await screen.findByRole('button', { name: 'Remove My answer' })).toBeInTheDocument()
+    expect(state.links).toEqual([{ kind: 'LINK', url: 'https://docs.example.com/answer', name: 'My answer' }])
+  })
+
+  it('removes an attachment from the work in progress', async () => {
+    const user = userEvent.setup()
+    const state = renderSection(submissionResponse({ attachments: [submissionFileResponse()] }))
+
+    await user.click(await screen.findByRole('button', { name: 'Remove my-answers.pdf' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Remove my-answers.pdf' })).not.toBeInTheDocument(),
+    )
+    expect(state.removed).toEqual([UUID.submissionFile])
+  })
+
+  it('offers a retry when the work does not load', async () => {
+    const user = userEvent.setup()
+    let fails = true
+    renderSection()
+    server.use(
+      http.get('*/api/homeworks/:id/submission', () =>
+        fails ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(null),
+      ),
+    )
+
+    expect(await screen.findByText('Your work did not load')).toBeInTheDocument()
+    fails = false
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(await screen.findByRole('button', { name: 'Hand in' })).toBeInTheDocument()
   })
 })

@@ -251,6 +251,8 @@ export const pl: typeof en = {
       form: {
         answer: 'Odpowiedź',
         answerPlaceholder: 'Wpisz tutaj swoją odpowiedź',
+        answerTooLong: 'Odpowiedź musi mieć mniej niż {{max}} znaków, albo dołącz ją jako plik.',
+        answerLength: '{{length}} z {{max}} znaków',
         attachments: 'Pliki i linki',
         attachFile: 'Dołącz pliki',
         addLink: 'Dodaj link',
@@ -270,6 +272,8 @@ export const pl: typeof en = {
         },
       },
       upload: {
+        empty: 'Plik {{name}} jest pusty, nie ma czego wysłać.',
+        nameTooLong: 'Skróć nazwę pliku do {{max}} znaków i dołącz go ponownie.',
         progress: 'Wysyłanie {{name}}, {{percent}}%',
         failed: 'Nie udało się wysłać',
         retry: 'Wyślij ponownie {{name}}',

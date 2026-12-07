@@ -249,6 +249,8 @@ export const uk: typeof en = {
       form: {
         answer: 'Відповідь',
         answerPlaceholder: 'Напишіть відповідь тут',
+        answerTooLong: 'Відповідь має бути коротшою за {{max}} символів, або додайте її файлом.',
+        answerLength: '{{length}} з {{max}} символів',
         attachments: 'Файли й посилання',
         attachFile: 'Додати файли',
         addLink: 'Додати посилання',
@@ -268,6 +270,8 @@ export const uk: typeof en = {
         },
       },
       upload: {
+        empty: 'Файл {{name}} порожній, завантажувати нічого.',
+        nameTooLong: 'Скоротіть назву файлу до {{max}} символів і додайте його ще раз.',
         progress: 'Завантаження {{name}}, {{percent}}%',
         failed: 'Не вдалося завантажити',
         retry: 'Повторити завантаження {{name}}',

@@ -9,6 +9,7 @@ import {
   Button,
   Field,
   FieldDescription,
+  FieldError,
   FieldLabel,
   Progress,
   Spinner,
@@ -20,6 +21,9 @@ import { AddSubmissionLinkDialog } from './add-submission-link-dialog'
 import { SubmissionAttachmentRow } from './submission-attachment-row'
 
 const ICON_BUTTON = 'size-11 sm:size-8'
+const MAX_ANSWER_LENGTH = 10_000
+// The counter stays out of the way until the limit is close.
+const COUNTER_FROM = MAX_ANSWER_LENGTH * 0.9
 
 interface SubmissionFormProps {
   homeworkId: string
@@ -28,7 +32,7 @@ interface SubmissionFormProps {
 }
 
 export function SubmissionForm({ homeworkId, submission, overdue }: SubmissionFormProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [linkOpen, setLinkOpen] = useState(false)
   const uploads = useSubmissionUploads(homeworkId)
@@ -62,21 +66,43 @@ export function SubmissionForm({ homeworkId, submission, overdue }: SubmissionFo
         void form.handleSubmit()
       }}
     >
-      <form.Field name="answer">
-        {(field) => (
-          <Field>
-            <FieldLabel htmlFor="submission-answer">{t('submission.form.answer')}</FieldLabel>
-            <Textarea
-              id="submission-answer"
-              name={field.name}
-              rows={6}
-              placeholder={t('submission.form.answerPlaceholder')}
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={(event) => field.handleChange(event.target.value)}
-            />
-          </Field>
-        )}
+      <form.Field
+        name="answer"
+        validators={{
+          onChange: ({ value }) =>
+            value.length > MAX_ANSWER_LENGTH
+              ? { message: t('submission.form.answerTooLong', { max: MAX_ANSWER_LENGTH }) }
+              : undefined,
+        }}
+      >
+        {(field) => {
+          const invalid = field.state.meta.errors.length > 0
+          const length = field.state.value.length
+          return (
+            <Field data-invalid={invalid || undefined}>
+              <FieldLabel htmlFor="submission-answer">{t('submission.form.answer')}</FieldLabel>
+              <Textarea
+                id="submission-answer"
+                name={field.name}
+                rows={6}
+                placeholder={t('submission.form.answerPlaceholder')}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                aria-invalid={invalid || undefined}
+              />
+              {invalid && <FieldError errors={field.state.meta.errors} />}
+              {length >= COUNTER_FROM && (
+                <FieldDescription className="tabular-nums">
+                  {t('submission.form.answerLength', {
+                    length: length.toLocaleString(i18n.language),
+                    max: MAX_ANSWER_LENGTH.toLocaleString(i18n.language),
+                  })}
+                </FieldDescription>
+              )}
+            </Field>
+          )
+        }}
       </form.Field>
 
       <div className="flex flex-col gap-3">
@@ -182,15 +208,19 @@ export function SubmissionForm({ homeworkId, submission, overdue }: SubmissionFo
         )}
       </div>
 
-      <form.Subscribe selector={(state) => state.values.answer.trim().length > 0}>
-        {(hasAnswer) => {
+      <form.Subscribe
+        selector={(state) => [state.values.answer.trim().length > 0, state.canSubmit] as const}
+      >
+        {([hasAnswer, canSubmit]) => {
           const hasWork = hasAnswer || attachments.length > 0
           return (
             <Field className="gap-2">
               <Button
                 type="submit"
                 className="h-11 w-full sm:h-9 sm:w-fit"
-                disabled={!hasWork || uploads.isUploading || submitMutation.isPending}
+                disabled={
+                  !hasWork || !canSubmit || uploads.isUploading || submitMutation.isPending
+                }
               >
                 {submitMutation.isPending ? (
                   <Spinner data-icon="inline-start" />
