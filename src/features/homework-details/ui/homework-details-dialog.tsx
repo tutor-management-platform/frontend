@@ -30,6 +30,8 @@ interface HomeworkDetailsDialogProps {
   actions?: (homework: Homework) => ReactNode
   /** More blocks under the description, composed by the widget the same way. */
   sections?: (homework: Homework) => ReactNode
+  /** Replaces the homework status, e.g. with the student's own progress. */
+  status?: (homework: Homework) => ReactNode
 }
 
 export function HomeworkDetailsDialog({
@@ -37,6 +39,7 @@ export function HomeworkDetailsDialog({
   onClose,
   actions,
   sections,
+  status,
 }: HomeworkDetailsDialogProps) {
   // Keeps the last homework rendered while the dialog animates out.
   const [shown, setShown] = useState(homework)
@@ -53,7 +56,12 @@ export function HomeworkDetailsDialog({
     >
       <DialogContent size="fullscreen" showCloseButton={false}>
         {shown && (
-          <HomeworkDetailsView homework={shown} actions={actions} sections={sections} />
+          <HomeworkDetailsView
+            homework={shown}
+            actions={actions}
+            sections={sections}
+            status={status}
+          />
         )}
       </DialogContent>
     </Dialog>
@@ -64,6 +72,7 @@ function HomeworkDetailsView({
   homework,
   actions,
   sections,
+  status,
 }: Omit<HomeworkDetailsDialogProps, 'homework' | 'onClose'> & { homework: Homework }) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
@@ -100,7 +109,7 @@ function HomeworkDetailsView({
               {homework.title}
             </DialogTitle>
             <DialogDescription render={<div />} className="flex flex-wrap items-center gap-2">
-              <HomeworkStatusPill status={homework.status} />
+              {status ? status(homework) : <HomeworkStatusPill status={homework.status} />}
               {workspaceName && (
                 <Badge variant="outline" className="rounded-full">
                   <FolderIcon aria-hidden />

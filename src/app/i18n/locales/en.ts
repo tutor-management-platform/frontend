@@ -233,6 +233,78 @@ export const en = {
         failed: 'Could not remove the material.',
       },
     },
+    submission: {
+      title: 'Your work',
+      state: {
+        TODO: 'Not started',
+        DRAFT: 'In progress',
+        OVERDUE: 'Overdue',
+        SUBMITTED: 'Submitted',
+        LATE: 'Submitted late',
+        REVIEWED: 'Graded',
+        graded: 'Graded {{grade}}/10',
+      },
+      form: {
+        answer: 'Answer',
+        answerPlaceholder: 'Write your answer here',
+        attachments: 'Files and links',
+        attachFile: 'Attach files',
+        addLink: 'Add a link',
+        noAttachments: 'Nothing attached yet.',
+      },
+      link: {
+        title: 'Add a link',
+        description: 'A document, a video or any page your tutor can open in the browser.',
+        url: 'Link',
+        name: 'Label',
+        nameHint: 'Optional. Without it the site name is shown.',
+        submit: 'Add link',
+        failed: 'The link could not be added. Try again.',
+        errors: {
+          urlRequired: 'Paste a link',
+          urlInvalid: 'Use a full web address that starts with http:// or https://',
+        },
+      },
+      upload: {
+        progress: 'Uploading {{name}}, {{percent}}%',
+        failed: 'Upload failed',
+        retry: 'Retry uploading {{name}}',
+        dismiss: 'Remove {{name}}',
+      },
+      remove: {
+        trigger: 'Remove {{name}}',
+        failed: 'The attachment could not be removed. Try again.',
+      },
+      submit: {
+        trigger: 'Hand in',
+        hint: 'Your tutor sees it as soon as you hand it in.',
+        late: 'The due date has passed, so it will be marked late.',
+        nothingYet: 'Write an answer or attach something first.',
+        waitForUploads: 'Wait until the files finish uploading.',
+        success: 'Homework handed in',
+        failed: 'The homework could not be handed in. Your answer is kept, try again.',
+      },
+      submitted: {
+        at: 'Handed in {{date}}',
+        atLate: 'Handed in late, {{date}}',
+        noAnswer: 'No written answer.',
+      },
+      review: {
+        grade: 'Grade',
+        feedback: 'Feedback',
+        noFeedback: 'No comment from your tutor.',
+        pending: 'Waiting for your tutor to review it.',
+      },
+      download: {
+        trigger: 'Download {{name}}',
+        failed: 'The file could not be downloaded. Try again.',
+      },
+      openLink: 'Open {{name}}',
+      error: {
+        title: 'Your work did not load',
+        description: 'The request failed. Check your connection and try again.',
+      },
+    },
     homeworks: {
       header: {
         title: 'Homework',
@@ -311,6 +383,7 @@ export const en = {
         title: 'Attachments',
         add: 'Add',
         empty: 'No attachments yet. Add a file, a link or a material from your library.',
+        emptyReadOnly: 'No attachments for this homework.',
         fromLibrary: 'From your library',
         openLink: 'Open {{name}}',
         menu: {

@@ -237,6 +237,78 @@ export const pl: typeof en = {
         failed: 'Nie udało się usunąć materiału.',
       },
     },
+    submission: {
+      title: 'Twoja praca',
+      state: {
+        TODO: 'Nierozpoczęta',
+        DRAFT: 'W toku',
+        OVERDUE: 'Po terminie',
+        SUBMITTED: 'Oddana',
+        LATE: 'Oddana po terminie',
+        REVIEWED: 'Oceniona',
+        graded: 'Ocena {{grade}}/10',
+      },
+      form: {
+        answer: 'Odpowiedź',
+        answerPlaceholder: 'Wpisz tutaj swoją odpowiedź',
+        attachments: 'Pliki i linki',
+        attachFile: 'Dołącz pliki',
+        addLink: 'Dodaj link',
+        noAttachments: 'Nic jeszcze nie dołączono.',
+      },
+      link: {
+        title: 'Dodaj link',
+        description: 'Dokument, film lub dowolna strona, którą korepetytor otworzy w przeglądarce.',
+        url: 'Link',
+        name: 'Nazwa',
+        nameHint: 'Opcjonalnie. Bez niej pokazujemy nazwę strony.',
+        submit: 'Dodaj link',
+        failed: 'Nie udało się dodać linku. Spróbuj ponownie.',
+        errors: {
+          urlRequired: 'Wklej link',
+          urlInvalid: 'Użyj pełnego adresu zaczynającego się od http:// lub https://',
+        },
+      },
+      upload: {
+        progress: 'Wysyłanie {{name}}, {{percent}}%',
+        failed: 'Nie udało się wysłać',
+        retry: 'Wyślij ponownie {{name}}',
+        dismiss: 'Usuń {{name}}',
+      },
+      remove: {
+        trigger: 'Usuń {{name}}',
+        failed: 'Nie udało się usunąć załącznika. Spróbuj ponownie.',
+      },
+      submit: {
+        trigger: 'Oddaj',
+        hint: 'Korepetytor zobaczy pracę od razu po oddaniu.',
+        late: 'Termin minął, więc praca zostanie oznaczona jako oddana po terminie.',
+        nothingYet: 'Najpierw wpisz odpowiedź lub coś dołącz.',
+        waitForUploads: 'Poczekaj, aż pliki się wyślą.',
+        success: 'Praca domowa oddana',
+        failed: 'Nie udało się oddać pracy. Odpowiedź została zachowana, spróbuj ponownie.',
+      },
+      submitted: {
+        at: 'Oddano {{date}}',
+        atLate: 'Oddano po terminie, {{date}}',
+        noAnswer: 'Bez odpowiedzi pisemnej.',
+      },
+      review: {
+        grade: 'Ocena',
+        feedback: 'Komentarz',
+        noFeedback: 'Korepetytor nie zostawił komentarza.',
+        pending: 'Czeka na sprawdzenie przez korepetytora.',
+      },
+      download: {
+        trigger: 'Pobierz {{name}}',
+        failed: 'Nie udało się pobrać pliku. Spróbuj ponownie.',
+      },
+      openLink: 'Otwórz {{name}}',
+      error: {
+        title: 'Nie udało się wczytać twojej pracy',
+        description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
+      },
+    },
     homeworks: {
       header: {
         title: 'Zadania domowe',
@@ -315,6 +387,7 @@ export const pl: typeof en = {
         title: 'Załączniki',
         add: 'Dodaj',
         empty: 'Brak załączników. Dodaj plik, link albo materiał z biblioteki.',
+        emptyReadOnly: 'Do tej pracy domowej nic nie dołączono.',
         fromLibrary: 'Z twojej biblioteki',
         openLink: 'Otwórz {{name}}',
         menu: {

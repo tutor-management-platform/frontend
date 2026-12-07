@@ -3,10 +3,12 @@ import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon } from '
 
 import { HomeworkCard, HomeworkOpenButton, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
+import { HomeworkSubmissionPill } from '@/entities/submission'
 import { useSession } from '@/entities/user'
 import { CreateHomeworkDialog } from '@/features/homework-create'
 import { DeleteHomeworkDialog } from '@/features/homework-delete'
 import { HomeworkDetailsDialog } from '@/features/homework-details'
+import { HomeworkSubmissionSection } from '@/features/homework-submission'
 import { EditHomeworkDialog } from '@/features/homework-edit'
 import {
   Alert,
@@ -84,6 +86,10 @@ export function HomeworksPanel({
       ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
       : t('homeworks.table.noDueDate')
 
+  const submissionPill = (homework: Homework) => (
+    <HomeworkSubmissionPill homeworkId={homework.id} dueDate={homework.dueDate} />
+  )
+
   const rowActions = (homework: Homework) =>
     isStudent ? null : (
       <div className="flex shrink-0 items-center gap-1">
@@ -102,6 +108,7 @@ export function HomeworksPanel({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {!isStudent && (
           <ToggleGroup
             value={[status ?? 'ALL']}
             aria-label={t('homeworks.filter.label')}
@@ -117,6 +124,7 @@ export function HomeworksPanel({
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+          )}
 
           {!isStudent && <CreateHomeworkDialog workspaceId={workspaceId} />}
         </div>
@@ -187,6 +195,7 @@ export function HomeworksPanel({
                   homework={homework}
                   onOpen={() => view.open(homework)}
                   actions={rowActions(homework)}
+                  status={isStudent ? submissionPill(homework) : undefined}
                 />
               ))}
             </div>
@@ -217,7 +226,11 @@ export function HomeworksPanel({
                         />
                       </TableCell>
                       <TableCell>
-                        <HomeworkStatusPill status={homework.status} />
+                        {isStudent ? (
+                          submissionPill(homework)
+                        ) : (
+                          <HomeworkStatusPill status={homework.status} />
+                        )}
                       </TableCell>
                       <TableCell className="tabular-nums text-muted-foreground">
                         {formatDate(homework.dueDate)}
@@ -272,8 +285,16 @@ export function HomeworksPanel({
       <HomeworkDetailsDialog
         homework={view.homework}
         onClose={view.close}
-        sections={
-          isStudent ? undefined : (homework) => <HomeworkAttachmentsSection homework={homework} />
+        status={isStudent ? submissionPill : undefined}
+        sections={(homework) =>
+          isStudent ? (
+            <div className="flex flex-col gap-6">
+              <HomeworkAttachmentsSection homework={homework} editable={false} />
+              <HomeworkSubmissionSection homework={homework} />
+            </div>
+          ) : (
+            <HomeworkAttachmentsSection homework={homework} />
+          )
         }
         actions={
           isStudent

@@ -31,6 +31,8 @@ export const queryKeys = {
       [...queryKeys.homework.all, 'list', params] as const,
     attachments: (homeworkId: string) =>
       [...queryKeys.homework.all, 'attachments', homeworkId] as const,
+    submission: (homeworkId: string) =>
+      [...queryKeys.homework.all, 'submission', homeworkId] as const,
   },
   materialCategories: {
     all: ['material-categories'] as const,

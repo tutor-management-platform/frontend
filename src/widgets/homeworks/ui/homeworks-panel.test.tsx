@@ -11,7 +11,11 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
-import type { HomeworkResponse, UpdateHomeworkRequest } from '@/shared/api'
+import type {
+  HomeworkResponse,
+  HomeworkSubmissionResponse,
+  UpdateHomeworkRequest,
+} from '@/shared/api'
 import type { HomeworkStatus } from '@/entities/homework'
 import { server } from '@/test/mocks/server'
 import {
@@ -25,13 +29,18 @@ import { HomeworksPanel } from './homeworks-panel'
 const TITLE = 'Grammar exercises'
 
 function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
-  const state = { homeworks: [homeworkResponse()] as HomeworkResponse[], patches: [] as unknown[] }
+  const state = {
+    homeworks: [homeworkResponse()] as HomeworkResponse[],
+    patches: [] as unknown[],
+    submission: null as HomeworkSubmissionResponse | null,
+  }
 
   server.use(
     http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
     http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([workspaceSummaryResponse()]))),
     http.get('*/api/homeworks', () => HttpResponse.json(pageResponse(state.homeworks))),
     http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])),
+    http.get('*/api/homeworks/:id/submission', () => HttpResponse.json(state.submission)),
     http.patch('*/api/homeworks/:id', async ({ request, params }) => {
       const body = (await request.json()) as UpdateHomeworkRequest
       state.patches.push(body)
@@ -169,7 +178,7 @@ describe('HomeworksPanel full-screen view', () => {
     expect(router.state.location.pathname).toBe('/homeworks')
   })
 
-  it('shows a student the homework without actions', async () => {
+  it('shows a student the homework to hand in, without the tutor actions', async () => {
     const user = userEvent.setup()
     renderPanel({ role: 'STUDENT' })
 
@@ -179,7 +188,16 @@ describe('HomeworksPanel full-screen view', () => {
     expect(within(view).getByText(/Exercises 1-5 on page 42\./)).toBeInTheDocument()
     expect(within(view).queryByRole('button', { name: `Edit ${TITLE}` })).not.toBeInTheDocument()
     expect(within(view).queryByRole('button', { name: `Delete ${TITLE}` })).not.toBeInTheDocument()
-    expect(within(view).queryByRole('heading', { name: 'Attachments' })).not.toBeInTheDocument()
+    expect(within(view).getByRole('heading', { name: 'Attachments' })).toBeInTheDocument()
+    expect(within(view).queryByRole('button', { name: 'Add' })).not.toBeInTheDocument()
+    expect(await within(view).findByRole('heading', { name: 'Your work' })).toBeInTheDocument()
+  })
+
+  it('shows a student their progress instead of the homework status', async () => {
+    renderPanel({ role: 'STUDENT' })
+
+    expect(await screen.findAllByText('Overdue')).not.toHaveLength(0)
+    expect(screen.queryByRole('group', { name: 'Filter homework by status' })).not.toBeInTheDocument()
   })
 
   it('shows the new values after an edit from the view', async () => {
