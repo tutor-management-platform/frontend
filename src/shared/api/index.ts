@@ -4,6 +4,7 @@ export {
   apiErrorMessage,
   handleApiError,
   isApiError,
+  isBadRequestError,
   isConflictError,
   isNotFoundError,
   isUnauthorizedError,

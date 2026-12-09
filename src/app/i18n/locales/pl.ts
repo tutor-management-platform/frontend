@@ -40,6 +40,48 @@ export const pl: typeof en = {
         quote: 'Wszystko, czego potrzebujesz do korepetycji — od pierwszej lekcji po stały grafik.',
         subtitle: 'Zarządzanie korepetycjami, po prostu.',
       },
+      errors: {
+        emailRequired: 'Podaj e-mail',
+        emailInvalid: 'Podaj poprawny adres e-mail',
+        passwordMin: 'Co najmniej 8 znaków',
+        passwordMax: 'Maksymalnie 128 znaków',
+        confirmRequired: 'Powtórz hasło',
+        passwordsMismatch: 'Hasła nie są takie same',
+      },
+      passwordReset: {
+        quote: 'Lekcje, uczniowie i grafik — jedno spokojne miejsce do prowadzenia korepetycji.',
+        subtitle: 'Zarządzanie korepetycjami, po prostu.',
+        forgotLink: 'Nie pamiętasz hasła?',
+        backToLogin: 'Wróć do logowania',
+        request: {
+          title: 'Nie pamiętasz hasła?',
+          description: 'Podaj e-mail, którym się logujesz. Wyślemy link do ustawienia nowego hasła.',
+          email: 'E-mail',
+          submit: 'Wyślij link',
+          remembered: 'Pamiętasz hasło?',
+          sent: {
+            title: 'Sprawdź skrzynkę',
+            description: 'Wysłaliśmy link do zmiany hasła na {{email}}.',
+            again: 'Użyj innego adresu',
+          },
+        },
+        confirm: {
+          title: 'Ustaw nowe hasło',
+          description:
+            'Użyj co najmniej 8 znaków. Inne urządzenia zalogowane na Twoje konto zostaną wylogowane.',
+          password: 'Nowe hasło',
+          confirmPassword: 'Powtórz nowe hasło',
+          showPassword: 'Pokaż hasło',
+          hidePassword: 'Ukryj hasło',
+          submit: 'Ustaw nowe hasło',
+          done: 'Hasło zmienione. Zaloguj się nowym hasłem.',
+          invalid: {
+            title: 'Ten link już nie działa',
+            description: 'Link do zmiany hasła działa raz i wygasa po 15 minutach. Poproś o nowy.',
+            requestNew: 'Poproś o nowy link',
+          },
+        },
+      },
     },
     workspace: {
       sidebar: {

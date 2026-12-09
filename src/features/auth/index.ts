@@ -10,3 +10,11 @@ export type { RegisterFormValues } from './model/register-schema'
 export { RegisterForm } from './ui/register-form'
 export { ChooseRoleForm } from './ui/choose-role-form'
 export { GoogleAuthButton } from './ui/google-auth-button'
+export { useRequestPasswordReset, useResetPassword } from './api/mutations'
+export { forgotPasswordFormSchema, resetPasswordFormSchema } from './model/password-reset-schema'
+export type {
+  ForgotPasswordFormValues,
+  ResetPasswordFormValues,
+} from './model/password-reset-schema'
+export { ForgotPasswordForm } from './ui/forgot-password-form'
+export { ResetPasswordForm } from './ui/reset-password-form'

@@ -38,6 +38,48 @@ export const en = {
         quote: 'Everything you need to run tutoring — from first lesson to steady schedule.',
         subtitle: 'Tutor management, simplified.',
       },
+      errors: {
+        emailRequired: 'Email is required',
+        emailInvalid: 'Enter a valid email',
+        passwordMin: 'At least 8 characters',
+        passwordMax: 'At most 128 characters',
+        confirmRequired: 'Confirm your password',
+        passwordsMismatch: 'Passwords do not match',
+      },
+      passwordReset: {
+        quote: 'Lessons, students, and schedules — one calm place to run your tutoring.',
+        subtitle: 'Tutor management, simplified.',
+        forgotLink: 'Forgot password?',
+        backToLogin: 'Back to sign in',
+        request: {
+          title: 'Forgot your password?',
+          description: "Enter the email you sign in with. We'll send a link to set a new password.",
+          email: 'Email',
+          submit: 'Send reset link',
+          remembered: 'Remembered it?',
+          sent: {
+            title: 'Check your email',
+            description: 'We sent a password reset link to {{email}}.',
+            again: 'Use a different email',
+          },
+        },
+        confirm: {
+          title: 'Set a new password',
+          description:
+            'Use at least 8 characters. Other devices signed in to your account will be signed out.',
+          password: 'New password',
+          confirmPassword: 'Confirm new password',
+          showPassword: 'Show password',
+          hidePassword: 'Hide password',
+          submit: 'Set new password',
+          done: 'Password changed. Sign in with your new password.',
+          invalid: {
+            title: 'This link no longer works',
+            description: 'Reset links work once and expire after 15 minutes. Ask for a new one.',
+            requestNew: 'Request a new link',
+          },
+        },
+      },
     },
     workspace: {
       sidebar: {
