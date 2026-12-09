@@ -1,22 +1,32 @@
 import { z } from 'zod'
+import type { TFunction } from 'i18next'
 import { zPasswordResetConfirmRequest, zPasswordResetRequest } from '@/shared/api'
 
-export const forgotPasswordFormSchema = zPasswordResetRequest.extend({
-  email: z.string().min(1, 'Email is required').email('Enter a valid email'),
-})
+// Factories, not constants: the messages reach the user as they are, so they
+// are built with the active language's `t`.
+export function forgotPasswordFormSchema(t: TFunction) {
+  return zPasswordResetRequest.extend({
+    email: z.string().min(1, t('auth.errors.emailRequired')).email(t('auth.errors.emailInvalid')),
+  })
+}
 
-export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordFormSchema>
+export type ForgotPasswordFormValues = z.infer<ReturnType<typeof forgotPasswordFormSchema>>
 
 // The token comes from the link, not the form; the form adds a confirmation field.
-export const resetPasswordFormSchema = zPasswordResetConfirmRequest
-  .omit({ token: true })
-  .extend({
-    newPassword: z.string().min(8, 'At least 8 characters').max(128),
-    confirmPassword: z.string().min(1, 'Confirm your password'),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'Passwords do not match',
-    path: ['confirmPassword'],
-  })
+export function resetPasswordFormSchema(t: TFunction) {
+  return zPasswordResetConfirmRequest
+    .omit({ token: true })
+    .extend({
+      newPassword: z
+        .string()
+        .min(8, t('auth.errors.passwordMin'))
+        .max(128, t('auth.errors.passwordMax')),
+      confirmPassword: z.string().min(1, t('auth.errors.confirmRequired')),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: t('auth.errors.passwordsMismatch'),
+      path: ['confirmPassword'],
+    })
+}
 
-export type ResetPasswordFormValues = z.infer<typeof resetPasswordFormSchema>
+export type ResetPasswordFormValues = z.infer<ReturnType<typeof resetPasswordFormSchema>>

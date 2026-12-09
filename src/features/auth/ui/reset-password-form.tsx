@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
@@ -41,10 +41,11 @@ export function ResetPasswordForm({ token, className, ...props }: ResetPasswordF
   const [linkRejected, setLinkRejected] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const { container, item } = useEntranceVariants()
+  const schema = useMemo(() => resetPasswordFormSchema(t), [t])
 
   const form = useForm({
     defaultValues: { newPassword: '', confirmPassword: '' },
-    validators: { onMount: resetPasswordFormSchema, onChange: resetPasswordFormSchema },
+    validators: { onMount: schema, onChange: schema },
     onSubmit: ({ value }) => {
       reset.mutate(
         { token, newPassword: value.newPassword },

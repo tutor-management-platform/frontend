@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
@@ -32,10 +32,11 @@ export function ForgotPasswordForm({ email = '', className, ...props }: ForgotPa
   const request = useRequestPasswordReset()
   const [sentTo, setSentTo] = useState<string | null>(null)
   const { container, item } = useEntranceVariants()
+  const schema = useMemo(() => forgotPasswordFormSchema(t), [t])
 
   const form = useForm({
     defaultValues: { email },
-    validators: { onMount: forgotPasswordFormSchema, onChange: forgotPasswordFormSchema },
+    validators: { onMount: schema, onChange: schema },
     onSubmit: ({ value }) => {
       request.mutate(value, { onSuccess: () => setSentTo(value.email) })
     },

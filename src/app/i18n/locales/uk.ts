@@ -40,6 +40,14 @@ export const uk: typeof en = {
         quote: 'Усе, що потрібно для репетиторства, — від першого заняття до сталого розкладу.',
         subtitle: 'Керування репетиторством — просто.',
       },
+      errors: {
+        emailRequired: 'Вкажіть email',
+        emailInvalid: 'Вкажіть коректну адресу email',
+        passwordMin: 'Щонайменше 8 символів',
+        passwordMax: 'Не більше 128 символів',
+        confirmRequired: 'Повторіть пароль',
+        passwordsMismatch: 'Паролі не збігаються',
+      },
       passwordReset: {
         quote: 'Заняття, учні й розклад — одне спокійне місце для репетиторства.',
         subtitle: 'Керування репетиторством — просто.',

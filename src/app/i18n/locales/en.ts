@@ -38,6 +38,14 @@ export const en = {
         quote: 'Everything you need to run tutoring — from first lesson to steady schedule.',
         subtitle: 'Tutor management, simplified.',
       },
+      errors: {
+        emailRequired: 'Email is required',
+        emailInvalid: 'Enter a valid email',
+        passwordMin: 'At least 8 characters',
+        passwordMax: 'At most 128 characters',
+        confirmRequired: 'Confirm your password',
+        passwordsMismatch: 'Passwords do not match',
+      },
       passwordReset: {
         quote: 'Lessons, students, and schedules — one calm place to run your tutoring.',
         subtitle: 'Tutor management, simplified.',

@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { i18n } from '@/app/i18n'
 import { server } from '@/test/mocks/server'
 import { ResetPasswordForm } from './reset-password-form'
 
@@ -42,6 +43,10 @@ beforeEach(() => {
   vi.spyOn(toast, 'success').mockImplementation(() => 'id')
 })
 
+afterEach(async () => {
+  await i18n.changeLanguage('en')
+})
+
 describe('ResetPasswordForm', () => {
   it('disables submit until both passwords match', async () => {
     renderForm()
@@ -63,6 +68,17 @@ describe('ResetPasswordForm', () => {
     await userEvent.tab()
 
     expect(await screen.findByText('Passwords do not match')).toBeInTheDocument()
+  })
+
+  it('words the mismatch in the interface language', async () => {
+    await i18n.changeLanguage('uk')
+    renderForm()
+
+    await userEvent.type(screen.getByLabelText('Новий пароль'), 'n3w-password')
+    await userEvent.type(screen.getByLabelText('Повторіть новий пароль'), 'n3w-passw0rd')
+    await userEvent.tab()
+
+    expect(await screen.findByText('Паролі не збігаються')).toBeInTheDocument()
   })
 
   it('reveals both fields together', async () => {

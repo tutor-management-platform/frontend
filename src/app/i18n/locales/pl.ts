@@ -40,6 +40,14 @@ export const pl: typeof en = {
         quote: 'Wszystko, czego potrzebujesz do korepetycji — od pierwszej lekcji po stały grafik.',
         subtitle: 'Zarządzanie korepetycjami, po prostu.',
       },
+      errors: {
+        emailRequired: 'Podaj e-mail',
+        emailInvalid: 'Podaj poprawny adres e-mail',
+        passwordMin: 'Co najmniej 8 znaków',
+        passwordMax: 'Maksymalnie 128 znaków',
+        confirmRequired: 'Powtórz hasło',
+        passwordsMismatch: 'Hasła nie są takie same',
+      },
       passwordReset: {
         quote: 'Lekcje, uczniowie i grafik — jedno spokojne miejsce do prowadzenia korepetycji.',
         subtitle: 'Zarządzanie korepetycjami, po prostu.',
