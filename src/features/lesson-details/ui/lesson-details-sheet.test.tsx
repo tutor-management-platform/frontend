@@ -52,17 +52,33 @@ describe('LessonDetailsSheet', () => {
     expect(within(link).queryByRole('img')).toBeNull()
   })
 
-  it('shows other meeting links by host and path', async () => {
+  it('shows a Zoom link as its label and meeting number', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ meetingUrl: 'https://zoom.us/j/123' })),
+        HttpResponse.json(
+          lessonResponse({ meetingUrl: 'https://us05web.zoom.us/j/85746065432?pwd=abc' }),
+        ),
       ),
     )
     renderSheet()
 
-    const link = await screen.findByRole('link', { name: /zoom\.us/ })
-    expect(link).toHaveTextContent('zoom.us/j/123')
+    const link = await screen.findByRole('link', { name: /Zoom/ })
+    expect(link).toHaveTextContent('Zoom85746065432')
+    expect(link).not.toHaveTextContent('pwd')
+  })
+
+  it('shows other meeting links by host and path', async () => {
+    server.use(
+      http.get('*/api/lessons/:lessonId', () =>
+        HttpResponse.json(lessonResponse({ meetingUrl: 'https://teams.example/l/123' })),
+      ),
+    )
+    renderSheet()
+
+    const link = await screen.findByRole('link', { name: /teams\.example/ })
+    expect(link).toHaveTextContent('teams.example/l/123')
     expect(screen.queryByRole('img', { name: 'Google Meet' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Zoom' })).not.toBeInTheDocument()
   })
 
   it('offers no actions for a lesson that is gone', async () => {

@@ -2451,6 +2451,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeetingRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -6988,18 +6998,27 @@
             ],
             "title": "Meetingurl"
           },
-          "googleMeetSpace": {
+          "meetingPlatform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingPlatform"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetingId": {
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 255,
-                "pattern": "^spaces/[\\w-]+$"
+                "maxLength": 255
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Googlemeetspace"
+            "title": "Meetingid"
           },
           "scheduledStart": {
             "type": "string",
@@ -7125,6 +7144,18 @@
           "fileSizeBytes"
         ],
         "title": "CreateMaterialRequest"
+      },
+      "CreateMeetingRequest": {
+        "properties": {
+          "platform": {
+            "$ref": "#/components/schemas/MeetingPlatform"
+          }
+        },
+        "type": "object",
+        "required": [
+          "platform"
+        ],
+        "title": "CreateMeetingRequest"
       },
       "CreateWorkspaceRequest": {
         "properties": {
@@ -7590,7 +7621,8 @@
       "IntegrationPermission": {
         "type": "string",
         "enum": [
-          "MEET"
+          "MEET",
+          "ZOOM_MEETING"
         ],
         "title": "IntegrationPermission"
       },
@@ -8257,21 +8289,33 @@
         ],
         "title": "MaterialUploadResponse"
       },
+      "MeetingPlatform": {
+        "type": "string",
+        "enum": [
+          "GOOGLE_MEET",
+          "ZOOM"
+        ],
+        "title": "MeetingPlatform"
+      },
       "MeetingResponse": {
         "properties": {
           "meetingUrl": {
             "type": "string",
             "title": "Meetingurl"
           },
-          "googleMeetSpace": {
+          "meetingPlatform": {
+            "$ref": "#/components/schemas/MeetingPlatform"
+          },
+          "meetingId": {
             "type": "string",
-            "title": "Googlemeetspace"
+            "title": "Meetingid"
           }
         },
         "type": "object",
         "required": [
           "meetingUrl",
-          "googleMeetSpace"
+          "meetingPlatform",
+          "meetingId"
         ],
         "title": "MeetingResponse"
       },
@@ -8309,7 +8353,8 @@
       "OAuthProvider": {
         "type": "string",
         "enum": [
-          "GOOGLE"
+          "GOOGLE",
+          "ZOOM"
         ],
         "title": "OAuthProvider"
       },
@@ -9159,18 +9204,27 @@
             ],
             "title": "Meetingurl"
           },
-          "googleMeetSpace": {
+          "meetingPlatform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingPlatform"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetingId": {
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 255,
-                "pattern": "^spaces/[\\w-]+$"
+                "maxLength": 255
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Googlemeetspace"
+            "title": "Meetingid"
           },
           "scheduledStart": {
             "anyOf": [

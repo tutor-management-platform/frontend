@@ -675,8 +675,8 @@ export const en = {
         cancel: 'Cancel',
         success: 'Lesson created',
         meet: {
-          needsAccess: 'Turn on Google Meet in Settings → Integrations, then try again.',
-          failed: 'Google Meet did not create a link. Try again.',
+          needsAccess: 'Turn on {{name}} in Settings → Integrations, then try again.',
+          failed: '{{name}} did not create a link. Try again.',
           tooMany: 'Too many new links in a row. Try again later.',
         },
         errors: {
@@ -701,12 +701,15 @@ export const en = {
         details: 'Open details',
       },
       meeting: {
-        googleMeet: 'Google Meet',
+        platforms: {
+          GOOGLE_MEET: 'Google Meet',
+          ZOOM: 'Zoom',
+        },
         generate: 'Generate a meeting',
         pasteOrGenerate: 'Paste a link or generate a meeting',
         remove: 'Remove link',
         connect: 'Connect',
-        creating: 'Creating Google Meet…',
+        creating: 'Creating a {{name}} link…',
         copy: 'Copy link',
         copied: 'Link copied',
         copyFailed: 'Could not copy the link.',
@@ -770,11 +773,17 @@ export const en = {
     integrations: {
       providers: {
         GOOGLE: { name: 'Google' },
+        ZOOM: { name: 'Zoom' },
       },
       permissions: {
         MEET: {
           title: 'Google Meet',
           description: 'Create a Google Meet link from the lesson form.',
+        },
+        ZOOM_MEETING: {
+          title: 'Zoom meetings',
+          description:
+            'Create a Zoom link from the lesson form. On a free Zoom plan, meetings end after 40 minutes.',
         },
       },
       status: {

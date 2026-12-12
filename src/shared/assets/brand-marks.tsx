@@ -49,3 +49,19 @@ export function GoogleMeetMark({ className, label }: BrandMarkProps) {
     </svg>
   )
 }
+
+export function ZoomMark({ className, label }: BrandMarkProps) {
+  return (
+    <svg viewBox="0 0 24 24" {...a11y(label)} className={cn('shrink-0', className)}>
+      <rect width="24" height="24" rx="5.5" fill="#0B5CFF" />
+      <path
+        fill="#fff"
+        d="M4.5 9.25A2.25 2.25 0 0 1 6.75 7h6.5a2.25 2.25 0 0 1 2.25 2.25v5.5A2.25 2.25 0 0 1 13.25 17h-6.5a2.25 2.25 0 0 1-2.25-2.25v-5.5Z"
+      />
+      <path
+        fill="#fff"
+        d="m16.5 10.5 2.71-1.94a.5.5 0 0 1 .79.4v6.08a.5.5 0 0 1-.79.4L16.5 13.5v-3Z"
+      />
+    </svg>
+  )
+}

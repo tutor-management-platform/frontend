@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { GoogleMark, GoogleMeetMark } from '@/shared/assets'
+import { GoogleMark, GoogleMeetMark, ZoomMark } from '@/shared/assets'
 import type { IntegrationPermission, IntegrationProvider } from '../model/types'
 
 type Mark = ComponentType<{ className?: string; label?: string }>
@@ -10,10 +10,12 @@ type Mark = ComponentType<{ className?: string; label?: string }>
 // every locale (see use-integration-copy.ts). Nothing else in the UI changes.
 const PROVIDER_MARKS: Record<IntegrationProvider, Mark> = {
   GOOGLE: GoogleMark,
+  ZOOM: ZoomMark,
 }
 
 const PERMISSION_MARKS: Record<IntegrationPermission, Mark> = {
   MEET: GoogleMeetMark,
+  ZOOM_MEETING: ZoomMark,
 }
 
 export function ProviderMark({

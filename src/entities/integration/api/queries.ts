@@ -1,6 +1,8 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
+import type { MeetingPlatform } from '@/shared/api'
 import { listIntegrations, queryKeys } from '@/shared/api'
 import { toIntegration } from '../model/mapper'
+import type { IntegrationPermission, IntegrationProvider } from '../model/types'
 
 export function integrationsQueryOptions() {
   return queryOptions({
@@ -16,11 +18,19 @@ export function useIntegrations() {
   return useQuery(integrationsQueryOptions())
 }
 
-export function useMeetEnabled() {
+// Which meeting platforms the tutor may generate links with right now: the
+// account is linked and the permission behind the platform is on.
+export function useMeetingPlatforms(): Record<MeetingPlatform, boolean> {
   const { data: integrations } = useIntegrations()
-  const google = integrations?.find((integration) => integration.provider === 'GOOGLE')
-  return Boolean(
-    google?.connected &&
-    google.permissions.some((state) => state.permission === 'MEET' && state.enabled),
-  )
+  const enabled = (provider: IntegrationProvider, permission: IntegrationPermission) => {
+    const integration = integrations?.find((item) => item.provider === provider)
+    return Boolean(
+      integration?.connected &&
+      integration.permissions.some((state) => state.permission === permission && state.enabled),
+    )
+  }
+  return {
+    GOOGLE_MEET: enabled('GOOGLE', 'MEET'),
+    ZOOM: enabled('ZOOM', 'ZOOM_MEETING'),
+  }
 }

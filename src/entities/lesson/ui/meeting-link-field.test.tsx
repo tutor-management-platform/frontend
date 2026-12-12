@@ -16,17 +16,21 @@ function SettingsLink({ children, ...props }: ComponentProps<'a'>) {
 const connect = <SettingsLink />
 
 const MEET = 'https://meet.google.com/abc-mnop-xyz'
+const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
 
-type GoogleMeet = ComponentProps<typeof MeetingLinkField>['googleMeet']
+type Meetings = ComponentProps<typeof MeetingLinkField>['meetings']
+
+const BOTH = { GOOGLE_MEET: true, ZOOM: true }
+const NONE = { GOOGLE_MEET: false, ZOOM: false }
 
 function Harness({
   initial = '',
   onChange,
-  googleMeet,
+  meetings,
 }: {
   initial?: string
   onChange?: (value: string) => void
-  googleMeet?: GoogleMeet
+  meetings?: Meetings
 }) {
   const [value, setValue] = useState(initial)
   return (
@@ -39,13 +43,13 @@ function Harness({
           setValue(next)
           onChange?.(next)
         }}
-        googleMeet={googleMeet}
+        meetings={meetings}
       />
     </>
   )
 }
 
-const available: GoogleMeet = { available: true, pending: false, onCreate: vi.fn(), connect }
+const available: Meetings = { available: BOTH, pending: null, onCreate: vi.fn(), connect }
 
 describe('MeetingLinkField', () => {
   it('always accepts typing', async () => {
@@ -79,11 +83,19 @@ describe('MeetingLinkField', () => {
     expect(screen.getByLabelText('Meeting link')).toHaveValue(`${MEET}?x=1`)
   })
 
-  it('shows host and path for any other link', () => {
-    render(<Harness initial="https://zoom.us/j/1" />)
+  it('shows a Zoom link as label and meeting number without the passcode', () => {
+    render(<Harness initial={ZOOM} />)
 
-    expect(screen.getByText('zoom.us')).toBeInTheDocument()
-    expect(screen.getByText('/j/1')).toBeInTheDocument()
+    expect(screen.getByText('Zoom')).toBeInTheDocument()
+    expect(screen.getByText('85746065432')).toBeInTheDocument()
+    expect(screen.queryByText(/pwd/)).toBeNull()
+  })
+
+  it('shows host and path for any other link', () => {
+    render(<Harness initial="https://teams.example/l/1" />)
+
+    expect(screen.getByText('teams.example')).toBeInTheDocument()
+    expect(screen.getByText('/l/1')).toBeInTheDocument()
   })
 
   it('shows no pretty row for text that is not a URL', () => {
@@ -117,18 +129,61 @@ describe('MeetingLinkField', () => {
   it('creates a Google Meet link from the menu', async () => {
     const user = userEvent.setup()
     const onCreate = vi.fn()
-    render(<Harness googleMeet={{ available: true, pending: false, onCreate, connect }} />)
+    render(<Harness meetings={{ available: BOTH, pending: null, onCreate, connect }} />)
 
     await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Google Meet' }))
 
-    expect(onCreate).toHaveBeenCalledTimes(1)
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith('GOOGLE_MEET')
+  })
+
+  it('creates a Zoom link from the menu', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+    render(<Harness meetings={{ available: BOTH, pending: null, onCreate, connect }} />)
+
+    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Zoom' }))
+
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith('ZOOM')
+  })
+
+  it('lists Google Meet before Zoom', async () => {
+    const user = userEvent.setup()
+    render(<Harness meetings={available} />)
+
+    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+
+    const items = await screen.findAllByRole('menuitem')
+    expect(items.map((item) => item.textContent)).toEqual(['Google Meet', 'Zoom'])
+  })
+
+  it('offers to connect Zoom while Google Meet is ready', async () => {
+    const user = userEvent.setup()
+    const onCreate = vi.fn()
+    render(
+      <Harness
+        meetings={{
+          available: { GOOGLE_MEET: true, ZOOM: false },
+          pending: null,
+          onCreate,
+          connect,
+        }}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+
+    const zoom = await screen.findByRole('menuitem', { name: /Zoom/ })
+    expect(zoom).toHaveTextContent('Connect')
+    expect(zoom).toHaveAttribute('href', '/settings')
+    expect(screen.getByRole('menuitem', { name: 'Google Meet' })).not.toHaveTextContent('Connect')
   })
 
   it('sends the tutor to settings when Google Meet is not connected', async () => {
     const user = userEvent.setup()
     const onCreate = vi.fn()
-    render(<Harness googleMeet={{ available: false, pending: false, onCreate, connect }} />)
+    render(<Harness meetings={{ available: NONE, pending: null, onCreate, connect }} />)
 
     await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
     const item = await screen.findByRole('menuitem', { name: /Google Meet/ })
@@ -139,14 +194,14 @@ describe('MeetingLinkField', () => {
     expect(onCreate).not.toHaveBeenCalled()
   })
 
-  it('offers no provider menu without Google Meet', () => {
+  it('offers no provider menu without meeting platforms', () => {
     render(<Harness />)
 
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).not.toBeInTheDocument()
   })
 
   it('shows an icon-only trigger named Generate a meeting', () => {
-    render(<Harness googleMeet={available} />)
+    render(<Harness meetings={available} />)
 
     const trigger = screen.getByRole('button', { name: 'Generate a meeting' })
     expect(trigger).toHaveTextContent('')
@@ -154,7 +209,7 @@ describe('MeetingLinkField', () => {
   })
 
   it('uses the paste-or-generate placeholder only where a link can be created', () => {
-    const { unmount } = render(<Harness googleMeet={available} />)
+    const { unmount } = render(<Harness meetings={available} />)
     expect(screen.getByLabelText('Meeting link')).toHaveAttribute(
       'placeholder',
       'Paste a link or generate a meeting',
@@ -169,7 +224,7 @@ describe('MeetingLinkField', () => {
   })
 
   it('puts the provider menu inside the input bar', () => {
-    render(<Harness googleMeet={available} />)
+    render(<Harness meetings={available} />)
 
     const group = screen.getByLabelText('Meeting link').closest('[data-slot="input-group"]')
     expect(group).not.toBeNull()
@@ -180,7 +235,7 @@ describe('MeetingLinkField', () => {
 
   it('opens the provider menu from the keyboard', async () => {
     const user = userEvent.setup()
-    render(<Harness googleMeet={available} />)
+    render(<Harness meetings={available} />)
 
     screen.getByRole('button', { name: 'Generate a meeting' }).focus()
     await user.keyboard('{Enter}')
@@ -189,17 +244,27 @@ describe('MeetingLinkField', () => {
   })
 
   it('drops the provider menu while the field has a value', () => {
-    render(<Harness initial={MEET} googleMeet={available} />)
+    render(<Harness initial={MEET} meetings={available} />)
 
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).toBeNull()
   })
 
   it('shows progress and locks the field while the link is created', () => {
-    render(<Harness googleMeet={{ available: true, pending: true, onCreate: vi.fn(), connect }} />)
+    render(
+      <Harness
+        meetings={{ available: BOTH, pending: 'GOOGLE_MEET', onCreate: vi.fn(), connect }}
+      />,
+    )
 
-    expect(screen.getByRole('status')).toHaveTextContent('Creating Google Meet…')
+    expect(screen.getByRole('status')).toHaveTextContent('Creating a Google Meet link…')
     expect(screen.getByLabelText('Meeting link')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).toBeNull()
+  })
+
+  it('names Zoom while a Zoom link is created', () => {
+    render(<Harness meetings={{ available: BOTH, pending: 'ZOOM', onCreate: vi.fn(), connect }} />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Creating a Zoom link…')
   })
 
   describe('generation focus', () => {
@@ -213,7 +278,12 @@ describe('MeetingLinkField', () => {
           <MeetingLinkField
             {...props}
             value={value}
-            googleMeet={{ available: true, pending, onCreate: vi.fn(), connect }}
+            meetings={{
+              available: BOTH,
+              pending: pending ? 'GOOGLE_MEET' : null,
+              onCreate: vi.fn(),
+              connect,
+            }}
           />
         </>
       )
@@ -264,7 +334,12 @@ describe('MeetingLinkField', () => {
           id="meetingUrl"
           value={value}
           onChange={vi.fn()}
-          googleMeet={{ available: true, pending, onCreate: vi.fn(), connect }}
+          meetings={{
+            available: BOTH,
+            pending: pending ? 'GOOGLE_MEET' : null,
+            onCreate: vi.fn(),
+            connect,
+          }}
         />
       )
     }
@@ -274,7 +349,7 @@ describe('MeetingLinkField', () => {
 
       expect(screen.queryByRole('img', { name: 'Google Meet' })).toBeNull()
       expect(within(screen.getByRole('status')).queryByRole('img')).toBeNull()
-      expect(screen.getByRole('status')).toHaveTextContent('Creating Google Meet…')
+      expect(screen.getByRole('status')).toHaveTextContent('Creating a Google Meet link…')
     })
 
     it('switches to a single Meet logo once the link exists', async () => {
@@ -337,7 +412,7 @@ describe('MeetingLinkField', () => {
 
   it.each([' ', '{ArrowDown}'])('opens the provider menu with %s', async (key) => {
     const user = userEvent.setup()
-    render(<Harness googleMeet={available} />)
+    render(<Harness meetings={available} />)
 
     screen.getByRole('button', { name: 'Generate a meeting' }).focus()
     await user.keyboard(key)
@@ -348,19 +423,19 @@ describe('MeetingLinkField', () => {
   it('keeps one live region mounted and swaps only its text', () => {
     const props = { id: 'meetingUrl', value: '', onChange: vi.fn() }
     const { rerender } = render(
-      <MeetingLinkField {...props} googleMeet={{ ...available!, pending: false }} />,
+      <MeetingLinkField {...props} meetings={{ ...available!, pending: null }} />,
     )
     const region = screen.getByRole('status')
     expect(region).toHaveTextContent('')
 
-    rerender(<MeetingLinkField {...props} googleMeet={{ ...available!, pending: true }} />)
+    rerender(<MeetingLinkField {...props} meetings={{ ...available!, pending: 'GOOGLE_MEET' }} />)
 
     expect(screen.getByRole('status')).toBe(region)
-    expect(region).toHaveTextContent('Creating Google Meet…')
+    expect(region).toHaveTextContent('Creating a Google Meet link…')
   })
 
   it('treats a whitespace-only value as empty', () => {
-    render(<Harness initial="   " googleMeet={available} />)
+    render(<Harness initial="   " meetings={available} />)
 
     expect(screen.getByRole('button', { name: 'Generate a meeting' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
@@ -373,7 +448,7 @@ describe('MeetingLinkField', () => {
   })
 
   it('does not move focus on mount', () => {
-    render(<Harness initial={MEET} googleMeet={available} />)
+    render(<Harness initial={MEET} meetings={available} />)
 
     expect(document.body).toHaveFocus()
   })

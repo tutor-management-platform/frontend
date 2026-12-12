@@ -681,8 +681,8 @@ export const pl: typeof en = {
         cancel: 'Anuluj',
         success: 'Lekcja utworzona',
         meet: {
-          needsAccess: 'Włącz Google Meet w Ustawienia → Integracje i spróbuj ponownie.',
-          failed: 'Google Meet nie utworzył linku. Spróbuj ponownie.',
+          needsAccess: 'Włącz {{name}} w Ustawienia → Integracje i spróbuj ponownie.',
+          failed: '{{name}} nie utworzył linku. Spróbuj ponownie.',
           tooMany: 'Za dużo nowych linków z rzędu. Spróbuj później.',
         },
         errors: {
@@ -707,12 +707,15 @@ export const pl: typeof en = {
         details: 'Otwórz szczegóły',
       },
       meeting: {
-        googleMeet: 'Google Meet',
+        platforms: {
+          GOOGLE_MEET: 'Google Meet',
+          ZOOM: 'Zoom',
+        },
         generate: 'Wygeneruj spotkanie',
         pasteOrGenerate: 'Wklej link albo wygeneruj spotkanie',
         remove: 'Usuń link',
         connect: 'Połącz',
-        creating: 'Tworzymy Google Meet…',
+        creating: 'Tworzymy link {{name}}…',
         copy: 'Kopiuj link',
         copied: 'Skopiowano link',
         copyFailed: 'Nie udało się skopiować linku.',
@@ -777,11 +780,17 @@ export const pl: typeof en = {
     integrations: {
       providers: {
         GOOGLE: { name: 'Google' },
+        ZOOM: { name: 'Zoom' },
       },
       permissions: {
         MEET: {
           title: 'Google Meet',
           description: 'Twórz link do Meet dla każdej nowej lekcji, która go nie ma.',
+        },
+        ZOOM_MEETING: {
+          title: 'Spotkania Zoom',
+          description:
+            'Twórz link do Zoom w formularzu lekcji. W darmowym planie Zoom spotkania kończą się po 40 minutach.',
         },
       },
       status: {
