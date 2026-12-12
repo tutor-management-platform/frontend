@@ -780,6 +780,10 @@ export const en = {
           title: 'Google Meet',
           description: 'Create a Google Meet link from the lesson form.',
         },
+        CALENDAR: {
+          title: 'Google Calendar',
+          description: 'Keep a Lumen calendar in your Google account in step with your lessons.',
+        },
         ZOOM_MEETING: {
           title: 'Zoom meetings',
           description:

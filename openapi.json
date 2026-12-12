@@ -7622,6 +7622,7 @@
         "type": "string",
         "enum": [
           "MEET",
+          "CALENDAR",
           "ZOOM_MEETING"
         ],
         "title": "IntegrationPermission"

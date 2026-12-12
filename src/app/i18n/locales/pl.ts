@@ -787,6 +787,10 @@ export const pl: typeof en = {
           title: 'Google Meet',
           description: 'Twórz link do Meet dla każdej nowej lekcji, która go nie ma.',
         },
+        CALENDAR: {
+          title: 'Kalendarz Google',
+          description: 'Prowadź w koncie Google kalendarz Lumen zgodny z Twoimi lekcjami.',
+        },
         ZOOM_MEETING: {
           title: 'Spotkania Zoom',
           description:

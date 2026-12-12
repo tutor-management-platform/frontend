@@ -782,6 +782,10 @@ export const uk: typeof en = {
           title: 'Google Meet',
           description: 'Створювати посилання Google Meet у формі уроку.',
         },
+        CALENDAR: {
+          title: 'Google Календар',
+          description: 'Тримати в акаунті Google календар Lumen, синхронізований з вашими уроками.',
+        },
         ZOOM_MEETING: {
           title: 'Зустрічі Zoom',
           description:
