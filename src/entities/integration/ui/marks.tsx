@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { GoogleMark, GoogleMeetMark } from '@/shared/assets'
+import { GoogleCalendarMark, GoogleMark, GoogleMeetMark } from '@/shared/assets'
 import type { IntegrationPermission, IntegrationProvider } from '../model/types'
 
 type Mark = ComponentType<{ className?: string; label?: string }>
@@ -14,6 +14,7 @@ const PROVIDER_MARKS: Record<IntegrationProvider, Mark> = {
 
 const PERMISSION_MARKS: Record<IntegrationPermission, Mark> = {
   MEET: GoogleMeetMark,
+  CALENDAR: GoogleCalendarMark,
 }
 
 export function ProviderMark({
