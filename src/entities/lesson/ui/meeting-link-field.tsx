@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { ChevronDownIcon, VideoIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import type { MeetingPlatform } from '@/shared/api'
 import {
   InputGroupButton,
   DropdownMenu,
@@ -11,8 +12,9 @@ import {
   DropdownMenuTrigger,
   Spinner,
 } from '@/shared/ui'
-import { GoogleMeetLogo } from './google-meet-logo'
+import { MEETING_PLATFORMS } from '../model/meeting'
 import { MeetingLabel } from './meeting-label'
+import { MeetingPlatformLogo } from './meeting-platform-logo'
 import { MeetingUrlInput } from './meeting-url-input'
 import { SlotFade } from './slot-fade'
 
@@ -22,10 +24,10 @@ interface MeetingLinkFieldProps {
   onChange: (value: string) => void
   onBlur?: () => void
   invalid?: boolean
-  googleMeet?: {
-    available: boolean
-    pending: boolean
-    onCreate: () => void
+  meetings?: {
+    available: Record<MeetingPlatform, boolean>
+    pending: MeetingPlatform | null
+    onCreate: (platform: MeetingPlatform) => void
     connect: ReactElement
   }
 }
@@ -36,7 +38,7 @@ export function MeetingLinkField({
   onChange,
   onBlur,
   invalid,
-  googleMeet,
+  meetings,
 }: MeetingLinkFieldProps) {
   const { t } = useTranslation()
   const [focused, setFocused] = useState(false)
@@ -45,8 +47,14 @@ export function MeetingLinkField({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const awaitingRef = useRef(false)
   const sawPendingRef = useRef(false)
-  const pending = googleMeet?.pending ?? false
+  const pendingPlatform = meetings?.pending ?? null
+  const pending = pendingPlatform !== null
   const isEmpty = value.trim() === ''
+  const creating = pendingPlatform
+    ? t('schedule.meeting.creating', {
+        name: t(`schedule.meeting.platforms.${pendingPlatform}`),
+      })
+    : ''
 
   const focusCopy = useCallback(() => {
     const active = document.activeElement
@@ -83,13 +91,13 @@ export function MeetingLinkField({
   let overlay = null
   let status = null
   if (pending) {
-    status = <div className="min-w-0 flex-1 truncate">{t('schedule.meeting.creating')}</div>
+    status = <div className="min-w-0 flex-1 truncate">{creating}</div>
   } else if (!focused && !isEmpty && URL.canParse(value.trim())) {
     overlay = <MeetingLabel url={value} />
   }
 
   const trigger =
-    googleMeet && isEmpty && !pending ? (
+    meetings && isEmpty && !pending ? (
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
@@ -106,25 +114,28 @@ export function MeetingLinkField({
           <ChevronDownIcon aria-hidden className="size-3" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto">
-          {googleMeet.available ? (
-            <DropdownMenuItem
-              onClick={() => {
-                if (googleMeet.pending) return
-                awaitingRef.current = true
-                googleMeet.onCreate()
-              }}
-            >
-              <GoogleMeetLogo decorative className="size-4" />
-              {t('schedule.meeting.googleMeet')}
-            </DropdownMenuItem>
-          ) : (
-            <DropdownMenuItem render={googleMeet.connect}>
-              <GoogleMeetLogo decorative className="size-4" />
-              {t('schedule.meeting.googleMeet')}
-              <span className="text-muted-foreground ml-auto pl-4 text-xs">
-                {t('schedule.meeting.connect')}
-              </span>
-            </DropdownMenuItem>
+          {MEETING_PLATFORMS.map((platform) =>
+            meetings.available[platform] ? (
+              <DropdownMenuItem
+                key={platform}
+                onClick={() => {
+                  if (meetings.pending) return
+                  awaitingRef.current = true
+                  meetings.onCreate(platform)
+                }}
+              >
+                <MeetingPlatformLogo platform={platform} decorative className="size-4" />
+                {t(`schedule.meeting.platforms.${platform}`)}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem key={platform} render={meetings.connect}>
+                <MeetingPlatformLogo platform={platform} decorative className="size-4" />
+                {t(`schedule.meeting.platforms.${platform}`)}
+                <span className="text-muted-foreground ml-auto pl-4 text-xs">
+                  {t('schedule.meeting.connect')}
+                </span>
+              </DropdownMenuItem>
+            ),
           )}
         </DropdownMenuContent>
       </DropdownMenu>
@@ -138,9 +149,9 @@ export function MeetingLinkField({
       disabled={pending}
       overlay={overlay}
       status={status}
-      liveStatus={pending ? t('schedule.meeting.creating') : ''}
+      liveStatus={creating}
       trailing={
-        googleMeet ? (
+        meetings ? (
           <span className="grid items-center justify-items-end empty:hidden [&>*]:col-start-1 [&>*]:row-start-1">
             <AnimatePresence initial={false}>
               {pending ? (
@@ -154,7 +165,7 @@ export function MeetingLinkField({
           </span>
         ) : undefined
       }
-      pendingMeet={pending}
+      pendingMeeting={pending}
       copyRef={copyRef}
       onRemove={() => {
         onChange('')
@@ -177,7 +188,7 @@ export function MeetingLinkField({
         overlay
           ? undefined
           : t(
-              googleMeet
+              meetings
                 ? 'schedule.meeting.pasteOrGenerate'
                 : 'schedule.create.fields.meetingUrlPlaceholder',
             )

@@ -1,1 +1,1 @@
-export { GoogleCalendarMark, GoogleMark, GoogleMeetMark } from './brand-marks'
+export { GoogleCalendarMark, GoogleMark, GoogleMeetMark, ZoomMark } from './brand-marks'

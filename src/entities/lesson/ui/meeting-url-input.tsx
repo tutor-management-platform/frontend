@@ -5,8 +5,9 @@ import { LinkIcon, XIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
-import { isGoogleMeetUrl } from '../model/meeting'
+import { meetingPlatformOf } from '../model/meeting'
 import { CopyMeetingUrlButton } from './copy-meeting-url-button'
+import { MeetingPlatformLogo } from './meeting-platform-logo'
 import {
   MotionButton,
   iconTransition,
@@ -16,29 +17,28 @@ import {
   textExitTransition,
   textTransition,
 } from './motion'
-import { GoogleMeetLogo } from './google-meet-logo'
 
 interface MeetingUrlInputProps extends ComponentProps<'input'> {
   value: string
   overlay?: ReactNode
   status?: ReactNode
   liveStatus?: string
-  pendingMeet?: boolean
+  pendingMeeting?: boolean
   trailing?: ReactNode
   copyRef?: Ref<HTMLButtonElement>
   onRemove?: () => void
 }
 
 // The addon always holds an icon, so recognising a link never shifts the
-// text: the neutral link icon gives way to the Meet logo once the URL is a
-// Meet one. Both sit in one grid cell and cross-fade; `initial={false}` keeps
-// a pre-filled link from animating when the form opens.
+// text: the neutral link icon gives way to the platform logo once the URL is a
+// Meet or Zoom one. They sit in one grid cell and cross-fade; `initial={false}`
+// keeps a pre-filled link from animating when the form opens.
 export function MeetingUrlInput({
   value,
   overlay,
   status,
   liveStatus,
-  pendingMeet,
+  pendingMeeting,
   trailing,
   copyRef,
   onRemove,
@@ -47,7 +47,7 @@ export function MeetingUrlInput({
 }: MeetingUrlInputProps) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
-  const isMeet = isGoogleMeetUrl(value)
+  const platform = meetingPlatformOf(value)
   const isEmpty = value.trim() === ''
   const hidden = reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: -20 }
   const layerBelow = { opacity: 0, y: reducedMotion ? 0 : 4 }
@@ -72,22 +72,22 @@ export function MeetingUrlInput({
       <InputGroup
         className={cn(
           'transition-[background-color,border-color] duration-200 ease-in-out',
-          pendingMeet && 'has-disabled:opacity-100',
+          pendingMeeting && 'has-disabled:opacity-100',
         )}
       >
         <InputGroupAddon>
           <span className="grid size-4 place-items-center">
             <AnimatePresence initial={false}>
               <motion.span
-                key={isMeet ? 'meet' : 'link'}
+                key={platform ?? 'link'}
                 className="col-start-1 row-start-1 flex"
                 initial={hidden}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 exit={hidden}
                 transition={iconTransition}
               >
-                {isMeet ? (
-                  <GoogleMeetLogo className="size-4" />
+                {platform ? (
+                  <MeetingPlatformLogo platform={platform} className="size-4" />
                 ) : (
                   <LinkIcon aria-hidden className="size-4" />
                 )}

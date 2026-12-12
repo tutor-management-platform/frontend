@@ -199,7 +199,11 @@ describe('EditLessonDialog — Generate a meeting', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() =>
-      expect(sent.body).toEqual({ meetingUrl: MEET, googleMeetSpace: 'spaces/jQCFfuBOdN5z' }),
+      expect(sent.body).toEqual({
+        meetingUrl: MEET,
+        meetingPlatform: 'GOOGLE_MEET',
+        meetingId: 'spaces/jQCFfuBOdN5z',
+      }),
     )
   })
 

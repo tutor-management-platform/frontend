@@ -677,8 +677,8 @@ export const uk: typeof en = {
         cancel: 'Скасувати',
         success: 'Урок створено',
         meet: {
-          needsAccess: 'Увімкніть Google Meet у Налаштуваннях → Інтеграції й спробуйте ще раз.',
-          failed: 'Google Meet не створив посилання. Спробуйте ще раз.',
+          needsAccess: 'Увімкніть {{name}} у Налаштуваннях → Інтеграції й спробуйте ще раз.',
+          failed: '{{name}} не створив посилання. Спробуйте ще раз.',
           tooMany: 'Забагато нових посилань поспіль. Спробуйте пізніше.',
         },
         errors: {
@@ -703,12 +703,15 @@ export const uk: typeof en = {
         details: 'Відкрити деталі',
       },
       meeting: {
-        googleMeet: 'Google Meet',
+        platforms: {
+          GOOGLE_MEET: 'Google Meet',
+          ZOOM: 'Zoom',
+        },
         generate: 'Згенерувати зустріч',
         pasteOrGenerate: 'Вставте посилання або згенеруйте зустріч',
         remove: 'Прибрати посилання',
         connect: 'Підключити',
-        creating: 'Створюємо Google Meet…',
+        creating: 'Створюємо посилання {{name}}…',
         copy: 'Копіювати посилання',
         copied: 'Посилання скопійовано',
         copyFailed: 'Не вдалося скопіювати посилання.',
@@ -772,6 +775,7 @@ export const uk: typeof en = {
     integrations: {
       providers: {
         GOOGLE: { name: 'Google' },
+        ZOOM: { name: 'Zoom' },
       },
       permissions: {
         MEET: {
@@ -781,6 +785,11 @@ export const uk: typeof en = {
         CALENDAR: {
           title: 'Google Календар',
           description: 'Тримати в акаунті Google календар Lumen, синхронізований з вашими уроками.',
+        },
+        ZOOM_MEETING: {
+          title: 'Зустрічі Zoom',
+          description:
+            'Створювати посилання Zoom у формі уроку. На безкоштовному тарифі Zoom зустрічі завершуються через 40 хвилин.',
         },
       },
       status: {
