@@ -7590,7 +7590,8 @@
       "IntegrationPermission": {
         "type": "string",
         "enum": [
-          "MEET"
+          "MEET",
+          "CALENDAR"
         ],
         "title": "IntegrationPermission"
       },
