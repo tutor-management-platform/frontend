@@ -11,11 +11,13 @@ interface HomeworkCardProps {
   homework: Homework
   onOpen: () => void
   actions?: ReactNode
+  /** Replaces the homework status, e.g. with the student's own progress. */
+  status?: ReactNode
 }
 
 // Mobile face of a homework row: the table collapses to these below `sm`
 // (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
-export function HomeworkCard({ homework, onOpen, actions }: HomeworkCardProps) {
+export function HomeworkCard({ homework, onOpen, actions, status }: HomeworkCardProps) {
   const { t, i18n } = useTranslation()
 
   const dueDate = homework.dueDate
@@ -35,7 +37,7 @@ export function HomeworkCard({ homework, onOpen, actions }: HomeworkCardProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <HomeworkStatusPill status={homework.status} />
+        {status ?? <HomeworkStatusPill status={homework.status} />}
         <span className="flex items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
           <CalendarClockIcon aria-hidden className="size-3.5" />
           {dueDate}

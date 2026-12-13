@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/shared/ui'
-import { NAV_ITEMS } from './nav'
+import { navItemsFor } from './nav'
 import { SidebarResizeHandle } from './sidebar-resize-handle'
 import { SidebarUser } from './sidebar-user'
 import { useSession } from '@/entities/user'
@@ -35,7 +35,6 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   // match exactly. The exact/fuzzy rule lives on the nav model (nav.ts).
   const matchRoute = useMatchRoute()
   const { data: session } = useSession()
-  const isStudent = session?.role === 'STUDENT'
 
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
@@ -59,8 +58,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           <SidebarGroupContent>
             <motion.div variants={container} initial="hidden" animate="visible">
               <SidebarMenu className="gap-1">
-                {NAV_ITEMS.map(({ key, icon: Icon, to, exact }) => {
-                  if (key === 'students' && isStudent) return null
+                {navItemsFor(session?.role).map(({ key, icon: Icon, to, exact }) => {
                   const label = t(`workspace.sidebar.nav.${key}`)
                   const isActive = to ? Boolean(matchRoute({ to, fuzzy: !exact })) : false
                   return (

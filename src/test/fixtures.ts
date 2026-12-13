@@ -2,6 +2,8 @@ import type {
   BalanceResponse,
   HomeworkAttachmentResponse,
   HomeworkResponse,
+  HomeworkSubmissionResponse,
+  SubmissionAttachmentResponse,
   IntegrationResponse,
   InvitationPreviewResponse,
   InvitationResponse,
@@ -51,6 +53,8 @@ export const UUID = {
   otherStudent: '1b1b1b1b-1b1b-41b1-81b1-1b1b1b1b1b1b',
   payment: '1c1c1c1c-1c1c-41c1-81c1-1c1c1c1c1c1c',
   invitation: '1d1d1d1d-1d1d-41d1-81d1-1d1d1d1d1d1d',
+  submission: '1e1e1e1e-1e1e-41e1-81e1-1e1e1e1e1e1e',
+  submissionFile: '1f1f1f1f-1f1f-41f1-81f1-1f1f1f1f1f1f',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -221,6 +225,37 @@ export function homeworkLinkResponse(
     name: 'Walkthrough on YouTube',
     url: 'https://www.youtube.com/watch?v=abc',
     attachedAt: '2026-10-04T10:07:00Z',
+    ...overrides,
+  }
+}
+
+export function submissionFileResponse(
+  overrides: Partial<SubmissionAttachmentResponse> = {},
+): SubmissionAttachmentResponse {
+  return {
+    id: UUID.submissionFile,
+    kind: 'FILE',
+    name: 'my-answers.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 4_096,
+    attachedAt: '2026-10-08T18:00:00Z',
+    ...overrides,
+  }
+}
+
+export function submissionResponse(
+  overrides: Partial<HomeworkSubmissionResponse> = {},
+): HomeworkSubmissionResponse {
+  return {
+    id: UUID.submission,
+    homeworkId: UUID.homework,
+    answer: null,
+    status: 'DRAFT',
+    submittedAt: null,
+    grade: null,
+    feedback: null,
+    feedbackAt: null,
+    attachments: [],
     ...overrides,
   }
 }
