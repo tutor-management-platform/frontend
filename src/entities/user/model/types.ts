@@ -13,6 +13,8 @@ export interface User {
   /** BCP-47 tag — language, time format and first day of week. Not a timezone. */
   locale: string
   isActive: boolean
+  /** False for an account that signs in with Google only. */
+  hasPassword: boolean
   /** ISO instant the account was created. */
   createdAt: string
 }

@@ -17,6 +17,7 @@ export function toUser(dto: UserResponse): User {
     timezone: dto.timezone,
     locale: dto.locale,
     isActive: dto.isActive,
+    hasPassword: dto.hasPassword,
     createdAt: dto.createdAt,
   }
 }
