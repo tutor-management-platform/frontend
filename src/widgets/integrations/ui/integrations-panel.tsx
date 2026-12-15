@@ -7,8 +7,6 @@ import {
   AlertTitle,
   Button,
   Card,
-  CardContent,
-  CardHeader,
   Empty,
   EmptyDescription,
   EmptyHeader,
@@ -24,9 +22,7 @@ export function IntegrationsPanel() {
   const integrations = useIntegrations()
 
   return (
-    <section className="relative flex max-w-2xl flex-col gap-4">
-      <p className="text-sm text-muted-foreground">{t('settings.integrations.description')}</p>
-
+    <section className="relative flex flex-col gap-4">
       <DataSwap
         state={dataState(integrations.status, integrations.data?.length === 0)}
         className="flex flex-col gap-4"
@@ -72,17 +68,18 @@ export function IntegrationsPanel() {
 
 function IntegrationCardSkeleton() {
   return (
-    <Card className="rounded-2xl" aria-hidden>
-      <CardHeader className="flex items-center gap-3">
-        <Skeleton className="size-10 shrink-0 rounded-xl" />
+    <Card className="gap-0 rounded-2xl py-0" aria-hidden>
+      <div className="flex items-center gap-3 px-4 py-3.5">
+        <Skeleton className="size-9 shrink-0 rounded-lg" />
         <div className="flex flex-1 flex-col gap-1.5">
           <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-3.5 w-40" />
+          <Skeleton className="h-3 w-40" />
         </div>
-      </CardHeader>
-      <CardContent>
-        <Skeleton className="h-28 rounded-xl" />
-      </CardContent>
+      </div>
+      <div className="flex flex-col gap-3 border-t px-4 py-3">
+        <Skeleton className="h-10 rounded-lg" />
+        <Skeleton className="h-10 rounded-lg" />
+      </div>
     </Card>
   )
 }
