@@ -226,7 +226,7 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     await waitFor(() => expect(item).toHaveTextContent('Connect'))
     await user.click(item)
 
-    expect(item).toHaveAttribute('href', '/settings')
+    expect(item).toHaveAttribute('href', '/settings/integrations')
     expect(requested).toBe(0)
   })
 
@@ -448,6 +448,6 @@ describe('CreateLessonDialog — Create Zoom meeting', () => {
     const item = await screen.findByRole('menuitem', { name: /Zoom/ })
 
     await waitFor(() => expect(item).toHaveTextContent('Connect'))
-    expect(item).toHaveAttribute('href', '/settings')
+    expect(item).toHaveAttribute('href', '/settings/integrations')
   })
 })

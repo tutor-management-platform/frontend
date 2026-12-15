@@ -3,7 +3,7 @@ import { emitSessionExpired, refreshSession } from '@/shared/api'
 import { leaveFor } from './navigation'
 
 // The backend runs the whole consent: this URL starts it, and the browser comes
-// back to /settings with ?connected=<provider> or ?error=<code>. No permissions
+// back to /settings/integrations with ?connected=<provider> or ?error=<code>. No permissions
 // means "all of them".
 export function integrationConnectUrl(
   provider: IntegrationProvider,

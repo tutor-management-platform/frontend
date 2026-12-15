@@ -1,5 +1,6 @@
 import { LanguagesIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { LANGUAGES } from '@/shared/config'
 import {
   Button,
   DropdownMenu,
@@ -8,14 +9,6 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/shared/ui'
-
-// Each language is named in itself, so a reader finds theirs whatever the
-// current one is.
-const LANGUAGES = [
-  { code: 'en', name: 'English' },
-  { code: 'uk', name: 'Українська' },
-  { code: 'pl', name: 'Polski' },
-] as const
 
 export function LanguageToggle() {
   const { t, i18n } = useTranslation()
