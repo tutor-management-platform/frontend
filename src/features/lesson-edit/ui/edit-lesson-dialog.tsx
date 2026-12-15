@@ -316,7 +316,7 @@ function EditLessonForm({
                     available: meetingPlatforms,
                     pending: meetingLink.pending,
                     onCreate: generateMeeting,
-                    connect: <Link to="/settings" />,
+                    connect: <Link to="/settings/integrations" />,
                   }}
                 />
                 {invalid && <FieldError errors={field.state.meta.errors} />}

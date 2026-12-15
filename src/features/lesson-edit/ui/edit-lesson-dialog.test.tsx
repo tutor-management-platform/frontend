@@ -268,7 +268,7 @@ describe('EditLessonDialog — Generate a meeting', () => {
     const item = await screen.findByRole('menuitem', { name: /Google Meet/ })
 
     await waitFor(() => expect(item).toHaveTextContent('Connect'))
-    expect(item).toHaveAttribute('href', '/settings')
+    expect(item).toHaveAttribute('href', '/settings/integrations')
     expect(generated).toBe(0)
   })
 })

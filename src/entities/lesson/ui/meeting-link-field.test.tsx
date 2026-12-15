@@ -7,7 +7,7 @@ import { MeetingLinkField } from './meeting-link-field'
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 function SettingsLink({ children, ...props }: ComponentProps<'a'>) {
   return (
-    <a href="/settings" {...props}>
+    <a href="/settings/integrations" {...props}>
       {children}
     </a>
   )
@@ -176,7 +176,7 @@ describe('MeetingLinkField', () => {
 
     const zoom = await screen.findByRole('menuitem', { name: /Zoom/ })
     expect(zoom).toHaveTextContent('Connect')
-    expect(zoom).toHaveAttribute('href', '/settings')
+    expect(zoom).toHaveAttribute('href', '/settings/integrations')
     expect(screen.getByRole('menuitem', { name: 'Google Meet' })).not.toHaveTextContent('Connect')
   })
 
@@ -189,7 +189,7 @@ describe('MeetingLinkField', () => {
     const item = await screen.findByRole('menuitem', { name: /Google Meet/ })
 
     expect(item).toHaveTextContent('Connect')
-    expect(item).toHaveAttribute('href', '/settings')
+    expect(item).toHaveAttribute('href', '/settings/integrations')
     await user.click(item)
     expect(onCreate).not.toHaveBeenCalled()
   })
