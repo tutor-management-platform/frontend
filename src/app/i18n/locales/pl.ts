@@ -97,7 +97,6 @@ export const pl: typeof en = {
         },
         userMenu: {
           open: 'Otwórz menu użytkownika',
-          profile: 'Profil',
           settings: 'Ustawienia',
           logout: 'Wyloguj się',
         },
@@ -882,14 +881,6 @@ export const pl: typeof en = {
     settings: {
       header: {
         title: 'Ustawienia',
-        description: 'Wybierz, jak Lumen ma dla ciebie działać.',
-      },
-      tabs: {
-        integrations: 'Integracje',
-      },
-      empty: {
-        title: 'Na razie nie ma nic do ustawienia',
-        description: 'Tutaj pojawią się ustawienia twojego konta.',
       },
       nav: {
         back: 'Wróć',
@@ -979,7 +970,6 @@ export const pl: typeof en = {
       },
       integrations: {
         title: 'Integracje',
-        permissions: 'Uprawnienia',
         description:
           'Połącz konta, z których Lumen może korzystać w twoim imieniu. Każde uprawnienie włączasz osobno.',
         allowAll: 'Zezwól na wszystko',

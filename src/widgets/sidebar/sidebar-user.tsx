@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router'
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon, UserIcon } from 'lucide-react'
+import { Link, useMatchRoute } from '@tanstack/react-router'
+import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSession } from '@/entities/user'
 import { useLogout } from '@/features/auth'
@@ -23,12 +23,14 @@ import {
 } from '@/shared/ui'
 
 // Sidebar footer: the signed-in user (GET /api/users/me) with a dropdown menu.
-// Profile is a placeholder (#25); Settings opens /settings.
+// Settings lives here rather than in the nav, so the button stays lit while
+// any settings section is open.
 export function SidebarUser() {
   const { t } = useTranslation()
   const session = useSession()
   const logout = useLogout()
   const { isMobile } = useSidebar()
+  const matchRoute = useMatchRoute()
 
   if (session.isPending) {
     return (
@@ -55,6 +57,7 @@ export function SidebarUser() {
             render={
               <SidebarMenuButton
                 size="lg"
+                isActive={Boolean(matchRoute({ to: '/settings', fuzzy: true }))}
                 aria-label={t('workspace.sidebar.userMenu.open')}
                 className="data-open:bg-sidebar-accent data-open:text-sidebar-accent-foreground"
               >
@@ -93,11 +96,7 @@ export function SidebarUser() {
                   </div>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuItem>
-                <UserIcon />
-                {t('workspace.sidebar.userMenu.profile')}
-              </DropdownMenuItem>
-              <DropdownMenuItem render={<Link to="/settings" />}>
+              <DropdownMenuItem render={<Link to="/settings/profile" />}>
                 <SettingsIcon />
                 {t('workspace.sidebar.userMenu.settings')}
               </DropdownMenuItem>

@@ -97,7 +97,6 @@ export const uk: typeof en = {
         },
         userMenu: {
           open: 'Відкрити меню користувача',
-          profile: 'Профіль',
           settings: 'Налаштування',
           logout: 'Вийти',
         },
@@ -877,14 +876,6 @@ export const uk: typeof en = {
     settings: {
       header: {
         title: 'Налаштування',
-        description: 'Оберіть, як Lumen працює для вас.',
-      },
-      tabs: {
-        integrations: 'Інтеграції',
-      },
-      empty: {
-        title: 'Поки що нічого налаштовувати',
-        description: 'Налаштування вашого облікового запису з’являться тут.',
       },
       nav: {
         back: 'Назад',
@@ -974,7 +965,6 @@ export const uk: typeof en = {
       },
       integrations: {
         title: 'Інтеграції',
-        permissions: 'Дозволи',
         description:
           'Підключіть облікові записи, якими Lumen може користуватися від вашого імені. Кожен дозвіл вмикається окремо.',
         allowAll: 'Дозволити все',

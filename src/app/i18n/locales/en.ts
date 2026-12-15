@@ -95,7 +95,6 @@ export const en = {
         },
         userMenu: {
           open: 'Open user menu',
-          profile: 'Profile',
           settings: 'Settings',
           logout: 'Log out',
         },
@@ -875,14 +874,6 @@ export const en = {
     settings: {
       header: {
         title: 'Settings',
-        description: 'Choose how Lumen works for you.',
-      },
-      tabs: {
-        integrations: 'Integrations',
-      },
-      empty: {
-        title: 'Nothing to set up yet',
-        description: 'Settings for your account will appear here.',
       },
       nav: {
         back: 'Back',
@@ -972,7 +963,6 @@ export const en = {
       },
       integrations: {
         title: 'Integrations',
-        permissions: 'Permissions',
         description:
           'Connect the accounts Lumen can use on your behalf. Each permission is turned on separately.',
         allowAll: 'Allow all',
