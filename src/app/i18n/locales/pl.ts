@@ -891,10 +891,97 @@ export const pl: typeof en = {
         title: 'Na razie nie ma nic do ustawienia',
         description: 'Tutaj pojawią się ustawienia twojego konta.',
       },
+      nav: {
+        back: 'Wróć',
+        label: 'Sekcje ustawień',
+        groups: {
+          account: 'Konto',
+          workspace: 'Przestrzeń robocza',
+        },
+        profile: 'Profil',
+        security: 'Bezpieczeństwo',
+        integrations: 'Integracje',
+      },
+      profile: {
+        title: 'Profil',
+        description: 'Tak widzą cię uczniowie i korepetytorzy w Lumen.',
+        avatar: {
+          upload: 'Dodaj zdjęcie',
+          replace: 'Zmień zdjęcie',
+          remove: 'Usuń',
+          hint: 'JPG, PNG, WebP lub GIF, do 5 MB.',
+          uploaded: 'Zdjęcie zaktualizowane',
+          removed: 'Zdjęcie usunięte',
+          errors: {
+            type: 'Wybierz obraz JPG, PNG, WebP lub GIF.',
+            size: 'Zdjęcie może mieć najwyżej 5 MB.',
+          },
+        },
+        fields: {
+          fullName: 'Imię i nazwisko',
+          email: 'E-mail',
+          phone: 'Telefon',
+          phonePlaceholder: '+48 123 456 789',
+          bio: 'O tobie',
+          bioPlaceholder: 'Czego uczysz i jak pracujesz',
+          timezone: 'Strefa czasowa',
+          timezoneHint: 'W tej strefie pokazujemy godziny lekcji.',
+          timezones: 'Pokaż strefy czasowe',
+          language: 'Język',
+        },
+        errors: {
+          fullNameRequired: 'Podaj imię i nazwisko',
+          fullNameMax: 'Maksymalnie 150 znaków',
+          bioMax: 'Maksymalnie 1000 znaków',
+          phoneInvalid: 'Podaj numer z kierunkowym kraju, np. +48 123 456 789',
+          timezoneInvalid: 'Wybierz strefę czasową z listy',
+        },
+        save: 'Zapisz zmiany',
+        saved: 'Profil zapisany',
+      },
+      security: {
+        title: 'Bezpieczeństwo',
+        description: 'Twoje hasło i dostęp do konta.',
+        password: {
+          title: 'Hasło',
+          description: 'Użyj co najmniej 8 znaków.',
+          current: 'Obecne hasło',
+          new: 'Nowe hasło',
+          confirm: 'Powtórz nowe hasło',
+          show: 'Pokaż hasła',
+          hide: 'Ukryj hasła',
+          submit: 'Zmień hasło',
+          changed: 'Hasło zmienione',
+          errors: {
+            currentRequired: 'Podaj obecne hasło',
+            incorrect: 'Obecne hasło jest nieprawidłowe',
+          },
+        },
+        google: {
+          title: 'Logujesz się przez Google',
+          description:
+            'To konto nie ma hasła w Lumen, więc nie ma tu czego zmieniać. Chroni je twoje konto Google.',
+        },
+        danger: {
+          title: 'Strefa zagrożenia',
+          deactivate: {
+            title: 'Dezaktywuj konto',
+            description:
+              'Zostaniesz wylogowany i nie zalogujesz się ponownie. Lumen przechowuje twoje dane przez 30 dni, a potem trwale je usuwa.',
+            trigger: 'Dezaktywuj konto',
+            confirmTitle: 'Dezaktywować konto?',
+            confirmDescription:
+              'Od razu zostaniesz wylogowany i nie zalogujesz się ponownie. Po 30 dniach twoje dane zostaną trwale usunięte.',
+            submit: 'Dezaktywuj',
+            done: 'Konto dezaktywowane',
+          },
+        },
+      },
       integrations: {
+        title: 'Integracje',
+        permissions: 'Uprawnienia',
         description:
           'Połącz konta, z których Lumen może korzystać w twoim imieniu. Każde uprawnienie włączasz osobno.',
-        permissions: 'Uprawnienia',
         allowAll: 'Zezwól na wszystko',
         connect: 'Połącz {{name}}',
         turnedOff: 'Wyłączono {{name}}',

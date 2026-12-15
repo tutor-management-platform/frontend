@@ -884,10 +884,97 @@ export const en = {
         title: 'Nothing to set up yet',
         description: 'Settings for your account will appear here.',
       },
+      nav: {
+        back: 'Back',
+        label: 'Settings sections',
+        groups: {
+          account: 'Account',
+          workspace: 'Workspace',
+        },
+        profile: 'Profile',
+        security: 'Security',
+        integrations: 'Integrations',
+      },
+      profile: {
+        title: 'Profile',
+        description: 'How students and tutors see you in Lumen.',
+        avatar: {
+          upload: 'Upload photo',
+          replace: 'Change photo',
+          remove: 'Remove',
+          hint: 'JPG, PNG, WebP or GIF, up to 5 MB.',
+          uploaded: 'Photo updated',
+          removed: 'Photo removed',
+          errors: {
+            type: 'Choose a JPG, PNG, WebP or GIF image.',
+            size: 'The photo must be 5 MB or smaller.',
+          },
+        },
+        fields: {
+          fullName: 'Full name',
+          email: 'Email',
+          phone: 'Phone',
+          phonePlaceholder: '+48 123 456 789',
+          bio: 'About you',
+          bioPlaceholder: 'What you teach and how you work',
+          timezone: 'Time zone',
+          timezoneHint: 'Lesson times are shown in this zone.',
+          timezones: 'Show time zones',
+          language: 'Language',
+        },
+        errors: {
+          fullNameRequired: 'Enter your name',
+          fullNameMax: 'Use 150 characters or fewer',
+          bioMax: 'Use 1000 characters or fewer',
+          phoneInvalid: 'Enter the number with its country code, e.g. +48 123 456 789',
+          timezoneInvalid: 'Pick a time zone from the list',
+        },
+        save: 'Save changes',
+        saved: 'Profile saved',
+      },
+      security: {
+        title: 'Security',
+        description: 'Your password and access to your account.',
+        password: {
+          title: 'Password',
+          description: 'Use at least 8 characters.',
+          current: 'Current password',
+          new: 'New password',
+          confirm: 'Repeat new password',
+          show: 'Show passwords',
+          hide: 'Hide passwords',
+          submit: 'Change password',
+          changed: 'Password changed',
+          errors: {
+            currentRequired: 'Enter your current password',
+            incorrect: 'The current password is wrong',
+          },
+        },
+        google: {
+          title: 'You sign in with Google',
+          description:
+            'This account has no Lumen password, so there is nothing to change here. Your Google account keeps it secure.',
+        },
+        danger: {
+          title: 'Danger zone',
+          deactivate: {
+            title: 'Deactivate account',
+            description:
+              'You are signed out and can no longer sign in. Lumen keeps your data for 30 days, then deletes it for good.',
+            trigger: 'Deactivate account',
+            confirmTitle: 'Deactivate your account?',
+            confirmDescription:
+              'You will be signed out right away and will not be able to sign in again. Your data is deleted for good after 30 days.',
+            submit: 'Deactivate',
+            done: 'Account deactivated',
+          },
+        },
+      },
       integrations: {
+        title: 'Integrations',
+        permissions: 'Permissions',
         description:
           'Connect the accounts Lumen can use on your behalf. Each permission is turned on separately.',
-        permissions: 'Permissions',
         allowAll: 'Allow all',
         connect: 'Connect {{name}}',
         turnedOff: '{{name}} turned off',
