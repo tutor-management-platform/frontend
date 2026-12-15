@@ -39,8 +39,10 @@ export function profileFormSchema(t: TFunction, timezones: readonly string[]) {
 
 export type ProfileFormValues = z.input<ReturnType<typeof profileFormSchema>>
 
+// The stored locale may carry a region (uk-UA); the form picks its language.
 export function profileFormValues(user: User): ProfileFormValues {
-  const locale = languageCodes.find((code) => code === user.locale) ?? 'en'
+  const language = user.locale.split('-')[0].toLowerCase()
+  const locale = languageCodes.find((code) => code === language) ?? 'en'
   return {
     fullName: user.fullName,
     phone: user.phone ?? '',
@@ -50,13 +52,18 @@ export function profileFormValues(user: User): ProfileFormValues {
   }
 }
 
-// Cleared optional fields go out as null so the backend clears them too.
-export function toUpdateRequest(values: ProfileFormValues): UserUpdateRequest {
+// Cleared optional fields go out as null so the backend clears them too. The
+// locale goes out only when the user picked another language, so saving other
+// fields neither drops a stored region nor switches the interface.
+export function toUpdateRequest(
+  values: ProfileFormValues,
+  initial: ProfileFormValues,
+): UserUpdateRequest {
   return {
     fullName: values.fullName.trim(),
     phoneNumber: values.phone.trim() || null,
     bio: values.bio.trim() || null,
     timezone: values.timezone,
-    locale: values.locale,
+    ...(values.locale !== initial.locale && { locale: values.locale }),
   }
 }

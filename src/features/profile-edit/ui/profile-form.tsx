@@ -49,7 +49,7 @@ export function ProfileForm({ user }: { user: User }) {
     defaultValues: profileFormValues(user),
     validators: { onChange: schema },
     onSubmit: ({ value, formApi }) => {
-      update.mutate(toUpdateRequest(value), {
+      update.mutate(toUpdateRequest(value, profileFormValues(user)), {
         onSuccess: (saved) => {
           formApi.reset(profileFormValues(saved))
           toast.success(t('settings.profile.saved'))

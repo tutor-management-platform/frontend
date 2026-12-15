@@ -17,14 +17,14 @@ vi.mock('sonner', () => ({
 
 const user = userResponse({ locale: 'en', timezone: 'Europe/Warsaw' })
 
-function renderForm() {
+function renderForm(profile = user) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   function Wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   }
-  render(<ProfileForm user={toUser(user)} />, { wrapper: Wrapper })
+  render(<ProfileForm user={toUser(profile)} />, { wrapper: Wrapper })
   return { queryClient }
 }
 
@@ -86,7 +86,7 @@ describe('ProfileForm', () => {
     await userEvents.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Profile saved'))
-    expect(sent[0]).toMatchObject({ fullName: 'Ada King', timezone: 'Europe/Warsaw', locale: 'en' })
+    expect(sent[0]).toMatchObject({ fullName: 'Ada King', timezone: 'Europe/Warsaw' })
     expect(queryClient.getQueryData(queryKeys.session)).toMatchObject({ fullName: 'Ada King' })
   })
 
@@ -151,6 +151,33 @@ describe('ProfileForm', () => {
 
     await waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toMatchObject({ timezone: 'America/New_York' })
+  })
+
+  it('leaves the stored language and the interface alone when the language is not changed', async () => {
+    await i18n.changeLanguage('pl')
+    const sent = acceptUpdates()
+    renderForm()
+    const userEvents = userEvent.setup()
+
+    await userEvents.type(screen.getByLabelText('Imię i nazwisko'), ' Jr')
+    await userEvents.click(screen.getByRole('button', { name: 'Zapisz zmiany' }))
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).not.toHaveProperty('locale')
+    expect(i18n.language).toBe('pl')
+  })
+
+  it('reads a region-tagged locale by its language and keeps it on save', async () => {
+    const sent = acceptUpdates()
+    renderForm(userResponse({ ...user, locale: 'uk-UA' }))
+    const userEvents = userEvent.setup()
+
+    expect(screen.getByText('Українська')).toBeInTheDocument()
+    await userEvents.type(screen.getByLabelText('Full name'), ' Jr')
+    await userEvents.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(sent).toHaveLength(1))
+    expect(sent[0]).not.toHaveProperty('locale')
   })
 
   it('switches the interface to the language saved', async () => {
