@@ -123,42 +123,49 @@ describe('PendingInvitations', () => {
     expect(screen.queryByRole('list', { name: 'Pending invitations' })).not.toBeInTheDocument()
   })
 
-  it('resend refreshes the row', async () => {
-    const invitations = serveInvitations()
+  it('leaves an invitation on its way to the platform', async () => {
     server.use(
-      http.post('*/api/students/invitations/:id/resend', ({ params }) => {
-        const next = invitationResponse({ id: String(params.id), email: 'failed@example.com' })
-        invitations.replace(FAILED, next)
-        return HttpResponse.json(next, { status: 202 })
-      }),
-    )
-    renderWidget()
-
-    const row = await rowOf('failed@example.com')
-    await userEvent.click(within(row).getByRole('button', { name: 'Resend' }))
-
-    await waitFor(async () =>
-      expect(within(await rowOf('failed@example.com')).getByText('Sent')).toBeInTheDocument(),
-    )
-    expect(toast.success).toHaveBeenCalledWith('Invitation sent again')
-  })
-
-  it('resend within a minute shows the cooldown message', async () => {
-    serveInvitations()
-    server.use(
-      http.post('*/api/students/invitations/:id/resend', () =>
+      http.get('*/api/students/invitations', () =>
         HttpResponse.json(
-          { message: 'Invitation was sent less than a minute ago' },
-          { status: 409 },
+          pageResponse([
+            invitationResponse({ id: SENT, email: 'sent@example.com' }),
+            invitationResponse({ id: FAILED, email: 'sending@example.com', lastSentAt: null }),
+          ]),
         ),
       ),
     )
     renderWidget()
 
-    const row = await rowOf('sent@example.com')
-    await userEvent.click(within(row).getByRole('button', { name: 'Resend' }))
+    for (const email of ['sent@example.com', 'sending@example.com']) {
+      const row = await rowOf(email)
+      expect(within(row).queryByRole('button', { name: 'Invite again' })).not.toBeInTheDocument()
+      expect(within(row).queryByRole('button', { name: 'Resend' })).not.toBeInTheDocument()
+    }
+  })
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('You can resend it in a minute'))
+  it.each([
+    ['failed', FAILED, 'failed@example.com'],
+    ['expired', EXPIRED, 'expired@example.com'],
+  ])('invites again once the %s invitation is the tutor’s turn', async (_, id, email) => {
+    const invitations = serveInvitations()
+    const sent: unknown[] = []
+    server.use(
+      http.post('*/api/students/invitations', async ({ request }) => {
+        sent.push(await request.json())
+        const next = invitationResponse({ id, email, lastSentAt: null })
+        invitations.replace(id, next)
+        return HttpResponse.json(next, { status: 202 })
+      }),
+    )
+    renderWidget()
+
+    await userEvent.click(within(await rowOf(email)).getByRole('button', { name: 'Invite again' }))
+
+    await waitFor(async () =>
+      expect(within(await rowOf(email)).getByText('Sending…')).toBeInTheDocument(),
+    )
+    expect(sent).toEqual([{ email }])
+    expect(toast.success).toHaveBeenCalledWith(`Invitation sent to ${email}`)
   })
 
   it('revoke asks first and removes the row', async () => {

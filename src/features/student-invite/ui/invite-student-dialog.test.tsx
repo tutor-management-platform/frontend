@@ -83,19 +83,18 @@ describe('InviteStudentDialog', () => {
     expect(toast.error).not.toHaveBeenCalled()
   })
 
-  it('asks to wait when the same email was invited a moment ago', async () => {
+  it('says an invitation to the address is already on its way', async () => {
     server.use(
       http.post('*/api/students/invitations', () =>
-        HttpResponse.json(
-          { message: 'Invitation was sent less than a minute ago' },
-          { status: 409 },
-        ),
+        HttpResponse.json({ message: 'Invitation is already on its way' }, { status: 409 }),
       ),
     )
     await openDialog()
 
     await invite('john@example.com')
 
-    expect(await screen.findByText('You can resend it in a minute')).toBeInTheDocument()
+    expect(
+      await screen.findByText('An invitation to this address is already on its way'),
+    ).toBeInTheDocument()
   })
 })

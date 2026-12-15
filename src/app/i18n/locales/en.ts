@@ -1098,6 +1098,7 @@ export const en = {
         cancel: 'Cancel',
         success: 'Invitation sent to {{email}}',
         alreadyInRoster: 'This student is already in your roster',
+        alreadyInvited: 'An invitation to this address is already on its way',
         errors: {
           required: 'Enter the student’s email',
           invalid: 'Enter a valid email address',
@@ -1112,9 +1113,7 @@ export const en = {
           expired: 'Expired',
         },
         expires: 'Expires {{date}}',
-        resend: 'Resend',
-        resent: 'Invitation sent again',
-        cooldown: 'You can resend it in a minute',
+        inviteAgain: 'Invite again',
         revoke: 'Revoke',
         revokeTitle: 'Revoke this invitation?',
         revokeDescription: 'The link sent to {{email}} will stop working.',

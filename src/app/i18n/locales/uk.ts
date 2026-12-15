@@ -1100,6 +1100,7 @@ export const uk: typeof en = {
         cancel: 'Скасувати',
         success: 'Запрошення надіслано на {{email}}',
         alreadyInRoster: 'Цей учень уже у вашому списку',
+        alreadyInvited: 'Запрошення на цю адресу вже в дорозі',
         errors: {
           required: 'Вкажіть email учня',
           invalid: 'Вкажіть коректну адресу email',
@@ -1114,9 +1115,7 @@ export const uk: typeof en = {
           expired: 'Термін минув',
         },
         expires: 'Діє до {{date}}',
-        resend: 'Надіслати ще раз',
-        resent: 'Запрошення надіслано ще раз',
-        cooldown: 'Надіслати повторно можна за хвилину',
+        inviteAgain: 'Запросити ще раз',
         revoke: 'Відкликати',
         revokeTitle: 'Відкликати запрошення?',
         revokeDescription: 'Посилання, надіслане на {{email}}, перестане працювати.',

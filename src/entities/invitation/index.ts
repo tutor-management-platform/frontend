@@ -5,7 +5,7 @@ export type {
   InvitationStatus,
 } from './model/types'
 export { invitationDelivery, toInvitation, toInvitationPreview } from './model/mapper'
-export { isResendCooldown } from './model/errors'
+export { isAlreadyInvited } from './model/errors'
 export {
   invitationPreviewQueryOptions,
   pendingInvitationsQueryOptions,

@@ -1,11 +1,11 @@
-import { RefreshCwIcon } from 'lucide-react'
+import { MailPlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { invitationDelivery, isResendCooldown, usePendingInvitations } from '@/entities/invitation'
+import { invitationDelivery, isAlreadyInvited, usePendingInvitations } from '@/entities/invitation'
 import type { Invitation, InvitationDelivery } from '@/entities/invitation'
 import { useTimezone, useUserLocale } from '@/entities/user'
-import { useResendInvitation } from '@/features/invitation-resend'
 import { RevokeInvitationDialog } from '@/features/invitation-revoke'
+import { useInviteStudent } from '@/features/student-invite'
 import { handleApiError } from '@/shared/api'
 import { formatDate } from '@/shared/lib'
 import {
@@ -61,7 +61,6 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
   const { t } = useTranslation()
   const timezone = useTimezone()
   const locale = useUserLocale()
-  const resend = useResendInvitation()
   const delivery = invitationDelivery(invitation)
 
   return (
@@ -75,28 +74,39 @@ function InvitationRow({ invitation }: { invitation: Invitation }) {
         </p>
       </div>
       <Badge variant={BADGE[delivery]}>{t(`students.invitations.delivery.${delivery}`)}</Badge>
-      <Button
-        variant="ghost"
-        size="sm"
-        disabled={resend.isPending}
-        onClick={() =>
-          resend.mutate(invitation.id, {
-            onSuccess: () => toast.success(t('students.invitations.resent')),
-            onError: (error) => {
-              if (isResendCooldown(error)) toast.error(t('students.invitations.cooldown'))
-              else handleApiError(error)
-            },
-          })
-        }
-      >
-        {resend.isPending ? (
-          <Spinner data-icon="inline-start" />
-        ) : (
-          <RefreshCwIcon data-icon="inline-start" />
-        )}
-        {t('students.invitations.resend')}
-      </Button>
+      {(delivery === 'failed' || delivery === 'expired') && (
+        <InviteAgainButton email={invitation.email} />
+      )}
       <RevokeInvitationDialog invitation={invitation} />
     </li>
+  )
+}
+
+function InviteAgainButton({ email }: { email: string }) {
+  const { t } = useTranslation()
+  const invite = useInviteStudent()
+
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={invite.isPending}
+      onClick={() =>
+        invite.mutate(email, {
+          onSuccess: () => toast.success(t('students.invite.success', { email })),
+          onError: (error) => {
+            if (isAlreadyInvited(error)) toast.error(t('students.invite.alreadyInvited'))
+            else handleApiError(error)
+          },
+        })
+      }
+    >
+      {invite.isPending ? (
+        <Spinner data-icon="inline-start" />
+      ) : (
+        <MailPlusIcon data-icon="inline-start" />
+      )}
+      {t('students.invitations.inviteAgain')}
+    </Button>
   )
 }
