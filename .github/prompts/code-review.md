@@ -10,6 +10,9 @@ Review the pull request given by `REPO` and `PR NUMBER` at the top of this promp
   existing test or a throwaway one you write), and `node` for throwaway scripts.
 - You cannot see rendered pixels. Judge visual code by the tokens, classes and structure in it.
 - Every tool call needs a purpose. When running something settles whether an issue is real, run it.
+- Run every agent in the foreground (`run_in_background: false`); launch parallel agents as
+  several calls in one message. This session ends as soon as you stop, so a background agent's
+  result never arrives and nothing gets posted.
 
 Follow these steps precisely:
 
