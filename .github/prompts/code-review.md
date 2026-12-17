@@ -16,7 +16,7 @@ Follow these steps precisely:
 1. Launch a haiku agent to check whether any of these is true:
    - the pull request is closed or a draft;
    - it needs no code review (automated, or a trivial change that is obviously correct);
-   - Claude has already commented on it (`gh pr view <PR> --comments`). Skip this check when a
+   - Claude has already commented on it (`gh pr view <PR> --json comments`). Skip this check when a
      person asked for the review.
 
    If any is true, stop. Still review Claude-generated PRs.
