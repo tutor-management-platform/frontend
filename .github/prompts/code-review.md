@@ -13,17 +13,16 @@ Review the pull request given by `REPO` and `PR NUMBER` at the top of this promp
 
 Follow these steps precisely:
 
-1. Launch a haiku agent to check whether any of these is true:
-   - the pull request is closed or a draft;
-   - it needs no code review (automated, or a trivial change that is obviously correct);
-   - Claude has already commented on it (`gh pr view <PR> --json comments`). Skip this check when a
-     person asked for the review.
-
-   If any is true, stop. Still review Claude-generated PRs.
+1. Launch a haiku agent to check whether the pull request is closed, a draft, or needs no code
+   review (automated, or a trivial change that is obviously correct). If so, stop. Still review
+   Claude-generated PRs.
 2. Launch a haiku agent to list the paths (not the contents) of the relevant CLAUDE.md files: the
    root one and any in directories that contain files modified by the PR. `DESIGN.md` is binding
    through the root CLAUDE.md, so it counts as one of them.
 3. Launch a sonnet agent to view the PR (`gh pr view`, `gh pr diff`) and summarize the changes.
+   It also collects what earlier runs left on this PR: the summary comment and inline comments
+   (`gh pr view <PR> --json comments`, `gh api repos/<REPO>/pulls/<PR>/comments`), and the
+   author's replies to them.
 4. Launch 4 agents in parallel to review the changes independently. Give each the PR title and
    description. Each returns a list of issues, each with a description, a `path:line` and the
    reason it was flagged: `bug` or `CLAUDE.md`.
@@ -44,9 +43,10 @@ Follow these steps precisely:
 
    Do not flag style, issues that depend on unlikely inputs, or subjective improvements. If you
    are not certain an issue is real, do not flag it. False positives erode trust.
-5. For each issue from step 4, launch a parallel subagent to validate it: opus for bugs, sonnet
-   for CLAUDE.md. It gets the PR title, description and the issue, and confirms the issue with high
-   confidence by reading the code and, whenever possible, by running it:
+5. For each issue from step 4, and each issue an earlier run reported, launch a parallel
+   subagent to validate it: opus for bugs, sonnet for CLAUDE.md. It gets the PR title,
+   description and the issue, and confirms the issue with high confidence by reading the code
+   and, whenever possible, by running it:
    - trace the value through every step, including code outside the diff: schema transforms,
      the submit handler, the mapper, the request body. If some step already handles it, there is
      no issue;
@@ -55,13 +55,16 @@ Follow these steps precisely:
      no `'indeterminate'`;
    - a behaviour claim is confirmed by a test that fails on the PR head, existing or throwaway;
    - a suggested fix must keep every scenario the existing tests cover working.
-6. Drop every issue that was not validated.
-7. Post an inline comment for each remaining issue with
-   `mcp__github_inline_comment__create_inline_comment` and `confirmed: true`. One comment per
-   unique issue, brief. Add a committable suggestion only when it is small (under 6 lines, one
-   location) and fixes the issue entirely.
-8. Post exactly one summary comment with `gh pr comment`, in the format below. It is the only
-   top-level comment you post.
+6. Drop every issue that was not validated, including earlier issues that are fixed on the
+   current head. Drop every issue the author rebutted in a reply; never raise it again.
+7. Post an inline comment, written as described below, for each remaining issue that has no
+   inline comment from an earlier run. Use `mcp__github_inline_comment__create_inline_comment`
+   with `confirmed: true`, one comment per unique issue. Add a committable suggestion after the
+   details block only when it is small (under 6 lines, one location) and fixes the issue
+   entirely.
+8. Post the summary comment in the format below with
+   `gh pr comment <PR> --edit-last --create-if-none --body ...`. It replaces the previous run's
+   summary, so the PR always has exactly one, describing the current head.
 
 Do not flag:
 - pre-existing issues;
@@ -78,10 +81,20 @@ Do not flag:
 Notes:
 - Create a todo list before starting.
 - Use `gh` for GitHub, never web fetch.
-- Cite and link each issue. Code links use the full commit SHA and a line range with at least one
+- Code links use the full commit SHA and a line range with at least one
   line of context on each side: `https://github.com/<REPO>/blob/<full-sha>/src/file.tsx#L10-L15`.
   A shell expression such as `$(git rev-parse HEAD)` inside a link will not render.
 - Write in English.
+
+## Writing an issue
+
+People skim reviews. Write every issue, in the summary and in inline comments, in two parts:
+
+1. **For a person:** a short bold title and one or two sentences of plain language saying what
+   goes wrong and what it breaks. No file paths, line numbers, identifiers, tool names or code
+   formatting there, unless the sentence makes no sense without one.
+2. **Details**, in a collapsed `<details><summary>Details</summary>` block: where it is (a code
+   link), why it happens, how you confirmed it (what you ran and what came back), the fix.
 
 ## Summary comment
 
@@ -93,12 +106,23 @@ The alert type and heading carry the verdict:
 ```markdown
 > [!CAUTION]
 > ## 🔴 BLOCKING — 1 bug, 1 CLAUDE.md violation
-> <One sentence: what has to change before merge.>
+> <One plain sentence: what has to change before merge.>
 
-1. `bug` — <one line>
-   https://github.com/<REPO>/blob/<full-sha>/src/<path>.tsx#L30-L34
-2. `CLAUDE.md` — <one line, quoting the rule>
-   https://github.com/<REPO>/blob/<full-sha>/src/<path>.tsx#L11-L14
+1. **Saving a lesson doesn't refresh the calendar.** It keeps showing the old time until the
+   page is reloaded.
+   <details><summary>Details</summary>
+
+   [`use-update-lesson.ts` L20-L28](https://github.com/<REPO>/blob/<full-sha>/src/features/<path>/use-update-lesson.ts#L19-L29)
+   invalidates only the lesson's detail key in `onSuccess`, not the calendar list. Confirmed
+   with a throwaway vitest test: the list query is not refetched. Fix: also invalidate the
+   lessons list key from `src/shared/api/query-keys.ts`.
+   </details>
+2. **A hard-coded colour won't follow dark mode.** DESIGN.md allows semantic tokens only.
+   <details><summary>Details</summary>
+
+   [`<file>.tsx` L12](https://github.com/<REPO>/blob/<full-sha>/src/<path>.tsx#L11-L13) uses
+   `bg-slate-800`. Fix: `bg-card`.
+   </details>
 ```
 
 With no issues:
