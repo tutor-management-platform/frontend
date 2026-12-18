@@ -39,14 +39,17 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
       <SidebarHeader>
-        <div
+        <motion.div
           role="img"
           aria-label={t('common.appName')}
+          variants={item}
+          initial="hidden"
+          animate="visible"
           className="flex h-12 items-center justify-center text-foreground group-data-[collapsible=icon]:h-8"
         >
           <LumenWordmark aria-hidden className="h-7 group-data-[collapsible=icon]:hidden" />
           <LumenMark aria-hidden className="hidden h-5 group-data-[collapsible=icon]:block" />
-        </div>
+        </motion.div>
       </SidebarHeader>
 
       <SidebarContent>
