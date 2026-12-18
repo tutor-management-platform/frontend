@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react'
 import { Link, useMatchRoute } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'framer-motion'
-import { GraduationCapIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { LumenMark, LumenWordmark } from '@/shared/assets'
 import { useEntranceVariants } from '@/shared/lib'
 import {
   Sidebar,
@@ -39,16 +39,13 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" variant="inset" {...props}>
       <SidebarHeader>
-        <div className="flex items-center gap-2.5 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0">
-          <div
-            aria-hidden
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-          >
-            <GraduationCapIcon className="size-4" />
-          </div>
-          <span className="truncate text-sm font-semibold tracking-tight group-data-[collapsible=icon]:hidden">
-            {t('common.appName')}
-          </span>
+        <div
+          role="img"
+          aria-label={t('common.appName')}
+          className="flex h-12 items-center px-2 text-foreground group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+        >
+          <LumenWordmark aria-hidden className="h-5 group-data-[collapsible=icon]:hidden" />
+          <LumenMark aria-hidden className="hidden h-5 group-data-[collapsible=icon]:block" />
         </div>
       </SidebarHeader>
 
