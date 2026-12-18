@@ -2,7 +2,11 @@ import type {
   BalanceResponse,
   HomeworkAttachmentResponse,
   HomeworkResponse,
+  HomeworkSubmissionResponse,
+  SubmissionAttachmentResponse,
   IntegrationResponse,
+  InvitationPreviewResponse,
+  InvitationResponse,
   LessonParticipantResponse,
   LessonResponse,
   LessonSummaryResponse,
@@ -48,6 +52,9 @@ export const UUID = {
   otherRosterEntry: '1a1a1a1a-1a1a-41a1-81a1-1a1a1a1a1a1a',
   otherStudent: '1b1b1b1b-1b1b-41b1-81b1-1b1b1b1b1b1b',
   payment: '1c1c1c1c-1c1c-41c1-81c1-1c1c1c1c1c1c',
+  invitation: '1d1d1d1d-1d1d-41d1-81d1-1d1d1d1d1d1d',
+  submission: '1e1e1e1e-1e1e-41e1-81e1-1e1e1e1e1e1e',
+  submissionFile: '1f1f1f1f-1f1f-41f1-81f1-1f1f1f1f1f1f',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -62,6 +69,7 @@ export function userResponse(overrides: Partial<UserResponse> = {}): UserRespons
     timezone: 'Europe/Kyiv',
     locale: 'uk',
     isActive: true,
+    hasPassword: true,
     createdAt: '2026-07-01T10:00:00Z',
     ...overrides,
   } as UserResponse
@@ -114,7 +122,17 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
 export function meetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
   return {
     meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
-    googleMeetSpace: 'spaces/jQCFfuBOdN5z',
+    meetingPlatform: 'GOOGLE_MEET',
+    meetingId: 'spaces/jQCFfuBOdN5z',
+    ...overrides,
+  }
+}
+
+export function zoomMeetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
+  return {
+    meetingUrl: 'https://us05web.zoom.us/j/85746065432?pwd=abc',
+    meetingPlatform: 'ZOOM',
+    meetingId: '85746065432',
     ...overrides,
   }
 }
@@ -208,6 +226,37 @@ export function homeworkLinkResponse(
     name: 'Walkthrough on YouTube',
     url: 'https://www.youtube.com/watch?v=abc',
     attachedAt: '2026-10-04T10:07:00Z',
+    ...overrides,
+  }
+}
+
+export function submissionFileResponse(
+  overrides: Partial<SubmissionAttachmentResponse> = {},
+): SubmissionAttachmentResponse {
+  return {
+    id: UUID.submissionFile,
+    kind: 'FILE',
+    name: 'my-answers.pdf',
+    mimeType: 'application/pdf',
+    fileSizeBytes: 4_096,
+    attachedAt: '2026-10-08T18:00:00Z',
+    ...overrides,
+  }
+}
+
+export function submissionResponse(
+  overrides: Partial<HomeworkSubmissionResponse> = {},
+): HomeworkSubmissionResponse {
+  return {
+    id: UUID.submission,
+    homeworkId: UUID.homework,
+    answer: null,
+    status: 'DRAFT',
+    submittedAt: null,
+    grade: null,
+    feedback: null,
+    feedbackAt: null,
+    attachments: [],
     ...overrides,
   }
 }
@@ -361,6 +410,34 @@ export function monthlyFigureResponse(overrides: Partial<MonthlyFigureResponse> 
     currency: 'PLN',
     earned: '270.00',
     received: '200.00',
+    ...overrides,
+  }
+}
+
+export function invitationResponse(overrides: Partial<InvitationResponse> = {}): InvitationResponse {
+  return {
+    id: UUID.invitation,
+    email: 'john@example.com',
+    status: 'PENDING',
+    expired: false,
+    expiresAt: '2026-12-11T10:00:00Z',
+    lastSentAt: '2026-12-04T10:00:05Z',
+    sendFailedAt: null,
+    createdAt: '2026-12-04T10:00:00Z',
+    ...overrides,
+  }
+}
+
+export function invitationPreviewResponse(
+  overrides: Partial<InvitationPreviewResponse> = {},
+): InvitationPreviewResponse {
+  return {
+    tutorName: 'Iryna Melnyk',
+    tutorPhotoUrl: null,
+    email: 'john@example.com',
+    status: 'PENDING',
+    expired: false,
+    expiresAt: '2026-12-11T10:00:00Z',
     ...overrides,
   }
 }

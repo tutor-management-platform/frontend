@@ -27,7 +27,7 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
-import type { MeetingResponse } from '@/shared/api'
+import type { CreateLessonRequest, MeetingPlatform, MeetingResponse } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 import { wallClockToInstant } from '@/shared/lib'
 import {
@@ -40,7 +40,7 @@ import {
 import type { LessonDetails, LessonFormValues } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
-import { useMeetEnabled } from '@/entities/integration'
+import { useMeetingPlatforms } from '@/entities/integration'
 import { WorkspacePriceHint, useCreateLesson } from '@/features/lesson-create'
 import { lessonChanges, lessonFormValues, useUpdateLesson } from '@/features/lesson-edit'
 import { LessonStatusMenu } from '@/features/lesson-status'
@@ -166,7 +166,7 @@ function CreateLesson({ seed, ...props }: FormHostProps) {
       initial={initial}
       submitLabel={t('schedule.quick.create')}
       pending={createLesson.isPending}
-      onSubmit={async (value, spaceFor) => {
+      onSubmit={async (value, meetingFor) => {
         const start = wallClockToInstant(value.date, value.time, props.timezone)
         if (!start) return
         const meetingUrl = value.meetingUrl.trim()
@@ -175,7 +175,7 @@ function CreateLesson({ seed, ...props }: FormHostProps) {
           title: value.title.trim() || undefined,
           description: value.description.trim() || undefined,
           meetingUrl: meetingUrl || undefined,
-          googleMeetSpace: spaceFor(meetingUrl),
+          ...meetingFor(meetingUrl),
           scheduledStart: start.toISOString(),
           durationMinutes: value.durationMinutes,
           price: value.price ? value.price : undefined,
@@ -249,17 +249,18 @@ function EditLessonForm({
         try {
           await updateLesson.mutateAsync({
             meetingUrl: meeting.meetingUrl,
-            googleMeetSpace: meeting.googleMeetSpace,
+            meetingPlatform: meeting.meetingPlatform,
+            meetingId: meeting.meetingId,
           })
           setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
           toast.success(t('schedule.meeting.saved'))
         } catch {
-          // Toasted by the mutation's onError; Save still sends the link with its space.
+          // Toasted by the mutation's onError; Save still sends the link with its meeting.
         }
       }}
-      onSubmit={async (value, spaceFor) => {
+      onSubmit={async (value, meetingFor) => {
         const changes = lessonChanges(saved, value, props.timezone)
-        if (changes.meetingUrl) changes.googleMeetSpace = spaceFor(changes.meetingUrl)
+        if (changes.meetingUrl) Object.assign(changes, meetingFor(changes.meetingUrl))
         if (Object.keys(changes).length === 0) return
         await updateLesson.mutateAsync(changes)
         toast.success(t('schedule.edit.success'))
@@ -294,14 +295,14 @@ function QuickLessonForm({
   onMeeting?: (meeting: MeetingResponse) => Promise<void>
   onSubmit: (
     value: LessonFormValues,
-    spaceFor: (meetingUrl: string) => string | undefined,
+    meetingFor: (meetingUrl: string) => Pick<CreateLessonRequest, 'meetingPlatform' | 'meetingId'>,
   ) => Promise<void>
 }) {
   const { t } = useTranslation()
   const locale = useUserLocale()
   const reducedMotion = useReducedMotion() ?? false
   const { data: workspaces } = useWorkspaces()
-  const meetEnabled = useMeetEnabled()
+  const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [more, setMore] = useState(() => Boolean(initial.price || initial.description))
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
@@ -311,7 +312,7 @@ function QuickLessonForm({
     validators: { onMount: schema, onChange: schema },
     onSubmit: async ({ value }) => {
       try {
-        await onSubmit(value, meetingLink.spaceFor)
+        await onSubmit(value, meetingLink.meetingFor)
         onDone()
       } catch (error) {
         // Toasted by the mutation's onError. A lesson deleted elsewhere is gone
@@ -321,8 +322,8 @@ function QuickLessonForm({
     },
   })
 
-  const generateMeeting = async () => {
-    const meeting = await meetingLink.generate()
+  const generateMeeting = async (platform: MeetingPlatform) => {
+    const meeting = await meetingLink.generate(platform)
     if (!meeting) return
     form.setFieldValue('meetingUrl', meeting.meetingUrl)
     await onMeeting?.(meeting)
@@ -503,11 +504,11 @@ function QuickLessonForm({
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 invalid={invalid}
-                googleMeet={{
-                  available: meetEnabled,
+                meetings={{
+                  available: meetingPlatforms,
                   pending: meetingLink.pending,
                   onCreate: generateMeeting,
-                  connect: <Link to="/settings" />,
+                  connect: <Link to="/settings/integrations" />,
                 }}
               />
               {invalid && <FieldError errors={field.state.meta.errors} />}
@@ -609,7 +610,11 @@ function QuickLessonForm({
         </Button>
         <form.Subscribe selector={(state) => state.canSubmit}>
           {(canSubmit) => (
-            <Button type="submit" size="sm" disabled={!canSubmit || pending || meetingLink.pending}>
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!canSubmit || pending || meetingLink.pending !== null}
+            >
               {pending && <Spinner data-icon="inline-start" />}
               {submitLabel}
             </Button>

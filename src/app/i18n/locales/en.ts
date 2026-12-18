@@ -38,6 +38,48 @@ export const en = {
         quote: 'Everything you need to run tutoring — from first lesson to steady schedule.',
         subtitle: 'Tutor management, simplified.',
       },
+      errors: {
+        emailRequired: 'Email is required',
+        emailInvalid: 'Enter a valid email',
+        passwordMin: 'At least 8 characters',
+        passwordMax: 'At most 128 characters',
+        confirmRequired: 'Confirm your password',
+        passwordsMismatch: 'Passwords do not match',
+      },
+      passwordReset: {
+        quote: 'Lessons, students, and schedules — one calm place to run your tutoring.',
+        subtitle: 'Tutor management, simplified.',
+        forgotLink: 'Forgot password?',
+        backToLogin: 'Back to sign in',
+        request: {
+          title: 'Forgot your password?',
+          description: "Enter the email you sign in with. We'll send a link to set a new password.",
+          email: 'Email',
+          submit: 'Send reset link',
+          remembered: 'Remembered it?',
+          sent: {
+            title: 'Check your email',
+            description: 'We sent a password reset link to {{email}}.',
+            again: 'Use a different email',
+          },
+        },
+        confirm: {
+          title: 'Set a new password',
+          description:
+            'Use at least 8 characters. Other devices signed in to your account will be signed out.',
+          password: 'New password',
+          confirmPassword: 'Confirm new password',
+          showPassword: 'Show password',
+          hidePassword: 'Hide password',
+          submit: 'Set new password',
+          done: 'Password changed. Sign in with your new password.',
+          invalid: {
+            title: 'This link no longer works',
+            description: 'Reset links work once and expire after 15 minutes. Ask for a new one.',
+            requestNew: 'Request a new link',
+          },
+        },
+      },
     },
     workspace: {
       sidebar: {
@@ -53,7 +95,6 @@ export const en = {
         },
         userMenu: {
           open: 'Open user menu',
-          profile: 'Profile',
           settings: 'Settings',
           logout: 'Log out',
         },
@@ -174,27 +215,18 @@ export const en = {
       add: {
         trigger: 'Add student',
         title: 'Add students',
-        description: 'Pick students from your roster or add a student by email.',
+        description: 'Pick students from your roster.',
         search: 'Search by name or email',
         roster: 'Your roster',
-        rosterEmpty: 'Your roster is empty. Add a student by email below.',
+        rosterEmpty: 'Your roster is empty. Invite students on the Students page first.',
         rosterError: 'Could not load your roster',
         noMatch: 'No one on your roster matches “{{query}}”.',
         submit: 'Add',
         addName: 'Add {{name}}',
         inWorkspace: 'Added',
-        or: 'or',
-        byEmail: 'Add by email',
-        emailPlaceholder: 'student@example.com',
-        emailHint: 'The student needs a Lumen account.',
         done: 'Done',
         success: '{{name}} added to the workspace',
         errors: {
-          invalidEmail: 'Enter a valid email.',
-          notFound: 'No Lumen account uses this email. The student has to sign up first.',
-          notStudent: 'This account belongs to a tutor, not a student.',
-          self: 'You cannot add yourself as a student.',
-          onRoster: 'This student is already on your roster but archived. Restore them on the Students page first.',
           duplicate: 'This student is already in the workspace.',
           failed: 'The student could not be added. Try again.',
         },
@@ -240,6 +272,82 @@ export const en = {
         trigger: 'Remove from workspace',
         success: '“{{title}}” removed from the workspace',
         failed: 'Could not remove the material.',
+      },
+    },
+    submission: {
+      title: 'Your work',
+      state: {
+        TODO: 'Not started',
+        DRAFT: 'In progress',
+        OVERDUE: 'Overdue',
+        SUBMITTED: 'Submitted',
+        LATE: 'Submitted late',
+        REVIEWED: 'Graded',
+        graded: 'Graded {{grade}}/10',
+      },
+      form: {
+        answer: 'Answer',
+        answerPlaceholder: 'Write your answer here',
+        answerTooLong: 'Keep the answer under {{max}} characters, or attach it as a file.',
+        answerLength: '{{length}} of {{max}} characters',
+        attachments: 'Files and links',
+        attachFile: 'Attach files',
+        addLink: 'Add a link',
+        noAttachments: 'Nothing attached yet.',
+      },
+      link: {
+        title: 'Add a link',
+        description: 'A document, a video or any page your tutor can open in the browser.',
+        url: 'Link',
+        name: 'Label',
+        nameHint: 'Optional. Without it the site name is shown.',
+        submit: 'Add link',
+        failed: 'The link could not be added. Try again.',
+        errors: {
+          urlRequired: 'Paste a link',
+          urlInvalid: 'Use a full web address that starts with http:// or https://',
+        },
+      },
+      upload: {
+        empty: '{{name}} is empty, so there is nothing to upload.',
+        nameTooLong: 'Rename the file to {{max}} characters or fewer, then attach it again.',
+        progress: 'Uploading {{name}}, {{percent}}%',
+        failed: 'Upload failed',
+        retry: 'Retry uploading {{name}}',
+        dismiss: 'Remove {{name}}',
+      },
+      remove: {
+        trigger: 'Remove {{name}}',
+        failed: 'The attachment could not be removed. Try again.',
+      },
+      submit: {
+        trigger: 'Hand in',
+        hint: 'Your tutor sees it as soon as you hand it in.',
+        late: 'The due date has passed, so it will be marked late.',
+        nothingYet: 'Write an answer or attach something first.',
+        waitForUploads: 'Wait until the files finish uploading.',
+        success: 'Homework handed in',
+        failed: 'The homework could not be handed in. Your answer is kept, try again.',
+      },
+      submitted: {
+        at: 'Handed in {{date}}',
+        atLate: 'Handed in late, {{date}}',
+        noAnswer: 'No written answer.',
+      },
+      review: {
+        grade: 'Grade',
+        feedback: 'Feedback',
+        noFeedback: 'No comment from your tutor.',
+        pending: 'Waiting for your tutor to review it.',
+      },
+      download: {
+        trigger: 'Download {{name}}',
+        failed: 'The file could not be downloaded. Try again.',
+      },
+      openLink: 'Open {{name}}',
+      error: {
+        title: 'Your work did not load',
+        description: 'The request failed. Check your connection and try again.',
       },
     },
     homeworks: {
@@ -320,6 +428,7 @@ export const en = {
         title: 'Attachments',
         add: 'Add',
         empty: 'No attachments yet. Add a file, a link or a material from your library.',
+        emptyReadOnly: 'No attachments for this homework.',
         fromLibrary: 'From your library',
         openLink: 'Open {{name}}',
         menu: {
@@ -642,8 +751,8 @@ export const en = {
         cancel: 'Cancel',
         success: 'Lesson created',
         meet: {
-          needsAccess: 'Turn on Google Meet in Settings → Integrations, then try again.',
-          failed: 'Google Meet did not create a link. Try again.',
+          needsAccess: 'Turn on {{name}} in Settings → Integrations, then try again.',
+          failed: '{{name}} did not create a link. Try again.',
           tooMany: 'Too many new links in a row. Try again later.',
         },
         errors: {
@@ -668,12 +777,15 @@ export const en = {
         details: 'Open details',
       },
       meeting: {
-        googleMeet: 'Google Meet',
+        platforms: {
+          GOOGLE_MEET: 'Google Meet',
+          ZOOM: 'Zoom',
+        },
         generate: 'Generate a meeting',
         pasteOrGenerate: 'Paste a link or generate a meeting',
         remove: 'Remove link',
         connect: 'Connect',
-        creating: 'Creating Google Meet…',
+        creating: 'Creating a {{name}} link…',
         copy: 'Copy link',
         copied: 'Link copied',
         copyFailed: 'Could not copy the link.',
@@ -737,11 +849,21 @@ export const en = {
     integrations: {
       providers: {
         GOOGLE: { name: 'Google' },
+        ZOOM: { name: 'Zoom' },
       },
       permissions: {
         MEET: {
           title: 'Google Meet',
           description: 'Create a Google Meet link from the lesson form.',
+        },
+        CALENDAR: {
+          title: 'Google Calendar',
+          description: 'Keep a Lumen calendar in your Google account in step with your lessons.',
+        },
+        ZOOM_MEETING: {
+          title: 'Zoom meetings',
+          description:
+            'Create a Zoom link from the lesson form. On a free Zoom plan, meetings end after 40 minutes.',
         },
       },
       status: {
@@ -752,19 +874,97 @@ export const en = {
     settings: {
       header: {
         title: 'Settings',
-        description: 'Choose how Lumen works for you.',
       },
-      tabs: {
+      nav: {
+        back: 'Back',
+        label: 'Settings sections',
+        groups: {
+          account: 'Account',
+          workspace: 'Workspace',
+        },
+        profile: 'Profile',
+        security: 'Security',
         integrations: 'Integrations',
       },
-      empty: {
-        title: 'Nothing to set up yet',
-        description: 'Settings for your account will appear here.',
+      profile: {
+        title: 'Profile',
+        description: 'How students and tutors see you in Lumen.',
+        avatar: {
+          upload: 'Upload photo',
+          replace: 'Change photo',
+          remove: 'Remove',
+          hint: 'JPG, PNG, WebP or GIF, up to 5 MB.',
+          uploaded: 'Photo updated',
+          removed: 'Photo removed',
+          errors: {
+            type: 'Choose a JPG, PNG, WebP or GIF image.',
+            size: 'The photo must be 5 MB or smaller.',
+          },
+        },
+        fields: {
+          fullName: 'Full name',
+          email: 'Email',
+          phone: 'Phone',
+          phonePlaceholder: '+48 123 456 789',
+          bio: 'About you',
+          bioPlaceholder: 'What you teach and how you work',
+          timezone: 'Time zone',
+          timezoneHint: 'Lesson times are shown in this zone.',
+          timezones: 'Show time zones',
+          language: 'Language',
+        },
+        errors: {
+          fullNameRequired: 'Enter your name',
+          fullNameMax: 'Use 150 characters or fewer',
+          bioMax: 'Use 1000 characters or fewer',
+          phoneInvalid: 'Enter the number with its country code, e.g. +48 123 456 789',
+          timezoneInvalid: 'Pick a time zone from the list',
+        },
+        save: 'Save changes',
+        saved: 'Profile saved',
+      },
+      security: {
+        title: 'Security',
+        description: 'Your password and access to your account.',
+        password: {
+          title: 'Password',
+          description: 'Use at least 8 characters.',
+          current: 'Current password',
+          new: 'New password',
+          confirm: 'Repeat new password',
+          show: 'Show passwords',
+          hide: 'Hide passwords',
+          submit: 'Change password',
+          changed: 'Password changed',
+          errors: {
+            currentRequired: 'Enter your current password',
+            incorrect: 'The current password is wrong',
+          },
+        },
+        google: {
+          title: 'You sign in with Google',
+          description:
+            'This account has no Lumen password, so there is nothing to change here. Your Google account keeps it secure.',
+        },
+        danger: {
+          title: 'Danger zone',
+          deactivate: {
+            title: 'Deactivate account',
+            description:
+              'You are signed out and can no longer sign in. Lumen keeps your data for 30 days, then deletes it for good.',
+            trigger: 'Deactivate account',
+            confirmTitle: 'Deactivate your account?',
+            confirmDescription:
+              'You will be signed out right away and will not be able to sign in again. Your data is deleted for good after 30 days.',
+            submit: 'Deactivate',
+            done: 'Account deactivated',
+          },
+        },
       },
       integrations: {
+        title: 'Integrations',
         description:
           'Connect the accounts Lumen can use on your behalf. Each permission is turned on separately.',
-        permissions: 'Permissions',
         allowAll: 'Allow all',
         connect: 'Connect {{name}}',
         turnedOff: '{{name}} turned off',
@@ -886,17 +1086,41 @@ export const en = {
       },
     },
     students: {
-      add: {
-        trigger: 'Add student',
-        title: 'Add a new student',
-        description: 'Enter the email address of the student to add them to your roster.',
+      invite: {
+        trigger: 'Invite student',
+        title: 'Invite a student',
+        description: 'We will email them a link. They join your roster once they accept.',
         fields: {
           email: 'Student email',
           emailPlaceholder: 'student@example.com',
         },
-        submit: 'Add student',
+        submit: 'Send invitation',
         cancel: 'Cancel',
-        success: 'Student added successfully',
+        success: 'Invitation sent to {{email}}',
+        alreadyInRoster: 'This student is already in your roster',
+        errors: {
+          required: 'Enter the student’s email',
+          invalid: 'Enter a valid email address',
+        },
+      },
+      invitations: {
+        title: 'Pending invitations',
+        delivery: {
+          sent: 'Sent',
+          failed: 'Not delivered',
+          sending: 'Sending…',
+          expired: 'Expired',
+        },
+        expires: 'Expires {{date}}',
+        resend: 'Resend',
+        resent: 'Invitation sent again',
+        cooldown: 'You can resend it in a minute',
+        revoke: 'Revoke',
+        revokeTitle: 'Revoke this invitation?',
+        revokeDescription: 'The link sent to {{email}} will stop working.',
+        revokeSubmit: 'Revoke invitation',
+        revoked: 'Invitation revoked',
+        loadFailed: 'Could not load the invitations',
       },
       detail: {
         back: 'Back to students',
@@ -917,6 +1141,44 @@ export const en = {
           title: 'Student not found',
           description: 'This student may have been removed, or the link is incorrect.',
         },
+      },
+    },
+    invitation: {
+      loading: 'Opening your invitation…',
+      failed: 'Could not load the invitation',
+      invalid: {
+        title: 'This invitation link is not valid',
+        description: 'Check that you copied the whole link, or ask your tutor to send a new one.',
+      },
+      closed: {
+        title: 'This invitation is no longer open',
+        description: 'It was already accepted, declined or withdrawn.',
+      },
+      expired: {
+        title: 'This invitation has expired',
+        description: 'Ask {{tutor}} to send you a new one.',
+      },
+      heading: '{{tutor}} invited you to Lumen',
+      expires: 'The link expires on {{date}}.',
+      signedOut: 'Sign in or create a student account with {{email}} to accept.',
+      login: 'Log in',
+      register: 'Create a student account',
+      accept: 'Accept invitation',
+      decline: 'Decline',
+      accepted: "You joined {{tutor}}'s students",
+      declined: {
+        title: 'Invitation declined',
+        description: 'This link can no longer add you to the roster.',
+      },
+      declineConfirm: {
+        title: 'Decline this invitation?',
+        description: '{{tutor}} invited {{email}} to join their students on Lumen.',
+        submit: 'Decline invitation',
+      },
+      mismatch: {
+        title: 'This invitation is for another account',
+        description: 'It was sent to {{email}}, and you are signed in as {{current}}.',
+        logout: 'Log out and continue',
       },
     },
   },

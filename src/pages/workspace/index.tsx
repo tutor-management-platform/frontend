@@ -44,7 +44,7 @@ export function WorkspacePage() {
 
   const navKey = `workspace.sidebar.nav.${activeItem?.key ?? 'overview'}` as 'workspace.sidebar.nav.overview'
   // Settings lives in the user menu, not in the nav, so it names itself.
-  const title = matchRoute({ to: '/settings' }) ? t('settings.header.title') : t(navKey)
+  const title = matchRoute({ to: '/settings', fuzzy: true }) ? t('settings.header.title') : t(navKey)
 
   return (
     <TooltipProvider>

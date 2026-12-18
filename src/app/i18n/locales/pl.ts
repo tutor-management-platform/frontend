@@ -40,6 +40,48 @@ export const pl: typeof en = {
         quote: 'Wszystko, czego potrzebujesz do korepetycji — od pierwszej lekcji po stały grafik.',
         subtitle: 'Zarządzanie korepetycjami, po prostu.',
       },
+      errors: {
+        emailRequired: 'Podaj e-mail',
+        emailInvalid: 'Podaj poprawny adres e-mail',
+        passwordMin: 'Co najmniej 8 znaków',
+        passwordMax: 'Maksymalnie 128 znaków',
+        confirmRequired: 'Powtórz hasło',
+        passwordsMismatch: 'Hasła nie są takie same',
+      },
+      passwordReset: {
+        quote: 'Lekcje, uczniowie i grafik — jedno spokojne miejsce do prowadzenia korepetycji.',
+        subtitle: 'Zarządzanie korepetycjami, po prostu.',
+        forgotLink: 'Nie pamiętasz hasła?',
+        backToLogin: 'Wróć do logowania',
+        request: {
+          title: 'Nie pamiętasz hasła?',
+          description: 'Podaj e-mail, którym się logujesz. Wyślemy link do ustawienia nowego hasła.',
+          email: 'E-mail',
+          submit: 'Wyślij link',
+          remembered: 'Pamiętasz hasło?',
+          sent: {
+            title: 'Sprawdź skrzynkę',
+            description: 'Wysłaliśmy link do zmiany hasła na {{email}}.',
+            again: 'Użyj innego adresu',
+          },
+        },
+        confirm: {
+          title: 'Ustaw nowe hasło',
+          description:
+            'Użyj co najmniej 8 znaków. Inne urządzenia zalogowane na Twoje konto zostaną wylogowane.',
+          password: 'Nowe hasło',
+          confirmPassword: 'Powtórz nowe hasło',
+          showPassword: 'Pokaż hasło',
+          hidePassword: 'Ukryj hasło',
+          submit: 'Ustaw nowe hasło',
+          done: 'Hasło zmienione. Zaloguj się nowym hasłem.',
+          invalid: {
+            title: 'Ten link już nie działa',
+            description: 'Link do zmiany hasła działa raz i wygasa po 15 minutach. Poproś o nowy.',
+            requestNew: 'Poproś o nowy link',
+          },
+        },
+      },
     },
     workspace: {
       sidebar: {
@@ -55,7 +97,6 @@ export const pl: typeof en = {
         },
         userMenu: {
           open: 'Otwórz menu użytkownika',
-          profile: 'Profil',
           settings: 'Ustawienia',
           logout: 'Wyloguj się',
         },
@@ -178,27 +219,18 @@ export const pl: typeof en = {
       add: {
         trigger: 'Dodaj ucznia',
         title: 'Dodaj uczniów',
-        description: 'Wybierz uczniów ze swojej listy albo dodaj ucznia po e-mailu.',
+        description: 'Wybierz uczniów ze swojej listy.',
         search: 'Szukaj po imieniu lub e-mailu',
         roster: 'Twoi uczniowie',
-        rosterEmpty: 'Twoja lista uczniów jest pusta. Dodaj ucznia po e-mailu poniżej.',
+        rosterEmpty: 'Twoja lista jest pusta. Najpierw zaproś uczniów na stronie Uczniowie.',
         rosterError: 'Nie udało się wczytać listy uczniów',
         noMatch: 'Nikt z Twojej listy nie pasuje do „{{query}}”.',
         submit: 'Dodaj',
         addName: 'Dodaj: {{name}}',
         inWorkspace: 'Dodano',
-        or: 'lub',
-        byEmail: 'Dodaj po e-mailu',
-        emailPlaceholder: 'uczen@example.com',
-        emailHint: 'Uczeń musi mieć konto w Lumen.',
         done: 'Gotowe',
         success: '{{name}} dodany do przestrzeni',
         errors: {
-          invalidEmail: 'Wpisz poprawny e-mail.',
-          notFound: 'Żadne konto Lumen nie używa tego e-maila. Uczeń musi się najpierw zarejestrować.',
-          notStudent: 'To konto należy do korepetytora, a nie do ucznia.',
-          self: 'Nie możesz dodać siebie jako ucznia.',
-          onRoster: 'Ten uczeń jest już na Twojej liście, ale zarchiwizowany. Najpierw przywróć go na stronie Uczniowie.',
           duplicate: 'Ten uczeń jest już w przestrzeni.',
           failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
         },
@@ -244,6 +276,82 @@ export const pl: typeof en = {
         trigger: 'Usuń z przestrzeni',
         success: 'Usunięto „{{title}}” z przestrzeni',
         failed: 'Nie udało się usunąć materiału.',
+      },
+    },
+    submission: {
+      title: 'Twoja praca',
+      state: {
+        TODO: 'Nierozpoczęta',
+        DRAFT: 'W toku',
+        OVERDUE: 'Po terminie',
+        SUBMITTED: 'Oddana',
+        LATE: 'Oddana po terminie',
+        REVIEWED: 'Oceniona',
+        graded: 'Ocena {{grade}}/10',
+      },
+      form: {
+        answer: 'Odpowiedź',
+        answerPlaceholder: 'Wpisz tutaj swoją odpowiedź',
+        answerTooLong: 'Odpowiedź musi mieć mniej niż {{max}} znaków, albo dołącz ją jako plik.',
+        answerLength: '{{length}} z {{max}} znaków',
+        attachments: 'Pliki i linki',
+        attachFile: 'Dołącz pliki',
+        addLink: 'Dodaj link',
+        noAttachments: 'Nic jeszcze nie dołączono.',
+      },
+      link: {
+        title: 'Dodaj link',
+        description: 'Dokument, film lub dowolna strona, którą korepetytor otworzy w przeglądarce.',
+        url: 'Link',
+        name: 'Nazwa',
+        nameHint: 'Opcjonalnie. Bez niej pokazujemy nazwę strony.',
+        submit: 'Dodaj link',
+        failed: 'Nie udało się dodać linku. Spróbuj ponownie.',
+        errors: {
+          urlRequired: 'Wklej link',
+          urlInvalid: 'Użyj pełnego adresu zaczynającego się od http:// lub https://',
+        },
+      },
+      upload: {
+        empty: 'Plik {{name}} jest pusty, nie ma czego wysłać.',
+        nameTooLong: 'Skróć nazwę pliku do {{max}} znaków i dołącz go ponownie.',
+        progress: 'Wysyłanie {{name}}, {{percent}}%',
+        failed: 'Nie udało się wysłać',
+        retry: 'Wyślij ponownie {{name}}',
+        dismiss: 'Usuń {{name}}',
+      },
+      remove: {
+        trigger: 'Usuń {{name}}',
+        failed: 'Nie udało się usunąć załącznika. Spróbuj ponownie.',
+      },
+      submit: {
+        trigger: 'Oddaj',
+        hint: 'Korepetytor zobaczy pracę od razu po oddaniu.',
+        late: 'Termin minął, więc praca zostanie oznaczona jako oddana po terminie.',
+        nothingYet: 'Najpierw wpisz odpowiedź lub coś dołącz.',
+        waitForUploads: 'Poczekaj, aż pliki się wyślą.',
+        success: 'Praca domowa oddana',
+        failed: 'Nie udało się oddać pracy. Odpowiedź została zachowana, spróbuj ponownie.',
+      },
+      submitted: {
+        at: 'Oddano {{date}}',
+        atLate: 'Oddano po terminie, {{date}}',
+        noAnswer: 'Bez odpowiedzi pisemnej.',
+      },
+      review: {
+        grade: 'Ocena',
+        feedback: 'Komentarz',
+        noFeedback: 'Korepetytor nie zostawił komentarza.',
+        pending: 'Czeka na sprawdzenie przez korepetytora.',
+      },
+      download: {
+        trigger: 'Pobierz {{name}}',
+        failed: 'Nie udało się pobrać pliku. Spróbuj ponownie.',
+      },
+      openLink: 'Otwórz {{name}}',
+      error: {
+        title: 'Nie udało się wczytać twojej pracy',
+        description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
       },
     },
     homeworks: {
@@ -324,6 +432,7 @@ export const pl: typeof en = {
         title: 'Załączniki',
         add: 'Dodaj',
         empty: 'Brak załączników. Dodaj plik, link albo materiał z biblioteki.',
+        emptyReadOnly: 'Do tej pracy domowej nic nie dołączono.',
         fromLibrary: 'Z twojej biblioteki',
         openLink: 'Otwórz {{name}}',
         menu: {
@@ -648,8 +757,8 @@ export const pl: typeof en = {
         cancel: 'Anuluj',
         success: 'Lekcja utworzona',
         meet: {
-          needsAccess: 'Włącz Google Meet w Ustawienia → Integracje i spróbuj ponownie.',
-          failed: 'Google Meet nie utworzył linku. Spróbuj ponownie.',
+          needsAccess: 'Włącz {{name}} w Ustawienia → Integracje i spróbuj ponownie.',
+          failed: '{{name}} nie utworzył linku. Spróbuj ponownie.',
           tooMany: 'Za dużo nowych linków z rzędu. Spróbuj później.',
         },
         errors: {
@@ -674,12 +783,15 @@ export const pl: typeof en = {
         details: 'Otwórz szczegóły',
       },
       meeting: {
-        googleMeet: 'Google Meet',
+        platforms: {
+          GOOGLE_MEET: 'Google Meet',
+          ZOOM: 'Zoom',
+        },
         generate: 'Wygeneruj spotkanie',
         pasteOrGenerate: 'Wklej link albo wygeneruj spotkanie',
         remove: 'Usuń link',
         connect: 'Połącz',
-        creating: 'Tworzymy Google Meet…',
+        creating: 'Tworzymy link {{name}}…',
         copy: 'Kopiuj link',
         copied: 'Skopiowano link',
         copyFailed: 'Nie udało się skopiować linku.',
@@ -744,11 +856,21 @@ export const pl: typeof en = {
     integrations: {
       providers: {
         GOOGLE: { name: 'Google' },
+        ZOOM: { name: 'Zoom' },
       },
       permissions: {
         MEET: {
           title: 'Google Meet',
           description: 'Twórz link do Meet dla każdej nowej lekcji, która go nie ma.',
+        },
+        CALENDAR: {
+          title: 'Kalendarz Google',
+          description: 'Prowadź w koncie Google kalendarz Lumen zgodny z Twoimi lekcjami.',
+        },
+        ZOOM_MEETING: {
+          title: 'Spotkania Zoom',
+          description:
+            'Twórz link do Zoom w formularzu lekcji. W darmowym planie Zoom spotkania kończą się po 40 minutach.',
         },
       },
       status: {
@@ -759,19 +881,97 @@ export const pl: typeof en = {
     settings: {
       header: {
         title: 'Ustawienia',
-        description: 'Wybierz, jak Lumen ma dla ciebie działać.',
       },
-      tabs: {
+      nav: {
+        back: 'Wróć',
+        label: 'Sekcje ustawień',
+        groups: {
+          account: 'Konto',
+          workspace: 'Przestrzeń robocza',
+        },
+        profile: 'Profil',
+        security: 'Bezpieczeństwo',
         integrations: 'Integracje',
       },
-      empty: {
-        title: 'Na razie nie ma nic do ustawienia',
-        description: 'Tutaj pojawią się ustawienia twojego konta.',
+      profile: {
+        title: 'Profil',
+        description: 'Tak widzą cię uczniowie i korepetytorzy w Lumen.',
+        avatar: {
+          upload: 'Dodaj zdjęcie',
+          replace: 'Zmień zdjęcie',
+          remove: 'Usuń',
+          hint: 'JPG, PNG, WebP lub GIF, do 5 MB.',
+          uploaded: 'Zdjęcie zaktualizowane',
+          removed: 'Zdjęcie usunięte',
+          errors: {
+            type: 'Wybierz obraz JPG, PNG, WebP lub GIF.',
+            size: 'Zdjęcie może mieć najwyżej 5 MB.',
+          },
+        },
+        fields: {
+          fullName: 'Imię i nazwisko',
+          email: 'E-mail',
+          phone: 'Telefon',
+          phonePlaceholder: '+48 123 456 789',
+          bio: 'O tobie',
+          bioPlaceholder: 'Czego uczysz i jak pracujesz',
+          timezone: 'Strefa czasowa',
+          timezoneHint: 'W tej strefie pokazujemy godziny lekcji.',
+          timezones: 'Pokaż strefy czasowe',
+          language: 'Język',
+        },
+        errors: {
+          fullNameRequired: 'Podaj imię i nazwisko',
+          fullNameMax: 'Maksymalnie 150 znaków',
+          bioMax: 'Maksymalnie 1000 znaków',
+          phoneInvalid: 'Podaj numer z kierunkowym kraju, np. +48 123 456 789',
+          timezoneInvalid: 'Wybierz strefę czasową z listy',
+        },
+        save: 'Zapisz zmiany',
+        saved: 'Profil zapisany',
+      },
+      security: {
+        title: 'Bezpieczeństwo',
+        description: 'Twoje hasło i dostęp do konta.',
+        password: {
+          title: 'Hasło',
+          description: 'Użyj co najmniej 8 znaków.',
+          current: 'Obecne hasło',
+          new: 'Nowe hasło',
+          confirm: 'Powtórz nowe hasło',
+          show: 'Pokaż hasła',
+          hide: 'Ukryj hasła',
+          submit: 'Zmień hasło',
+          changed: 'Hasło zmienione',
+          errors: {
+            currentRequired: 'Podaj obecne hasło',
+            incorrect: 'Obecne hasło jest nieprawidłowe',
+          },
+        },
+        google: {
+          title: 'Logujesz się przez Google',
+          description:
+            'To konto nie ma hasła w Lumen, więc nie ma tu czego zmieniać. Chroni je twoje konto Google.',
+        },
+        danger: {
+          title: 'Strefa zagrożenia',
+          deactivate: {
+            title: 'Dezaktywuj konto',
+            description:
+              'Zostaniesz wylogowany i nie zalogujesz się ponownie. Lumen przechowuje twoje dane przez 30 dni, a potem trwale je usuwa.',
+            trigger: 'Dezaktywuj konto',
+            confirmTitle: 'Dezaktywować konto?',
+            confirmDescription:
+              'Od razu zostaniesz wylogowany i nie zalogujesz się ponownie. Po 30 dniach twoje dane zostaną trwale usunięte.',
+            submit: 'Dezaktywuj',
+            done: 'Konto dezaktywowane',
+          },
+        },
       },
       integrations: {
+        title: 'Integracje',
         description:
           'Połącz konta, z których Lumen może korzystać w twoim imieniu. Każde uprawnienie włączasz osobno.',
-        permissions: 'Uprawnienia',
         allowAll: 'Zezwól na wszystko',
         connect: 'Połącz {{name}}',
         turnedOff: 'Wyłączono {{name}}',
@@ -893,17 +1093,41 @@ export const pl: typeof en = {
       },
     },
     students: {
-      add: {
-        trigger: 'Dodaj ucznia',
-        title: 'Dodaj nowego ucznia',
-        description: 'Podaj adres e-mail ucznia, aby dodać go do swojej listy.',
+      invite: {
+        trigger: 'Zaproś ucznia',
+        title: 'Zaproś ucznia',
+        description: 'Wyślemy link e-mailem. Uczeń trafi na Twoją listę, gdy przyjmie zaproszenie.',
         fields: {
           email: 'E-mail ucznia',
           emailPlaceholder: 'uczen@example.com',
         },
-        submit: 'Dodaj ucznia',
+        submit: 'Wyślij zaproszenie',
         cancel: 'Anuluj',
-        success: 'Uczeń został dodany',
+        success: 'Zaproszenie wysłane na {{email}}',
+        alreadyInRoster: 'Ten uczeń jest już na Twojej liście',
+        errors: {
+          required: 'Podaj e-mail ucznia',
+          invalid: 'Podaj poprawny adres e-mail',
+        },
+      },
+      invitations: {
+        title: 'Oczekujące zaproszenia',
+        delivery: {
+          sent: 'Wysłano',
+          failed: 'Nie dostarczono',
+          sending: 'Wysyłanie…',
+          expired: 'Wygasło',
+        },
+        expires: 'Wygasa {{date}}',
+        resend: 'Wyślij ponownie',
+        resent: 'Zaproszenie wysłane ponownie',
+        cooldown: 'Możesz wysłać je ponownie za minutę',
+        revoke: 'Wycofaj',
+        revokeTitle: 'Wycofać to zaproszenie?',
+        revokeDescription: 'Link wysłany na {{email}} przestanie działać.',
+        revokeSubmit: 'Wycofaj zaproszenie',
+        revoked: 'Zaproszenie wycofane',
+        loadFailed: 'Nie udało się wczytać zaproszeń',
       },
       detail: {
         back: 'Wróć do uczniów',
@@ -924,6 +1148,44 @@ export const pl: typeof en = {
           title: 'Nie znaleziono ucznia',
           description: 'Uczeń mógł zostać usunięty albo link jest nieprawidłowy.',
         },
+      },
+    },
+    invitation: {
+      loading: 'Otwieranie zaproszenia…',
+      failed: 'Nie udało się wczytać zaproszenia',
+      invalid: {
+        title: 'Ten link z zaproszeniem jest nieprawidłowy',
+        description: 'Sprawdź, czy skopiowano cały link, albo poproś korepetytora o nowy.',
+      },
+      closed: {
+        title: 'To zaproszenie nie jest już aktywne',
+        description: 'Zostało już przyjęte, odrzucone lub wycofane.',
+      },
+      expired: {
+        title: 'To zaproszenie wygasło',
+        description: 'Poproś korepetytora ({{tutor}}) o nowe zaproszenie.',
+      },
+      heading: '{{tutor}} zaprasza Cię do Lumen',
+      expires: 'Link wygasa {{date}}.',
+      signedOut: 'Zaloguj się lub załóż konto ucznia z adresem {{email}}, aby przyjąć zaproszenie.',
+      login: 'Zaloguj się',
+      register: 'Załóż konto ucznia',
+      accept: 'Przyjmij zaproszenie',
+      decline: 'Odrzuć',
+      accepted: 'Dołączono do uczniów: {{tutor}}',
+      declined: {
+        title: 'Zaproszenie odrzucone',
+        description: 'Ten link nie doda Cię już do listy uczniów.',
+      },
+      declineConfirm: {
+        title: 'Odrzucić to zaproszenie?',
+        description: '{{tutor}} zaprasza {{email}} do grona uczniów w Lumen.',
+        submit: 'Odrzuć zaproszenie',
+      },
+      mismatch: {
+        title: 'To zaproszenie jest dla innego konta',
+        description: 'Wysłano je na {{email}}, a korzystasz z konta {{current}}.',
+        logout: 'Wyloguj się i kontynuuj',
       },
     },
   },

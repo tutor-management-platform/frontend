@@ -226,7 +226,7 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     await waitFor(() => expect(item).toHaveTextContent('Connect'))
     await user.click(item)
 
-    expect(item).toHaveAttribute('href', '/settings')
+    expect(item).toHaveAttribute('href', '/settings/integrations')
     expect(requested).toBe(0)
   })
 
@@ -285,7 +285,12 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     await screen.findByText('abc-mnop-xyz')
     await user.click(screen.getByRole('button', { name: 'Create lesson' }))
 
-    await waitFor(() => expect(sent.body?.googleMeetSpace).toBe('spaces/jQCFfuBOdN5z'))
+    await waitFor(() =>
+      expect(sent.body).toMatchObject({
+        meetingPlatform: 'GOOGLE_MEET',
+        meetingId: 'spaces/jQCFfuBOdN5z',
+      }),
+    )
     expect(sent.body?.meetingUrl).toBe(MEET)
   })
 
@@ -301,7 +306,8 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     await user.click(screen.getByRole('button', { name: 'Create lesson' }))
 
     await waitFor(() => expect(sent.body?.meetingUrl).toBe('https://zoom.us/j/1'))
-    expect(sent.body?.googleMeetSpace).toBeUndefined()
+    expect(sent.body?.meetingPlatform).toBeUndefined()
+    expect(sent.body?.meetingId).toBeUndefined()
   })
 
   function gatedMeeting() {
@@ -366,6 +372,82 @@ describe('CreateLessonDialog — Create Google Meet', () => {
 
     await waitFor(() => expect(bodies).toHaveLength(2))
     expect(bodies[1].meetingUrl).toBeUndefined()
-    expect(bodies[1].googleMeetSpace).toBeUndefined()
+    expect(bodies[1].meetingPlatform).toBeUndefined()
+    expect(bodies[1].meetingId).toBeUndefined()
+  })
+})
+
+describe('CreateLessonDialog — Create Zoom meeting', () => {
+  const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
+
+  function zoomConnected(enabled = true) {
+    server.use(
+      http.get('*/api/integrations', () =>
+        HttpResponse.json([
+          integrationResponse(),
+          integrationResponse({
+            provider: 'ZOOM',
+            accountEmail: 'ann@zoom.example',
+            permissions: [{ permission: 'ZOOM_MEETING', enabled }],
+          }),
+        ]),
+      ),
+    )
+  }
+
+  async function chooseZoom(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+    await waitFor(() =>
+      expect(screen.getByRole('menuitem', { name: /Zoom/ })).not.toHaveTextContent('Connect'),
+    )
+    await user.click(screen.getByRole('menuitem', { name: /Zoom/ }))
+  }
+
+  it('fills the field with a fresh Zoom link', async () => {
+    const user = userEvent.setup()
+    zoomConnected()
+    renderDialog()
+
+    await chooseZoom(user)
+
+    expect(await screen.findByText('85746065432')).toBeInTheDocument()
+    expect(screen.getByLabelText('Meeting link')).toHaveValue(ZOOM)
+  })
+
+  it('sends the Zoom meeting along with the generated link', async () => {
+    const user = userEvent.setup()
+    zoomConnected()
+    const sent: { body?: CreateLessonRequest } = {}
+    server.use(
+      http.post('/api/lessons', async ({ request }) => {
+        sent.body = (await request.json()) as CreateLessonRequest
+        return HttpResponse.json(lessonResponse(), { status: 201 })
+      }),
+    )
+    renderDialog()
+
+    await chooseZoom(user)
+    await screen.findByText('85746065432')
+    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
+
+    await waitFor(() =>
+      expect(sent.body).toMatchObject({
+        meetingUrl: ZOOM,
+        meetingPlatform: 'ZOOM',
+        meetingId: '85746065432',
+      }),
+    )
+  })
+
+  it('sends the tutor to settings when Zoom meetings are off', async () => {
+    const user = userEvent.setup()
+    zoomConnected(false)
+    renderDialog()
+
+    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+    const item = await screen.findByRole('menuitem', { name: /Zoom/ })
+
+    await waitFor(() => expect(item).toHaveTextContent('Connect'))
+    expect(item).toHaveAttribute('href', '/settings/integrations')
   })
 })

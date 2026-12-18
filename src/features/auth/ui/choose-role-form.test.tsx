@@ -4,6 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { pendingInvitation } from '@/shared/lib'
 import { server } from '@/test/mocks/server'
 import { ChooseRoleForm } from './choose-role-form'
 
@@ -91,6 +92,26 @@ describe('ChooseRoleForm', () => {
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
     expect(body).toEqual({ role: 'STUDENT' })
+  })
+
+  it('goes back to a remembered invitation after creating the account', async () => {
+    server.use(
+      pendingSignup(),
+      http.post('/api/auth/google/signup', () => new HttpResponse(null, { status: 204 })),
+    )
+    pendingInvitation.remember('abc')
+    renderForm()
+    await screen.findByText('ada@gmail.com')
+
+    await userEvent.click(screen.getByRole('radio', { name: /^student/i }))
+    await userEvent.click(submitButton())
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/invitations/$token',
+        params: { token: 'abc' },
+      }),
+    )
   })
 
   it('sends the visitor back to sign in when the Google sign-in expired', async () => {

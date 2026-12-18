@@ -17,6 +17,10 @@ export function isNotFoundError(error: unknown): boolean {
   return status === 404 || status === 403
 }
 
+export function isBadRequestError(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 400
+}
+
 export function isConflictError(error: unknown): boolean {
   return isAxiosError(error) && error.response?.status === 409
 }

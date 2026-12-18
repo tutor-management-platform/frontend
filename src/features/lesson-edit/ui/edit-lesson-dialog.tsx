@@ -36,7 +36,8 @@ import {
 } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
-import { useMeetEnabled } from '@/entities/integration'
+import { useMeetingPlatforms } from '@/entities/integration'
+import type { MeetingPlatform } from '@/shared/api'
 import { useUpdateLesson } from '../api/mutations'
 import { lessonChanges, lessonFormValues } from '../model/changes'
 
@@ -88,7 +89,7 @@ function EditLessonForm({
   // What the lesson holds right now; a generated link is saved before Save.
   const [saved, setSaved] = useState(initial)
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
-  const meetEnabled = useMeetEnabled()
+  const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
 
   // Keep the lesson's real currency selectable even if it isn't one of the
@@ -102,7 +103,7 @@ function EditLessonForm({
     validators: { onMount: schema, onChange: schema },
     onSubmit: async ({ value }) => {
       const changes = lessonChanges(saved, value, timezone)
-      if (changes.meetingUrl) changes.googleMeetSpace = meetingLink.spaceFor(changes.meetingUrl)
+      if (changes.meetingUrl) Object.assign(changes, meetingLink.meetingFor(changes.meetingUrl))
       if (Object.keys(changes).length === 0) {
         onDone()
         return
@@ -121,19 +122,20 @@ function EditLessonForm({
 
   // The lesson already exists, so a generated link is saved at once: closing
   // the dialog without Save must not lose it.
-  const generateMeeting = async () => {
-    const meeting = await meetingLink.generate()
+  const generateMeeting = async (platform: MeetingPlatform) => {
+    const meeting = await meetingLink.generate(platform)
     if (!meeting) return
     form.setFieldValue('meetingUrl', meeting.meetingUrl)
     try {
       await updateLesson.mutateAsync({
         meetingUrl: meeting.meetingUrl,
-        googleMeetSpace: meeting.googleMeetSpace,
+        meetingPlatform: meeting.meetingPlatform,
+        meetingId: meeting.meetingId,
       })
       setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
       toast.success(t('schedule.meeting.saved'))
     } catch {
-      // Toasted by the mutation's onError; Save still sends the link with its space.
+      // Toasted by the mutation's onError; Save still sends the link with its meeting.
     }
   }
 
@@ -310,11 +312,11 @@ function EditLessonForm({
                   onChange={field.handleChange}
                   onBlur={field.handleBlur}
                   invalid={invalid}
-                  googleMeet={{
-                    available: meetEnabled,
+                  meetings={{
+                    available: meetingPlatforms,
                     pending: meetingLink.pending,
                     onCreate: generateMeeting,
-                    connect: <Link to="/settings" />,
+                    connect: <Link to="/settings/integrations" />,
                   }}
                 />
                 {invalid && <FieldError errors={field.state.meta.errors} />}
@@ -380,7 +382,10 @@ function EditLessonForm({
         </DialogClose>
         <form.Subscribe selector={(state) => state.canSubmit}>
           {(canSubmit) => (
-            <Button type="submit" disabled={!canSubmit || updateLesson.isPending || meetingLink.pending}>
+            <Button
+              type="submit"
+              disabled={!canSubmit || updateLesson.isPending || meetingLink.pending !== null}
+            >
               {updateLesson.isPending && <Spinner data-icon="inline-start" />}
               {t('schedule.edit.submit')}
             </Button>

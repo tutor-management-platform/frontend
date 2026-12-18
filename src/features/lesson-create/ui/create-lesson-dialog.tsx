@@ -36,7 +36,8 @@ import {
 } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
-import { useMeetEnabled } from '@/entities/integration'
+import { useMeetingPlatforms } from '@/entities/integration'
+import type { MeetingPlatform } from '@/shared/api'
 import { useCreateLesson } from '../api/mutations'
 
 // Sentinel for the "No workspace" select item — Base UI Select needs a value.
@@ -70,7 +71,7 @@ export function CreateLessonDialog({
   const locale = useUserLocale()
   const createLesson = useCreateLesson()
   const { data: workspaces } = useWorkspaces()
-  const meetEnabled = useMeetEnabled()
+  const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
 
   const defaultValues = useMemo(
@@ -103,7 +104,7 @@ export function CreateLessonDialog({
           title: value.title.trim() || undefined,
           description: value.description.trim() || undefined,
           meetingUrl: meetingUrl || undefined,
-          googleMeetSpace: meetingLink.spaceFor(meetingUrl),
+          ...meetingLink.meetingFor(meetingUrl),
           scheduledStart: start.toISOString(),
           durationMinutes: value.durationMinutes,
           // Price and currency travel only as a pair.
@@ -124,8 +125,8 @@ export function CreateLessonDialog({
     meetingLink.reset()
   }
 
-  const generateMeeting = async () => {
-    const meeting = await meetingLink.generate()
+  const generateMeeting = async (platform: MeetingPlatform) => {
+    const meeting = await meetingLink.generate(platform)
     if (meeting) form.setFieldValue('meetingUrl', meeting.meetingUrl)
   }
 
@@ -325,11 +326,11 @@ export function CreateLessonDialog({
                       onChange={field.handleChange}
                       onBlur={field.handleBlur}
                       invalid={invalid}
-                      googleMeet={{
-                        available: meetEnabled,
+                      meetings={{
+                        available: meetingPlatforms,
                         pending: meetingLink.pending,
                         onCreate: generateMeeting,
-                        connect: <Link to="/settings" />,
+                        connect: <Link to="/settings/integrations" />,
                       }}
                     />
                     {invalid && <FieldError errors={field.state.meta.errors} />}
@@ -409,7 +410,7 @@ export function CreateLessonDialog({
               {(canSubmit) => (
                 <Button
                   type="submit"
-                  disabled={!canSubmit || createLesson.isPending || meetingLink.pending}
+                  disabled={!canSubmit || createLesson.isPending || meetingLink.pending !== null}
                 >
                   {createLesson.isPending && <Spinner data-icon="inline-start" />}
                   {t('schedule.create.submit')}

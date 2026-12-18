@@ -21,7 +21,15 @@ import { HomeworkAttachmentRow } from './homework-attachment-row'
 
 const ICON_BUTTON = 'size-11 sm:size-8'
 
-export function HomeworkAttachmentsSection({ homework }: { homework: Homework }) {
+interface HomeworkAttachmentsSectionProps {
+  homework: Homework
+  editable?: boolean
+}
+
+export function HomeworkAttachmentsSection({
+  homework,
+  editable = true,
+}: HomeworkAttachmentsSectionProps) {
   const { t } = useTranslation()
   const attachmentsQuery = useHomeworkAttachments(homework.id)
   const { download, pendingId } = useHomeworkAttachmentDownload(homework.id)
@@ -41,7 +49,9 @@ export function HomeworkAttachmentsSection({ homework }: { homework: Homework })
           >
             {t('homeworks.attachments.title')}
           </h2>
-          <AddHomeworkAttachmentMenu homeworkId={homework.id} attachedMaterialIds={libraryIds} />
+          {editable && (
+            <AddHomeworkAttachmentMenu homeworkId={homework.id} attachedMaterialIds={libraryIds} />
+          )}
         </div>
 
         {attachmentsQuery.isPending && (
@@ -75,7 +85,9 @@ export function HomeworkAttachmentsSection({ homework }: { homework: Homework })
         )}
 
         {attachmentsQuery.isSuccess && attachments.length === 0 && (
-          <p className="text-sm text-muted-foreground">{t('homeworks.attachments.empty')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t(editable ? 'homeworks.attachments.empty' : 'homeworks.attachments.emptyReadOnly')}
+          </p>
         )}
 
         {attachments.length > 0 && (
@@ -86,6 +98,7 @@ export function HomeworkAttachmentsSection({ homework }: { homework: Homework })
                 <HomeworkAttachmentRow
                   key={attachment.id}
                   attachment={attachment}
+                  showSource={editable}
                   primaryAction={
                     attachment.kind === 'LINK' ? (
                       <a
@@ -115,7 +128,9 @@ export function HomeworkAttachmentsSection({ homework }: { homework: Homework })
                     )
                   }
                   actions={
-                    <RemoveHomeworkAttachmentDialog homeworkId={homework.id} attachment={attachment} />
+                    editable && (
+                      <RemoveHomeworkAttachmentDialog homeworkId={homework.id} attachment={attachment} />
+                    )
                   }
                 />
               )

@@ -20,12 +20,19 @@ export const queryKeys = {
     roster: ['students', 'roster'] as const,
     detail: (id: string) => ['students', id] as const,
   },
+  invitations: {
+    all: ['invitations'] as const,
+    pending: ['invitations', 'pending'] as const,
+    preview: (token: string) => ['invitations', 'preview', token] as const,
+  },
   homework: {
     all: ['homework'] as const,
     list: (params: Record<string, unknown> = {}) =>
       [...queryKeys.homework.all, 'list', params] as const,
     attachments: (homeworkId: string) =>
       [...queryKeys.homework.all, 'attachments', homeworkId] as const,
+    submission: (homeworkId: string) =>
+      [...queryKeys.homework.all, 'submission', homeworkId] as const,
   },
   materialCategories: {
     all: ['material-categories'] as const,

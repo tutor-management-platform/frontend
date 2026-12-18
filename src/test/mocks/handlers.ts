@@ -1,15 +1,19 @@
 import { http, HttpResponse } from 'msw'
 
+import type { CreateMeetingRequest } from '@/shared/api'
 import {
   integrationResponse,
+  pageResponse,
   materialResponse,
   materialsPageResponse,
   meetingResponse,
   workspaceMaterialResponse,
   workspaceMaterialsPageResponse,
+  zoomMeetingResponse,
 } from '../fixtures'
 
 export const handlers = [
+  http.get('*/api/students/invitations', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
   }),
@@ -18,7 +22,10 @@ export const handlers = [
     '*/api/integrations/:provider/permissions/:permission',
     () => new HttpResponse(null, { status: 204 }),
   ),
-  http.post('*/api/lessons/meetings', () => HttpResponse.json(meetingResponse())),
+  http.post('*/api/lessons/meetings', async ({ request }) => {
+    const { platform } = (await request.json()) as CreateMeetingRequest
+    return HttpResponse.json(platform === 'ZOOM' ? zoomMeetingResponse() : meetingResponse())
+  }),
   http.get('*/api/lessons/:lessonId/attendance', () => HttpResponse.json([])),
   http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
   http.post('*/api/materials', () =>

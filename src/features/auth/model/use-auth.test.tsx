@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { emitSessionExpired } from '@/shared/api'
+import { pendingInvitation } from '@/shared/lib'
 import { useAuth, useSessionExpiry } from '@/features/auth'
 
 const navigateMock = vi.hoisted(() => vi.fn())
@@ -74,6 +75,26 @@ describe('useAuth', () => {
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/' }))
     await waitFor(() => expect(result.current.isAuthenticated).toBe(true))
+  })
+
+  it('login goes back to a remembered invitation', async () => {
+    server.use(
+      http.get('*/api/users/me', () => HttpResponse.json(user)),
+      http.post('*/api/auth/login', () => new HttpResponse(null, { status: 200 })),
+    )
+    pendingInvitation.remember('abc')
+    const { wrapper } = setup()
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    result.current.login.mutate({ email: 'ann@example.com', password: 'pw' })
+
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith({
+        to: '/invitations/$token',
+        params: { token: 'abc' },
+      }),
+    )
+    expect(pendingInvitation.take()).toBeNull()
   })
 
   it('register → navigates to /login, no auto-login', async () => {

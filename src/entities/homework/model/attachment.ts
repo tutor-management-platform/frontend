@@ -26,7 +26,7 @@ export function toHomeworkAttachment(dto: HomeworkAttachmentResponse): HomeworkA
 
 // A link without a label still needs something to show: its host reads better
 // than the full URL.
-export function attachmentLabel(attachment: HomeworkAttachment): string {
+export function attachmentLabel(attachment: Pick<HomeworkAttachment, 'name' | 'url'>): string {
   if (attachment.name) return attachment.name
   if (!attachment.url) return ''
   try {

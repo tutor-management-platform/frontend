@@ -7,7 +7,8 @@ import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
 import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
-import { AddStudentDialog } from '@/features/student-add'
+import { InviteStudentDialog } from '@/features/student-invite'
+import { PendingInvitations } from '@/widgets/pending-invitations'
 import {
   Avatar,
   AvatarFallback,
@@ -159,8 +160,10 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
           <ToggleGroupItem value="ARCHIVED" variant="outline" size="sm">Archived</ToggleGroupItem>
         </ToggleGroup>
         
-        <AddStudentDialog />
+        <InviteStudentDialog />
       </motion.div>
+
+      <PendingInvitations />
 
       <motion.div variants={item}>
         <Card className="relative overflow-hidden">

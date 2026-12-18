@@ -13,6 +13,7 @@ const valid: UserResponse = {
   createdAt: '2026-07-01T10:00:00Z',
   locale: 'en',
   isActive: true,
+  hasPassword: true,
 }
 
 describe('toUser', () => {
@@ -28,6 +29,7 @@ describe('toUser', () => {
       timezone: 'Europe/Kyiv',
       locale: 'uk',
       isActive: true,
+      hasPassword: true,
       createdAt: '2026-07-01T10:00:00Z',
     })
   })

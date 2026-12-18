@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -8,6 +8,10 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { http, HttpResponse } from 'msw'
+import { routeTree } from '@/routeTree.gen'
+import { server } from '@/test/mocks/server'
+import { pageResponse, userResponse } from '@/test/fixtures'
 import { LoginPage } from '@/pages/login'
 import { RegisterPage } from '@/pages/register'
 
@@ -63,5 +67,39 @@ describe('routing', () => {
   it('renders 404 for unknown paths', async () => {
     renderWithRouter('/some/unknown/path')
     expect(await screen.findByText('404')).toBeInTheDocument()
+  })
+})
+
+function renderApp(role: 'TUTOR' | 'STUDENT') {
+  server.use(
+    http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
+    http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
+  )
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const router = createRouter({
+    routeTree,
+    context: { queryClient },
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  )
+  return router
+}
+
+describe('role landing', () => {
+  it('starts a student at their homework', async () => {
+    const router = renderApp('STUDENT')
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/homeworks'))
+  })
+
+  it('keeps a tutor on the overview', async () => {
+    const router = renderApp('TUTOR')
+
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
   })
 })

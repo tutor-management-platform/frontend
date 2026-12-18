@@ -11,6 +11,8 @@ interface HomeworkAttachmentRowProps {
   attachment: HomeworkAttachment
   primaryAction: ReactNode
   actions?: ReactNode
+  /** The library mark is the tutor's business; students see a plain list. */
+  showSource?: boolean
 }
 
 // A file or a link, nothing more: where it came from only shows as a small
@@ -19,6 +21,7 @@ export function HomeworkAttachmentRow({
   attachment,
   primaryAction,
   actions,
+  showSource = true,
 }: HomeworkAttachmentRowProps) {
   const { t, i18n } = useTranslation()
   const label = attachmentLabel(attachment)
@@ -46,7 +49,7 @@ export function HomeworkAttachmentRow({
           <span className="truncate" title={label}>
             {label}
           </span>
-          {attachment.source === 'LIBRARY' && (
+          {showSource && attachment.source === 'LIBRARY' && (
             <span className="shrink-0 text-muted-foreground" title={t('homeworks.attachments.fromLibrary')}>
               <LibraryIcon aria-hidden className="size-3.5" />
               <span className="sr-only">{t('homeworks.attachments.fromLibrary')}</span>
