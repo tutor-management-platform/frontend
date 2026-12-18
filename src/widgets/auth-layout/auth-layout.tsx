@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { motion } from 'framer-motion'
-import { BookOpen, CalendarDays, GraduationCap, Users } from 'lucide-react'
+import { BookOpen, CalendarDays, Users } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { LumenWordmark } from '@/shared/assets'
 import { cn } from '@/shared/lib/utils'
 import { useEntranceVariants } from '@/shared/lib'
 
@@ -19,12 +21,11 @@ interface AuthLayoutProps {
 }
 
 function BrandLogo() {
+  const { t } = useTranslation()
+
   return (
-    <Link to="/" className="flex items-center gap-2 font-medium text-foreground">
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-        <GraduationCap className="size-4" />
-      </span>
-      Lumen
+    <Link to="/" className="flex h-8 items-center text-foreground">
+      <LumenWordmark role="img" aria-label={t('common.appName')} className="h-6" />
     </Link>
   )
 }
