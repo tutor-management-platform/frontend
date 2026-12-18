@@ -44,7 +44,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
           aria-label={t('common.appName')}
           className="flex h-12 items-center justify-center text-foreground group-data-[collapsible=icon]:h-8"
         >
-          <LumenWordmark aria-hidden className="h-5 group-data-[collapsible=icon]:hidden" />
+          <LumenWordmark aria-hidden className="h-7 group-data-[collapsible=icon]:hidden" />
           <LumenMark aria-hidden className="hidden h-5 group-data-[collapsible=icon]:block" />
         </div>
       </SidebarHeader>
