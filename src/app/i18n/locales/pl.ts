@@ -1105,6 +1105,7 @@ export const pl: typeof en = {
         cancel: 'Anuluj',
         success: 'Zaproszenie wysłane na {{email}}',
         alreadyInRoster: 'Ten uczeń jest już na Twojej liście',
+        alreadyInvited: 'Zaproszenie na ten adres jest już w drodze',
         errors: {
           required: 'Podaj e-mail ucznia',
           invalid: 'Podaj poprawny adres e-mail',
@@ -1119,9 +1120,7 @@ export const pl: typeof en = {
           expired: 'Wygasło',
         },
         expires: 'Wygasa {{date}}',
-        resend: 'Wyślij ponownie',
-        resent: 'Zaproszenie wysłane ponownie',
-        cooldown: 'Możesz wysłać je ponownie za minutę',
+        inviteAgain: 'Zaproś ponownie',
         revoke: 'Wycofaj',
         revokeTitle: 'Wycofać to zaproszenie?',
         revokeDescription: 'Link wysłany na {{email}} przestanie działać.',

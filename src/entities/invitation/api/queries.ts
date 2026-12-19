@@ -9,7 +9,7 @@ import {
 import type { Invitation } from '../model/types'
 import { invitationDelivery, toInvitation, toInvitationPreview } from '../model/mapper'
 
-// Every pending invitation, page after page: a tutor must be able to resend or
+// Every pending invitation, page after page: a tutor must be able to invite again or
 // revoke any of them, and there are rarely many.
 export function pendingInvitationsQueryOptions() {
   return queryOptions({

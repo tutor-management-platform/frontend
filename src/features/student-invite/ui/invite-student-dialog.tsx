@@ -4,7 +4,7 @@ import { MailPlusIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { isResendCooldown } from '@/entities/invitation'
+import { isAlreadyInvited } from '@/entities/invitation'
 import { handleApiError, isConflictError } from '@/shared/api'
 import {
   Button,
@@ -50,7 +50,7 @@ export function InviteStudentDialog() {
         setOpen(false)
         form.reset()
       } catch (error) {
-        if (isResendCooldown(error)) setConflict(t('students.invitations.cooldown'))
+        if (isAlreadyInvited(error)) setConflict(t('students.invite.alreadyInvited'))
         else if (isConflictError(error)) setConflict(t('students.invite.alreadyInRoster'))
         else handleApiError(error)
       }
