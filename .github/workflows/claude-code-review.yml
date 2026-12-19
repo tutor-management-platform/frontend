@@ -70,6 +70,7 @@ jobs:
                   "Bash(gh api:*)",
                   "Bash(pnpm typecheck:*)",
                   "Bash(pnpm exec vitest run:*)",
+                  "Bash(pnpm exec eslint:*)",
                   "Bash(node:*)",
                   "Read",
                   "Glob",
