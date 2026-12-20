@@ -1,8 +1,14 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
-import { afterEach, afterAll, beforeAll } from 'vitest'
+import { cleanup, configure } from '@testing-library/react'
+import { MotionGlobalConfig } from 'framer-motion'
+import { afterEach, afterAll, beforeAll, vi } from 'vitest'
 import { i18n } from '@/app/i18n'
 import { server } from './mocks/server'
+
+configure({ asyncUtilTimeout: 3000 })
+MotionGlobalConfig.skipAnimations = true
+
+vi.mock('@tanstack/router-devtools', () => ({ TanStackRouterDevtools: () => null }))
 
 // jsdom has no matchMedia; framer-motion's useReducedMotion needs it
 if (typeof window !== 'undefined' && !window.matchMedia) {
@@ -46,13 +52,15 @@ if (typeof globalThis.localStorage?.getItem !== 'function') {
 }
 
 beforeAll(async () => {
-  server.listen({ onUnhandledRequest: 'warn' })
+  server.listen({ onUnhandledRequest: 'error' })
   // Deterministic locale in tests regardless of the runner's navigator language.
   await i18n.changeLanguage('en')
 })
 afterEach(() => {
+  vi.useRealTimers()
   cleanup()
   server.resetHandlers()
+  server.events.removeAllListeners()
   localStorage.clear()
 })
 afterAll(() => server.close())

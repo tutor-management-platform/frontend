@@ -4,6 +4,7 @@ import type { CreateMeetingRequest } from '@/shared/api'
 import {
   integrationResponse,
   pageResponse,
+  userResponse,
   materialResponse,
   materialsPageResponse,
   meetingResponse,
@@ -13,6 +14,7 @@ import {
 } from '../fixtures'
 
 export const handlers = [
+  http.get('*/api/users/me', () => HttpResponse.json(userResponse())),
   http.get('*/api/students/invitations', () => HttpResponse.json(pageResponse([]))),
   http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
