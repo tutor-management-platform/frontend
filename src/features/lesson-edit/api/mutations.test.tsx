@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
@@ -8,6 +6,7 @@ import { queryKeys } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { useUpdateLesson } from './mutations'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -18,16 +17,12 @@ const detailKey = queryKeys.lessons.detail(UUID.lesson)
 const financeKeys = [queryKeys.finance.balances, queryKeys.finance.monthly]
 
 function renderUpdateLesson() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   queryClient.setQueryData(rangeKey, [])
   queryClient.setQueryData(detailKey, {})
   for (const key of financeKeys) queryClient.setQueryData(key, [])
 
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
 
   return { ...renderHook(() => useUpdateLesson(UUID.lesson), { wrapper: Wrapper }), queryClient }
 }
@@ -53,23 +48,17 @@ describe('useUpdateLesson', () => {
     expect(sent).toEqual({ title: 'Past perfect', description: null })
   })
 
-  it('refreshes the calendar and the lesson details', async () => {
-    server.use(http.patch('*/api/lessons/:lessonId', () => HttpResponse.json(lessonResponse())))
-    const { result, queryClient } = renderUpdateLesson()
-
-    await result.current.mutateAsync({ title: 'Past perfect' })
-
-    expect(queryClient.getQueryState(rangeKey)?.isInvalidated).toBe(true)
-    expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true)
-  })
-
-  it('refreshes finances: the lesson changes what was earned', async () => {
+  it('refreshes the calendar, the lesson details and the finances', async () => {
     server.use(http.patch('*/api/lessons/:lessonId', () => HttpResponse.json(lessonResponse())))
     const { result, queryClient } = renderUpdateLesson()
 
     await result.current.mutateAsync({ price: 150 })
 
-    expect(financeKeys.map((key) => queryClient.getQueryState(key)?.isInvalidated)).toEqual([true, true])
+    expect(
+      [rangeKey, detailKey, ...financeKeys].map(
+        (key) => queryClient.getQueryState(key)?.isInvalidated,
+      ),
+    ).toEqual([true, true, true, true])
   })
 
   it('refreshes the details of a lesson that is gone so they show it', async () => {
@@ -87,12 +76,16 @@ describe('useUpdateLesson', () => {
   })
 
   it('keeps the cache on other failures', async () => {
-    server.use(http.patch('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 500 })))
+    server.use(
+      http.patch('*/api/lessons/:lessonId', () =>
+        HttpResponse.json({ message: 'Server is down' }, { status: 500 }),
+      ),
+    )
     const { result, queryClient } = renderUpdateLesson()
 
     await expect(result.current.mutateAsync({ title: 'Past perfect' })).rejects.toThrow()
 
-    expect(toast.error).toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith('Server is down')
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(false)
   })
 })

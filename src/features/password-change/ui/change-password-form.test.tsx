@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,18 +5,15 @@ import { toast } from 'sonner'
 import type { ChangePasswordRequest } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import { ChangePasswordForm } from './change-password-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function renderForm() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const queryClient = testQueryClient()
+  const Wrapper = queryWrapper(queryClient)
   render(<ChangePasswordForm />, { wrapper: Wrapper })
 }
 
@@ -56,7 +51,10 @@ describe('ChangePasswordForm', () => {
   it('says so on the field when the current password is wrong', async () => {
     server.use(
       http.post('*/api/auth/change-password', () =>
-        HttpResponse.json({ status: 400, message: 'Current password is incorrect' }, { status: 400 }),
+        HttpResponse.json(
+          { status: 400, message: 'Current password is incorrect' },
+          { status: 400 },
+        ),
       ),
     )
     renderForm()
@@ -84,6 +82,6 @@ describe('ChangePasswordForm', () => {
     const userEvents = await fill('old-secret', 'new-secret-1', 'new-secret-2')
     await userEvents.tab()
 
-    expect(screen.getByText("Passwords do not match")).toBeInTheDocument()
+    expect(screen.getByText('Passwords do not match')).toBeInTheDocument()
   })
 })

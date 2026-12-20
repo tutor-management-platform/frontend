@@ -1,5 +1,4 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -12,6 +11,7 @@ import {
   materialsPageResponse,
 } from '@/test/fixtures'
 import { MaterialsPage } from './index'
+import { queryWrapper } from '@/test/query-client'
 
 const navigate = vi.fn()
 
@@ -29,9 +29,7 @@ function renderPage(props: { page?: number; categoryId?: string } = {}) {
     defaultOptions: { queries: { retry: false, gcTime: 0 } },
   })
 
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
 
   return render(<MaterialsPage page={props.page ?? 0} categoryId={props.categoryId} />, {
     wrapper: Wrapper,
@@ -79,8 +77,7 @@ describe('MaterialsPage', () => {
               id: '13131313-1313-4131-8131-131313131313',
               title: 'Course plan',
               fileName: 'plan.docx',
-              mimeType:
-                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+              mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             }),
           ]),
         ),
@@ -125,9 +122,7 @@ describe('MaterialsPage', () => {
 
   it('shows the category by name in the edit dialog, not by id', async () => {
     server.use(
-      http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse()]),
-      ),
+      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
         HttpResponse.json(
           materialsPageResponse([
@@ -207,9 +202,7 @@ describe('MaterialsPage', () => {
   it('moves a material to a category straight from the card', async () => {
     let patched: unknown
     server.use(
-      http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse()]),
-      ),
+      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
         HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
       ),
@@ -246,9 +239,7 @@ describe('MaterialsPage', () => {
   it('takes a material out of its category from the card', async () => {
     let patched: unknown
     server.use(
-      http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse()]),
-      ),
+      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
         HttpResponse.json(
           materialsPageResponse([
@@ -301,9 +292,7 @@ describe('MaterialsPage', () => {
 
   it('puts the picked category in the URL and returns to the first page', async () => {
     server.use(
-      http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse()]),
-      ),
+      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
         HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
       ),
@@ -321,9 +310,7 @@ describe('MaterialsPage', () => {
   it('narrows the request to the category from the URL', async () => {
     let requestedCategory: string | null = null
     server.use(
-      http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse()]),
-      ),
+      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
       http.get('*/api/materials', ({ request }) => {
         requestedCategory = new URL(request.url).searchParams.get('categoryId')
         return HttpResponse.json(materialsPageResponse([materialSummaryResponse()]))
@@ -337,9 +324,7 @@ describe('MaterialsPage', () => {
   })
 
   it('explains a failed load and offers a retry', async () => {
-    server.use(
-      http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })),
-    )
+    server.use(http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })))
 
     renderPage()
 

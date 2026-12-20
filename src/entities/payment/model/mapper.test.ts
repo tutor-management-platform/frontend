@@ -53,8 +53,18 @@ describe('toBalance', () => {
 
 describe('toMonthlyFigure', () => {
   it('keys the month as YYYY-MM and parses both amounts', () => {
-    const dto: MonthlyFigureResponse = { month: '2026-11-01', currency: 'PLN', earned: '270.00', received: '0' }
+    const dto: MonthlyFigureResponse = {
+      month: '2026-11-01',
+      currency: 'PLN',
+      earned: '270.00',
+      received: '0',
+    }
 
-    expect(toMonthlyFigure(dto)).toEqual({ month: '2026-11', currency: 'PLN', earned: 270, received: 0 })
+    expect(toMonthlyFigure(dto)).toEqual({
+      month: '2026-11',
+      currency: 'PLN',
+      earned: 270,
+      received: 0,
+    })
   })
 })

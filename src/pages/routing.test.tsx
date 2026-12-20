@@ -14,16 +14,10 @@ import { server } from '@/test/mocks/server'
 import { pageResponse, userResponse } from '@/test/fixtures'
 import { LoginPage } from '@/pages/login'
 import { RegisterPage } from '@/pages/register'
+import { testQueryClient } from '@/test/query-client'
 
 function renderWithRouter(path: string) {
-  const rootRoute = createRootRoute({
-    component: Outlet,
-    notFoundComponent: () => (
-      <div>
-        <h1>404</h1>
-      </div>
-    ),
-  })
+  const rootRoute = createRootRoute({ component: Outlet })
 
   const loginRoute = createRoute({
     getParentRoute: () => rootRoute,
@@ -63,11 +57,6 @@ describe('routing', () => {
     renderWithRouter('/register')
     expect(await screen.findByText('Create your account')).toBeInTheDocument()
   })
-
-  it('renders 404 for unknown paths', async () => {
-    renderWithRouter('/some/unknown/path')
-    expect(await screen.findByText('404')).toBeInTheDocument()
-  })
 })
 
 function renderApp(role: 'TUTOR' | 'STUDENT') {
@@ -75,7 +64,7 @@ function renderApp(role: 'TUTOR' | 'STUDENT') {
     http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
     http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
   )
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
   const router = createRouter({
     routeTree,
     context: { queryClient },

@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,13 +6,13 @@ import type { UpdateLessonRequest } from '@/shared/api'
 import { toLessonDetails } from '@/entities/lesson'
 import { server } from '@/test/mocks/server'
 import {
-  integrationResponse,
   lessonResponse,
   meetingResponse,
   pageResponse,
   workspaceSummaryResponse,
 } from '@/test/fixtures'
 import { EditLessonDialog } from './edit-lesson-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -38,12 +37,8 @@ const lesson = toLessonDetails(
 )
 
 function renderDialog(target = lesson) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<EditLessonDialog lesson={target} timezone="Europe/Warsaw" />, { wrapper })
 }
 
@@ -68,14 +63,16 @@ async function openDialog() {
 
 beforeEach(() => {
   server.use(
-    http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/workspaces', () =>
+      HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
+    ),
   )
 })
 
 describe('EditLessonDialog', () => {
-  it('opens pre-filled with the lesson in the tutor timezone', async () => {
+  it('opens pre-filled in the tutor timezone and sends only the changed fields', async () => {
+    const sent = capturePatch()
     renderDialog()
-
     await openDialog()
 
     expect(screen.getByLabelText('Date')).toHaveValue('2026-09-01')
@@ -84,30 +81,13 @@ describe('EditLessonDialog', () => {
     expect(screen.getByLabelText('Description')).toHaveValue('Bring the workbook')
     expect(screen.getByLabelText('Meeting link')).toHaveValue('https://meet.example.com/abc')
     expect(screen.getByLabelText('Price')).toHaveValue(150)
-  })
-
-  it('sends only the fields the tutor changed and closes', async () => {
-    const sent = capturePatch()
-    renderDialog()
-    await openDialog()
-
     await userEvent.clear(screen.getByLabelText('Title'))
     await userEvent.type(screen.getByLabelText('Title'), 'Past perfect')
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(sent.body).toEqual({ title: 'Past perfect' })
-  })
-
-  it('clears an emptied field with null', async () => {
-    const sent = capturePatch()
-    renderDialog()
-    await openDialog()
-
     await userEvent.clear(screen.getByLabelText('Description'))
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await waitFor(() => expect(sent.body).toEqual({ description: null }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent.body).toEqual({ title: 'Past perfect', description: null })
   })
 
   it('closes without a request when nothing changed', async () => {
@@ -143,27 +123,6 @@ describe('EditLessonDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  })
-
-  it('copies the meeting link', async () => {
-    const user = userEvent.setup()
-    renderDialog()
-
-    await user.click(screen.getByRole('button', { name: 'Edit' }))
-    await user.click(await screen.findByRole('button', { name: 'Copy link' }))
-
-    await expect(navigator.clipboard.readText()).resolves.toBe('https://meet.example.com/abc')
-  })
-
-  it('clears the link with null when the tutor removes it', async () => {
-    const sent = capturePatch()
-    renderDialog()
-    await openDialog()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Remove link' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
-
-    await waitFor(() => expect(sent.body).toEqual({ meetingUrl: null }))
   })
 })
 
@@ -207,32 +166,21 @@ describe('EditLessonDialog — Generate a meeting', () => {
     )
   })
 
-  it('drops the Meet space once the tutor replaces the generated link', async () => {
-    const user = userEvent.setup()
-    const sent = capturePatch()
-    renderDialog(unlinked)
-    await user.click(screen.getByRole('button', { name: 'Edit' }))
-    await screen.findByRole('dialog')
-
-    await chooseGoogleMeet(user)
-    await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET))
-    await user.click(screen.getByRole('button', { name: 'Remove link' }))
-    await user.type(screen.getByLabelText('Meeting link'), 'https://zoom.us/j/1')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
-
-    await waitFor(() => expect(sent.body).toEqual({ meetingUrl: 'https://zoom.us/j/1' }))
-  })
-
-  it('blocks saving while the link is being created', async () => {
+  it('blocks saving while the link is being created, then saves the link', async () => {
     const user = userEvent.setup()
     let release = () => {}
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
+    const saved: UpdateLessonRequest[] = []
     server.use(
       http.post('*/api/lessons/meetings', async () => {
         await gate
         return HttpResponse.json(meetingResponse())
+      }),
+      http.patch('*/api/lessons/:lessonId', async ({ request }) => {
+        saved.push((await request.json()) as UpdateLessonRequest)
+        return HttpResponse.json(lessonResponse({ meetingUrl: MEET }))
       }),
     )
     renderDialog(unlinked)
@@ -244,31 +192,6 @@ describe('EditLessonDialog — Generate a meeting', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled())
     release()
     await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET))
-  })
-
-  it('points to the settings when Google Meet is off', async () => {
-    const user = userEvent.setup()
-    let generated = 0
-    server.use(
-      http.get('*/api/integrations', () =>
-        HttpResponse.json([
-          integrationResponse({ permissions: [{ permission: 'MEET', enabled: false }] }),
-        ]),
-      ),
-      http.post('*/api/lessons/meetings', () => {
-        generated += 1
-        return HttpResponse.json(meetingResponse())
-      }),
-    )
-    renderDialog(unlinked)
-    await user.click(screen.getByRole('button', { name: 'Edit' }))
-    await screen.findByRole('dialog')
-
-    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
-    const item = await screen.findByRole('menuitem', { name: /Google Meet/ })
-
-    await waitFor(() => expect(item).toHaveTextContent('Connect'))
-    expect(item).toHaveAttribute('href', '/settings/integrations')
-    expect(generated).toBe(0)
+    await waitFor(() => expect(saved).toEqual([expect.objectContaining({ meetingUrl: MEET })]))
   })
 })

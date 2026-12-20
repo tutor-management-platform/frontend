@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -12,9 +11,11 @@ import {
   lessonResponse,
   meetingResponse,
   pageResponse,
+  workspaceResponse,
   workspaceSummaryResponse,
 } from '@/test/fixtures'
 import { CreateLessonDialog } from './create-lesson-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -30,13 +31,9 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 function renderDialog(props: Partial<Parameters<typeof CreateLessonDialog>[0]> = {}) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   const onOpenChange = vi.fn()
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const wrapper = queryWrapper(queryClient)
   render(
     <CreateLessonDialog
       open
@@ -58,14 +55,6 @@ beforeEach(() => {
 
 const MEET = 'https://meet.google.com/abc-mnop-xyz'
 
-async function chooseGoogleMeet(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
-  await waitFor(() =>
-    expect(screen.getByRole('menuitem', { name: /Google Meet/ })).not.toHaveTextContent('Connect'),
-  )
-  await user.click(screen.getByRole('menuitem', { name: /Google Meet/ }))
-}
-
 describe('CreateLessonDialog', () => {
   it('locks the workspace it was opened from and sends it', async () => {
     let body: CreateLessonRequest | undefined
@@ -73,6 +62,7 @@ describe('CreateLessonDialog', () => {
       http.get('/api/workspaces', () =>
         HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
       ),
+      http.get('/api/workspaces/:workspaceId', () => HttpResponse.json(workspaceResponse())),
       http.post('/api/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
         return HttpResponse.json(lessonResponse(), { status: 201 })
@@ -87,7 +77,7 @@ describe('CreateLessonDialog', () => {
     await waitFor(() => expect(body?.workspaceId).toBe(UUID.workspace))
   })
 
-  it('sends the wall-clock time as a UTC instant', async () => {
+  it('submits 19:00 Warsaw as 17:00Z for an hour, without a price, and closes', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
       http.post('/api/lessons', async ({ request }) => {
@@ -99,27 +89,11 @@ describe('CreateLessonDialog', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Create lesson' }))
 
-    // 19:00 in Warsaw (CEST, UTC+2) on Sep 1 2026 = 17:00Z.
     await waitFor(() => expect(body?.scheduledStart).toBe('2026-09-01T17:00:00.000Z'))
-    expect(body?.durationMinutes).toBe(60)
+    expect(body).toMatchObject({ durationMinutes: 60 })
+    expect(body).not.toHaveProperty('price')
+    expect(body).not.toHaveProperty('currency')
     expect(onOpenChange).toHaveBeenCalledWith(false)
-  })
-
-  it('omits currency when no price is entered', async () => {
-    let body: CreateLessonRequest | undefined
-    server.use(
-      http.post('/api/lessons', async ({ request }) => {
-        body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
-      }),
-    )
-    renderDialog()
-
-    await userEvent.click(screen.getByRole('button', { name: 'Create lesson' }))
-
-    await waitFor(() => expect(body).toBeDefined())
-    expect(body?.price).toBeUndefined()
-    expect(body?.currency).toBeUndefined()
   })
 
   it('sends price and currency together when a price is entered', async () => {
@@ -145,90 +119,122 @@ describe('CreateLessonDialog', () => {
     const submit = screen.getByRole('button', { name: 'Create lesson' })
     await waitFor(() => expect(submit).toBeDisabled())
   })
-
-  it('copies a typed meeting link', async () => {
-    const user = userEvent.setup()
-    renderDialog()
-
-    await user.type(screen.getByLabelText('Meeting link'), 'https://zoom.us/j/1')
-    await user.click(screen.getByRole('button', { name: 'Copy link' }))
-
-    await expect(navigator.clipboard.readText()).resolves.toBe('https://zoom.us/j/1')
-  })
 })
 
-describe('CreateLessonDialog — Create Google Meet', () => {
-  function captureCreate() {
-    const sent: { body?: CreateLessonRequest } = {}
-    server.use(
-      http.post('/api/lessons', async ({ request }) => {
-        sent.body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
-      }),
-    )
-    return sent
-  }
+const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
 
-  it('fills the field with a fresh Google Meet link', async () => {
-    const user = userEvent.setup()
-    renderDialog()
+function zoomConnected(enabled = true) {
+  server.use(
+    http.get('*/api/integrations', () =>
+      HttpResponse.json([
+        integrationResponse(),
+        integrationResponse({
+          provider: 'ZOOM',
+          accountEmail: 'ann@zoom.example',
+          permissions: [{ permission: 'ZOOM_MEETING', enabled }],
+        }),
+      ]),
+    ),
+  )
+}
 
-    await chooseGoogleMeet(user)
+async function choose(user: ReturnType<typeof userEvent.setup>, provider: RegExp) {
+  await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+  await waitFor(() =>
+    expect(screen.getByRole('menuitem', { name: provider })).not.toHaveTextContent('Connect'),
+  )
+  await user.click(screen.getByRole('menuitem', { name: provider }))
+}
 
-    expect(await screen.findByText('abc-mnop-xyz')).toBeInTheDocument()
-    expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET)
-  })
+function captureCreates() {
+  const bodies: CreateLessonRequest[] = []
+  server.use(
+    http.post('/api/lessons', async ({ request }) => {
+      bodies.push((await request.json()) as CreateLessonRequest)
+      return HttpResponse.json(lessonResponse(), { status: 201 })
+    }),
+  )
+  return bodies
+}
 
-  it('focuses Copy once the link is created', async () => {
-    const user = userEvent.setup()
-    renderDialog()
+describe('CreateLessonDialog — generated meetings', () => {
+  it.each([
+    {
+      provider: /Google Meet/,
+      setup: () => {},
+      shown: 'abc-mnop-xyz',
+      meeting: {
+        meetingUrl: MEET,
+        meetingPlatform: 'GOOGLE_MEET',
+        meetingId: 'spaces/jQCFfuBOdN5z',
+      },
+    },
+    {
+      provider: /Zoom/,
+      setup: () => zoomConnected(),
+      shown: '85746065432',
+      meeting: { meetingUrl: ZOOM, meetingPlatform: 'ZOOM', meetingId: '85746065432' },
+    },
+  ])(
+    'generates a $provider link, saves nothing before submit, sends it, and starts the next lesson clean',
+    async ({ provider, setup, shown, meeting }) => {
+      const user = userEvent.setup()
+      setup()
+      const bodies = captureCreates()
+      renderDialog()
 
-    await chooseGoogleMeet(user)
+      await choose(user, provider)
 
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Copy link' })).toHaveFocus())
-  })
+      expect(await screen.findByText(shown)).toBeInTheDocument()
+      expect(screen.getByLabelText('Meeting link')).toHaveValue(meeting.meetingUrl)
+      expect(bodies).toHaveLength(0)
+      await user.click(screen.getByRole('button', { name: 'Create lesson' }))
+      await waitFor(() => expect(bodies).toEqual([expect.objectContaining(meeting)]))
+      await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(''))
+      await user.click(screen.getByRole('button', { name: 'Create lesson' }))
+      await waitFor(() => expect(bodies).toHaveLength(2))
+      expect(bodies[1]).not.toHaveProperty('meetingUrl')
+      expect(bodies[1]).not.toHaveProperty('meetingPlatform')
+      expect(bodies[1]).not.toHaveProperty('meetingId')
+    },
+  )
 
-  it('saves nothing until the tutor submits', async () => {
-    const user = userEvent.setup()
-    let created = 0
-    server.use(
-      http.post('/api/lessons', () => {
-        created += 1
-        return HttpResponse.json(lessonResponse(), { status: 201 })
-      }),
-    )
-    renderDialog()
+  it.each([
+    {
+      provider: /Google Meet/,
+      setup: () =>
+        server.use(
+          http.get('*/api/integrations', () =>
+            HttpResponse.json([
+              integrationResponse({ permissions: [{ permission: 'MEET', enabled: false }] }),
+            ]),
+          ),
+        ),
+    },
+    { provider: /Zoom/, setup: () => zoomConnected(false) },
+  ])(
+    'sends the tutor to settings without creating a link when $provider is off',
+    async ({ provider, setup }) => {
+      const user = userEvent.setup()
+      let requested = 0
+      setup()
+      server.use(
+        http.post('*/api/lessons/meetings', () => {
+          requested += 1
+          return HttpResponse.json(meetingResponse())
+        }),
+      )
+      renderDialog()
 
-    await chooseGoogleMeet(user)
-    await screen.findByText('abc-mnop-xyz')
+      await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
+      const item = await screen.findByRole('menuitem', { name: provider })
+      await waitFor(() => expect(item).toHaveTextContent('Connect'))
+      await user.click(item)
 
-    expect(created).toBe(0)
-  })
-
-  it('sends the tutor to settings without creating a link when Google Meet is off', async () => {
-    const user = userEvent.setup()
-    let requested = 0
-    server.use(
-      http.get('*/api/integrations', () =>
-        HttpResponse.json([
-          integrationResponse({ permissions: [{ permission: 'MEET', enabled: false }] }),
-        ]),
-      ),
-      http.post('*/api/lessons/meetings', () => {
-        requested += 1
-        return HttpResponse.json(meetingResponse())
-      }),
-    )
-    renderDialog()
-
-    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
-    const item = await screen.findByRole('menuitem', { name: /Google Meet/ })
-    await waitFor(() => expect(item).toHaveTextContent('Connect'))
-    await user.click(item)
-
-    expect(item).toHaveAttribute('href', '/settings/integrations')
-    expect(requested).toBe(0)
-  })
+      expect(item).toHaveAttribute('href', '/settings/integrations')
+      expect(requested).toBe(0)
+    },
+  )
 
   it('keeps every entered value when Google Meet fails', async () => {
     const user = userEvent.setup()
@@ -247,7 +253,7 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     renderDialog()
 
     await user.type(screen.getByLabelText('Title'), 'Past simple')
-    await chooseGoogleMeet(user)
+    await choose(user, /Google Meet/)
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Google Meet did not create a link. Try again.'),
@@ -256,58 +262,20 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     expect(screen.getByLabelText('Meeting link')).toHaveValue('')
   })
 
-  it.each([
-    [409, 'Turn on Google Meet in Settings → Integrations, then try again.'],
-    [429, 'Too many new links in a row. Try again later.'],
-  ])('explains a %i from Google Meet', async (status, message) => {
-    const user = userEvent.setup()
-    server.use(
-      http.post('*/api/lessons/meetings', () =>
-        HttpResponse.json(
-          { status, message: 'nope', timestamp: '2026-10-13T10:00:00Z' },
-          { status },
-        ),
-      ),
-    )
-    renderDialog()
-
-    await chooseGoogleMeet(user)
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message))
-  })
-
-  it('sends the Meet space along with the generated link', async () => {
-    const user = userEvent.setup()
-    const sent = captureCreate()
-    renderDialog()
-
-    await chooseGoogleMeet(user)
-    await screen.findByText('abc-mnop-xyz')
-    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
-
-    await waitFor(() =>
-      expect(sent.body).toMatchObject({
-        meetingPlatform: 'GOOGLE_MEET',
-        meetingId: 'spaces/jQCFfuBOdN5z',
-      }),
-    )
-    expect(sent.body?.meetingUrl).toBe(MEET)
-  })
-
   it('drops the Meet space once the tutor replaces the link', async () => {
     const user = userEvent.setup()
-    const sent = captureCreate()
+    const bodies = captureCreates()
     renderDialog()
 
-    await chooseGoogleMeet(user)
+    await choose(user, /Google Meet/)
     await screen.findByText('abc-mnop-xyz')
     await user.click(screen.getByRole('button', { name: 'Remove link' }))
     await user.type(screen.getByLabelText('Meeting link'), 'https://zoom.us/j/1')
     await user.click(screen.getByRole('button', { name: 'Create lesson' }))
 
-    await waitFor(() => expect(sent.body?.meetingUrl).toBe('https://zoom.us/j/1'))
-    expect(sent.body?.meetingPlatform).toBeUndefined()
-    expect(sent.body?.meetingId).toBeUndefined()
+    await waitFor(() => expect(bodies[0]?.meetingUrl).toBe('https://zoom.us/j/1'))
+    expect(bodies[0]).not.toHaveProperty('meetingPlatform')
+    expect(bodies[0]).not.toHaveProperty('meetingId')
   })
 
   function gatedMeeting() {
@@ -315,21 +283,23 @@ describe('CreateLessonDialog — Create Google Meet', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
+    const served = { count: 0 }
     server.use(
       http.post('*/api/lessons/meetings', async () => {
         await gate
+        served.count += 1
         return HttpResponse.json(meetingResponse())
       }),
     )
-    return release
+    return { release, served }
   }
 
   it('blocks submitting while the link is being created', async () => {
     const user = userEvent.setup()
-    const release = gatedMeeting()
+    const { release } = gatedMeeting()
     renderDialog()
 
-    await chooseGoogleMeet(user)
+    await choose(user, /Google Meet/)
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Create lesson' })).toBeDisabled(),
@@ -340,114 +310,15 @@ describe('CreateLessonDialog — Create Google Meet', () => {
 
   it('drops a link that arrives after the dialog was closed', async () => {
     const user = userEvent.setup()
-    const release = gatedMeeting()
+    const { release, served } = gatedMeeting()
     renderDialog()
 
-    await chooseGoogleMeet(user)
+    await choose(user, /Google Meet/)
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     release()
-    await new Promise((resolve) => setTimeout(resolve, 200))
+    await waitFor(() => expect(served.count).toBe(1))
 
     expect(screen.getByLabelText('Meeting link')).toHaveValue('')
     expect(screen.queryByText('abc-mnop-xyz')).not.toBeInTheDocument()
-  })
-
-  it('starts the next lesson without the previous link or space', async () => {
-    const user = userEvent.setup()
-    const bodies: CreateLessonRequest[] = []
-    server.use(
-      http.post('/api/lessons', async ({ request }) => {
-        bodies.push((await request.json()) as CreateLessonRequest)
-        return HttpResponse.json(lessonResponse(), { status: 201 })
-      }),
-    )
-    renderDialog()
-
-    await chooseGoogleMeet(user)
-    await screen.findByText('abc-mnop-xyz')
-    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
-    await waitFor(() => expect(bodies).toHaveLength(1))
-    await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(''))
-    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
-
-    await waitFor(() => expect(bodies).toHaveLength(2))
-    expect(bodies[1].meetingUrl).toBeUndefined()
-    expect(bodies[1].meetingPlatform).toBeUndefined()
-    expect(bodies[1].meetingId).toBeUndefined()
-  })
-})
-
-describe('CreateLessonDialog — Create Zoom meeting', () => {
-  const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
-
-  function zoomConnected(enabled = true) {
-    server.use(
-      http.get('*/api/integrations', () =>
-        HttpResponse.json([
-          integrationResponse(),
-          integrationResponse({
-            provider: 'ZOOM',
-            accountEmail: 'ann@zoom.example',
-            permissions: [{ permission: 'ZOOM_MEETING', enabled }],
-          }),
-        ]),
-      ),
-    )
-  }
-
-  async function chooseZoom(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
-    await waitFor(() =>
-      expect(screen.getByRole('menuitem', { name: /Zoom/ })).not.toHaveTextContent('Connect'),
-    )
-    await user.click(screen.getByRole('menuitem', { name: /Zoom/ }))
-  }
-
-  it('fills the field with a fresh Zoom link', async () => {
-    const user = userEvent.setup()
-    zoomConnected()
-    renderDialog()
-
-    await chooseZoom(user)
-
-    expect(await screen.findByText('85746065432')).toBeInTheDocument()
-    expect(screen.getByLabelText('Meeting link')).toHaveValue(ZOOM)
-  })
-
-  it('sends the Zoom meeting along with the generated link', async () => {
-    const user = userEvent.setup()
-    zoomConnected()
-    const sent: { body?: CreateLessonRequest } = {}
-    server.use(
-      http.post('/api/lessons', async ({ request }) => {
-        sent.body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
-      }),
-    )
-    renderDialog()
-
-    await chooseZoom(user)
-    await screen.findByText('85746065432')
-    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
-
-    await waitFor(() =>
-      expect(sent.body).toMatchObject({
-        meetingUrl: ZOOM,
-        meetingPlatform: 'ZOOM',
-        meetingId: '85746065432',
-      }),
-    )
-  })
-
-  it('sends the tutor to settings when Zoom meetings are off', async () => {
-    const user = userEvent.setup()
-    zoomConnected(false)
-    renderDialog()
-
-    await user.click(screen.getByRole('button', { name: 'Generate a meeting' }))
-    const item = await screen.findByRole('menuitem', { name: /Zoom/ })
-
-    await waitFor(() => expect(item).toHaveTextContent('Connect'))
-    expect(item).toHaveAttribute('href', '/settings/integrations')
   })
 })

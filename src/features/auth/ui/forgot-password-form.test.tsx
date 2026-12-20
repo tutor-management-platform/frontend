@@ -1,11 +1,11 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { ForgotPasswordForm } from './forgot-password-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('@tanstack/react-router', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@tanstack/react-router')>()
@@ -20,12 +20,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 function renderForm(email?: string) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   return render(<ForgotPasswordForm email={email} />, { wrapper })
 }
 
@@ -75,10 +71,7 @@ describe('ForgotPasswordForm', () => {
 
   it('goes back to the form to try a different email', async () => {
     server.use(
-      http.post(
-        '*/api/auth/password-reset/request',
-        () => new HttpResponse(null, { status: 202 }),
-      ),
+      http.post('*/api/auth/password-reset/request', () => new HttpResponse(null, { status: 202 })),
     )
     renderForm()
     await userEvent.type(screen.getByLabelText('Email'), 'ann@example.com')

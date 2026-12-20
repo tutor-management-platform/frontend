@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,6 +6,7 @@ import { toast } from 'sonner'
 import { i18n } from '@/app/i18n'
 import { server } from '@/test/mocks/server'
 import { ResetPasswordForm } from './reset-password-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const navigateMock = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -23,12 +23,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 function renderForm() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   return render(<ResetPasswordForm token="reset-token" />, { wrapper })
 }
 
@@ -103,12 +99,8 @@ describe('ResetPasswordForm', () => {
     await fillIn('n3w-password')
     await userEvent.click(screen.getByRole('button', { name: 'Set new password' }))
 
-    await waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }),
-    )
-    expect(toast.success).toHaveBeenCalledWith(
-      'Password changed. Sign in with your new password.',
-    )
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }))
+    expect(toast.success).toHaveBeenCalledWith('Password changed. Sign in with your new password.')
     expect(body).toEqual({ token: 'reset-token', newPassword: 'n3w-password' })
   })
 

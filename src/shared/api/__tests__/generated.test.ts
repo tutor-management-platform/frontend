@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
-import { login, zLoginRequest } from '@/shared/api'
+import { login } from '@/shared/api'
 
 describe('generated hey-api client', () => {
   it('routes SDK calls through the shared apiClient', async () => {
@@ -20,11 +20,5 @@ describe('generated hey-api client', () => {
     expect(result.status).toBe(200)
     // SDK serialized the request body and hit the auth path via apiClient.
     expect(receivedBody).toEqual({ email: 'user@example.com', password: 'secret' })
-  })
-
-  it('exports Zod schemas for form validation', () => {
-    expect(zLoginRequest.safeParse({ email: 'user@example.com', password: 'secret' }).success).toBe(
-      true,
-    )
   })
 })

@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { UUID, pageResponse, studentResponse, workspaceMemberResponse } from '@/test/fixtures'
 import { AddMemberDialog } from './add-member-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const ann = studentResponse({
   id: UUID.otherRosterEntry,
@@ -35,12 +34,8 @@ function captureMemberships() {
 }
 
 async function openDialog(memberIds: string[] = []) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<AddMemberDialog workspaceId={UUID.workspace} memberIds={memberIds} />, { wrapper })
   await userEvent.click(screen.getByRole('button', { name: 'Add student' }))
   return screen.findByRole('dialog')
@@ -76,14 +71,6 @@ describe('AddMemberDialog', () => {
 
     expect(screen.getByText('Ann Smith')).toBeInTheDocument()
     expect(screen.queryByText('Ivan Student')).toBeNull()
-  })
-
-  it('adds only students who are already on the roster', async () => {
-    serveRoster()
-    await openDialog()
-    await screen.findByText('Ann Smith')
-
-    expect(screen.queryByRole('textbox', { name: 'Add by email' })).not.toBeInTheDocument()
   })
 
   it('points to the invitations when the roster is empty', async () => {

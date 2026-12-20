@@ -1,24 +1,21 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { toast } from 'sonner'
+import { queryKeys } from '@/shared/api'
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 
 import { server } from '@/test/mocks/server'
 import { materialResponse } from '@/test/fixtures'
 import { useUploadMaterial } from './mutations'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const UPLOAD_URL = 'https://storage.test/materials/tutor/present-perfect.pdf?signature=upload'
 
 function renderUploadHook() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
 
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
 
-  return renderHook(() => useUploadMaterial(), { wrapper: Wrapper })
+  return { queryClient, ...renderHook(() => useUploadMaterial(), { wrapper: Wrapper }) }
 }
 
 describe('useUploadMaterial', () => {
@@ -101,7 +98,8 @@ describe('useUploadMaterial', () => {
     expect(created?.mimeType).toBe('application/octet-stream')
   })
 
-  it('keeps the row unsent when the storage upload fails', async () => {
+  it('neither announces nor refreshes the library when the storage upload fails', async () => {
+    const success = vi.spyOn(toast, 'success').mockImplementation(() => 'id')
     server.use(
       http.post('*/api/materials', () =>
         HttpResponse.json(
@@ -119,7 +117,8 @@ describe('useUploadMaterial', () => {
       http.put(UPLOAD_URL, () => new HttpResponse(null, { status: 403 })),
     )
 
-    const { result } = renderUploadHook()
+    const { result, queryClient } = renderUploadHook()
+    queryClient.setQueryData(queryKeys.materials.all, [])
 
     await expect(
       result.current.mutateAsync({
@@ -129,5 +128,7 @@ describe('useUploadMaterial', () => {
     ).rejects.toThrow()
 
     await waitFor(() => expect(result.current.isError).toBe(true))
+    expect(success).not.toHaveBeenCalled()
+    expect(queryClient.getQueryState(queryKeys.materials.all)?.isInvalidated).toBe(false)
   })
 })

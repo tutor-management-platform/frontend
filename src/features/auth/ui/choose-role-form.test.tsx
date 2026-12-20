@@ -1,5 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,6 +6,7 @@ import { toast } from 'sonner'
 import { pendingInvitation } from '@/shared/lib'
 import { server } from '@/test/mocks/server'
 import { ChooseRoleForm } from './choose-role-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const navigateMock = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -35,12 +35,8 @@ function pendingSignup() {
 }
 
 function renderForm() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   return render(<ChooseRoleForm />, { wrapper })
 }
 
@@ -54,28 +50,7 @@ beforeEach(() => {
 })
 
 describe('ChooseRoleForm', () => {
-  it('shows the Google account being signed up', async () => {
-    server.use(pendingSignup())
-    renderForm()
-
-    expect(await screen.findByText('ada@gmail.com')).toBeInTheDocument()
-    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
-  })
-
-  it('offers both roles and keeps submit disabled until one is picked', async () => {
-    server.use(pendingSignup())
-    renderForm()
-    await screen.findByText('ada@gmail.com')
-
-    expect(screen.getByRole('radio', { name: /^tutor/i })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /^student/i })).toBeInTheDocument()
-    expect(submitButton()).toBeDisabled()
-
-    await userEvent.click(screen.getByRole('radio', { name: /^student/i }))
-    expect(submitButton()).toBeEnabled()
-  })
-
-  it('creates the account with the chosen role and opens the app', async () => {
+  it('shows the Google account, waits for a role, then creates the account and opens the app', async () => {
     let body: unknown
     server.use(
       pendingSignup(),
@@ -85,8 +60,11 @@ describe('ChooseRoleForm', () => {
       }),
     )
     renderForm()
-    await screen.findByText('ada@gmail.com')
 
+    expect(await screen.findByText('ada@gmail.com')).toBeInTheDocument()
+    expect(screen.getByText('Ada Lovelace')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /^tutor/i })).toBeInTheDocument()
+    expect(submitButton()).toBeDisabled()
     await userEvent.click(screen.getByRole('radio', { name: /^student/i }))
     await userEvent.click(submitButton())
 
@@ -115,14 +93,10 @@ describe('ChooseRoleForm', () => {
   })
 
   it('sends the visitor back to sign in when the Google sign-in expired', async () => {
-    server.use(
-      http.get('/api/auth/google/signup', () => new HttpResponse(null, { status: 401 })),
-    )
+    server.use(http.get('/api/auth/google/signup', () => new HttpResponse(null, { status: 401 })))
     renderForm()
 
-    await waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }),
-    )
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }))
     expect(toast.error).toHaveBeenCalledWith(EXPIRED)
   })
 
@@ -137,9 +111,7 @@ describe('ChooseRoleForm', () => {
     await userEvent.click(screen.getByRole('radio', { name: /^tutor/i }))
     await userEvent.click(submitButton())
 
-    await waitFor(() =>
-      expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }),
-    )
+    await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }))
     expect(toast.error).toHaveBeenCalledWith(EXPIRED)
   })
 

@@ -1,11 +1,11 @@
-import type { ComponentProps, ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import type { ComponentProps } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { RegisterForm } from './register-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const navigateMock = vi.hoisted(() => vi.fn())
 vi.mock('@tanstack/react-router', async (importOriginal) => {
@@ -22,12 +22,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 })
 
 function renderForm(props: ComponentProps<typeof RegisterForm> = {}) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   return render(<RegisterForm {...props} />, { wrapper })
 }
 
@@ -63,34 +59,24 @@ describe('RegisterForm', () => {
     expect(new URL(google.getAttribute('href') ?? '').searchParams.has('role')).toBe(false)
   })
 
-  it('binds labels and shows both role options', () => {
-    renderForm()
-    expect(screen.getByLabelText('Full name')).toBeInTheDocument()
-    expect(screen.getByLabelText('Email')).toBeInTheDocument()
-    expect(screen.getByLabelText('Password')).toBeInTheDocument()
-    expect(screen.getByLabelText('Confirm password')).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /^tutor/i })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /^student/i })).toBeInTheDocument()
-  })
-
-  it('keeps submit disabled until the form is valid', async () => {
+  it('enables Create account once the form is valid, registers and goes to /login', async () => {
+    let body: unknown
+    server.use(
+      http.post('*/api/auth/register', async ({ request }) => {
+        body = await request.json()
+        return new HttpResponse(null, { status: 201 })
+      }),
+    )
     renderForm()
     const submit = screen.getByRole('button', { name: /create account/i })
     expect(submit).toBeDisabled()
 
     await fillValidForm()
-
     await waitFor(() => expect(submit).toBeEnabled())
-  })
-
-  it('valid submit → register mutation → navigates to /login', async () => {
-    server.use(http.post('*/api/auth/register', () => new HttpResponse(null, { status: 201 })))
-    renderForm()
-    await fillValidForm()
-
-    await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+    await userEvent.click(submit)
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/login' }))
+    expect(body).toMatchObject({ fullName: 'Ann Tutor', email: 'ann@example.com', role: 'TUTOR' })
   })
 
   it('duplicate email (409) → error toast, stays on page', async () => {
@@ -104,9 +90,7 @@ describe('RegisterForm', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Email already registered'),
-    )
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Email already registered'))
     expect(navigateMock).not.toHaveBeenCalled()
   })
 })

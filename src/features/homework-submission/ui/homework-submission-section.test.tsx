@@ -1,23 +1,22 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { http, HttpResponse } from 'msw'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { http, HttpResponse, type RequestHandler } from 'msw'
 
 import { toHomework } from '@/entities/homework'
 import type { HomeworkSubmissionResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
-import {
-  UUID,
-  homeworkResponse,
-  submissionFileResponse,
-  submissionResponse,
-} from '@/test/fixtures'
+import { UUID, homeworkResponse, submissionFileResponse, submissionResponse } from '@/test/fixtures'
 import { HomeworkSubmissionSection } from './homework-submission-section'
+import { testQueryClient } from '@/test/query-client'
 
 const UPLOAD_URL = 'https://storage.test/submissions/answer.pdf?signature=upload'
 const homework = toHomework(homeworkResponse({ dueDate: '2099-01-01T00:00:00Z' }))
 
-function renderSection(initial: HomeworkSubmissionResponse | null = null) {
+function renderSection(
+  initial: HomeworkSubmissionResponse | null = null,
+  ...overrides: RequestHandler[]
+) {
   const state = {
     submission: initial,
     submitted: [] as unknown[],
@@ -45,7 +44,13 @@ function renderSection(initial: HomeworkSubmissionResponse | null = null) {
       if (body.kind === 'LINK') state.links.push(body)
       const attachment =
         body.kind === 'LINK'
-          ? submissionFileResponse({ kind: 'LINK', name: body.name ?? null, url: body.url, mimeType: null, fileSizeBytes: null })
+          ? submissionFileResponse({
+              kind: 'LINK',
+              name: body.name ?? null,
+              url: body.url,
+              mimeType: null,
+              fileSizeBytes: null,
+            })
           : submissionFileResponse({ name: 'answer.pdf' })
       state.submission = submissionResponse({
         ...state.submission,
@@ -70,10 +75,9 @@ function renderSection(initial: HomeworkSubmissionResponse | null = null) {
       return HttpResponse.json(state.submission)
     }),
   )
+  server.use(...overrides)
 
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   render(
     <QueryClientProvider client={queryClient}>
       <HomeworkSubmissionSection homework={homework} />
@@ -175,9 +179,12 @@ describe('HomeworkSubmissionSection', () => {
 
   it('keeps the answer and the form when handing in fails', async () => {
     const user = userEvent.setup()
-    renderSection()
-    server.use(
-      http.post('*/api/homeworks/:id/submission/submit', () => new HttpResponse(null, { status: 500 })),
+    renderSection(
+      null,
+      http.post(
+        '*/api/homeworks/:id/submission/submit',
+        () => new HttpResponse(null, { status: 500 }),
+      ),
     )
 
     await user.type(await screen.findByLabelText('Answer'), 'x = 4')
@@ -233,7 +240,9 @@ describe('HomeworkSubmissionSection', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Add link' }))
 
     expect(await screen.findByRole('button', { name: 'Remove My answer' })).toBeInTheDocument()
-    expect(state.links).toEqual([{ kind: 'LINK', url: 'https://docs.example.com/answer', name: 'My answer' }])
+    expect(state.links).toEqual([
+      { kind: 'LINK', url: 'https://docs.example.com/answer', name: 'My answer' },
+    ])
   })
 
   it('removes an attachment from the work in progress', async () => {
@@ -243,7 +252,9 @@ describe('HomeworkSubmissionSection', () => {
     await user.click(await screen.findByRole('button', { name: 'Remove my-answers.pdf' }))
 
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Remove my-answers.pdf' })).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole('button', { name: 'Remove my-answers.pdf' }),
+      ).not.toBeInTheDocument(),
     )
     expect(state.removed).toEqual([UUID.submissionFile])
   })
@@ -251,8 +262,8 @@ describe('HomeworkSubmissionSection', () => {
   it('offers a retry when the work does not load', async () => {
     const user = userEvent.setup()
     let fails = true
-    renderSection()
-    server.use(
+    renderSection(
+      null,
       http.get('*/api/homeworks/:id/submission', () =>
         fails ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(null),
       ),

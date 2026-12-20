@@ -1,16 +1,13 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { UUID, workspaceMemberResponse } from '@/test/fixtures'
 import { WorkspaceMembersPanel } from './workspace-members-panel'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 function renderPanel() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<WorkspaceMembersPanel workspaceId={UUID.workspace} />, { wrapper })
 }
 

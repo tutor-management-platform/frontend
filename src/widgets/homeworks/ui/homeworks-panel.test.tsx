@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -25,6 +25,7 @@ import {
   workspaceSummaryResponse,
 } from '@/test/fixtures'
 import { HomeworksPanel } from './homeworks-panel'
+import { testQueryClient } from '@/test/query-client'
 
 const TITLE = 'Grammar exercises'
 
@@ -37,7 +38,9 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
 
   server.use(
     http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
-    http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/workspaces', () =>
+      HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
+    ),
     http.get('*/api/homeworks', () => HttpResponse.json(pageResponse(state.homeworks))),
     http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])),
     http.get('*/api/homeworks/:id/submission', () => HttpResponse.json(state.submission)),
@@ -45,7 +48,7 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
       const body = (await request.json()) as UpdateHomeworkRequest
       state.patches.push(body)
       state.homeworks = state.homeworks.map((homework) =>
-        homework.id === params.id ? { ...homework, ...body } as HomeworkResponse : homework,
+        homework.id === params.id ? ({ ...homework, ...body } as HomeworkResponse) : homework,
       )
       return new HttpResponse(null, { status: 204 })
     }),
@@ -76,7 +79,7 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
     routeTree: rootRoute.addChildren([homeworksRoute]),
     history: createMemoryHistory({ initialEntries: ['/homeworks'] }),
   })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
 
   render(
     <QueryClientProvider client={queryClient}>
@@ -95,12 +98,11 @@ async function openers() {
 }
 
 describe('HomeworksPanel full-screen view', () => {
-  it('does not load workspaces until a homework is opened', async () => {
+  it('opens a homework from its row, loading workspaces only then, and Back returns to the list', async () => {
     const user = userEvent.setup()
     const requested: string[] = []
     server.events.on('request:start', ({ request }) => {
       const url = new URL(request.url)
-      // The create dialog asks for ACTIVE workspaces on its own; the view asks for all.
       if (url.pathname === '/api/workspaces' && !url.searchParams.has('status')) {
         requested.push(request.url)
       }
@@ -109,27 +111,20 @@ describe('HomeworksPanel full-screen view', () => {
 
     const { row } = await openers()
     expect(requested).toHaveLength(0)
-
     await user.click(row)
-    expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
-    expect(requested).toHaveLength(1)
-    server.events.removeAllListeners()
-  })
-
-  it('opens a homework from its table row with the whole description', async () => {
-    const user = userEvent.setup()
-    renderPanel()
-
-    await user.click((await openers()).row)
 
     const view = await screen.findByRole('dialog', { name: TITLE })
+    expect(await within(view).findByText('Math tutoring')).toBeInTheDocument()
+    expect(requested).toHaveLength(1)
     expect(within(view).getByText(/Exercises 1-5 on page 42\./)).toBeInTheDocument()
     expect(within(view).getByText(/Write the answers in the notebook\./)).toBeInTheDocument()
     expect(within(view).getByText('To do')).toBeInTheDocument()
-    expect(await within(view).findByText('Math tutoring')).toBeInTheDocument()
     expect(within(view).getByText('Created')).toBeInTheDocument()
     expect(within(view).getByText('Updated')).toBeInTheDocument()
     expect(within(view).getByRole('heading', { name: 'Attachments' })).toBeInTheDocument()
+    await user.click(within(view).getByRole('button', { name: 'Back' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.getAllByRole('button', { name: TITLE })).toHaveLength(2)
   })
 
   it('opens a homework from its card on a narrow screen', async () => {
@@ -153,17 +148,6 @@ describe('HomeworksPanel full-screen view', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(row).toHaveFocus())
-  })
-
-  it('closes on the back button and keeps the list', async () => {
-    const user = userEvent.setup()
-    renderPanel()
-
-    await user.click((await openers()).row)
-    await user.click(await screen.findByRole('button', { name: 'Back' }))
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getAllByRole('button', { name: TITLE })).toHaveLength(2)
   })
 
   it('closes on the browser back gesture', async () => {
@@ -194,10 +178,14 @@ describe('HomeworksPanel full-screen view', () => {
   })
 
   it('shows a student their progress instead of the homework status', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-11-01T12:00:00Z'))
     renderPanel({ role: 'STUDENT' })
 
     expect(await screen.findAllByText('Overdue')).not.toHaveLength(0)
-    expect(screen.queryByRole('group', { name: 'Filter homework by status' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('group', { name: 'Filter homework by status' }),
+    ).not.toBeInTheDocument()
   })
 
   it('shows the new values after an edit from the view', async () => {

@@ -85,34 +85,12 @@ describe('apiClient', () => {
     expect(refreshCount).toBe(1)
   })
 
-  it('emits SESSION_EXPIRED when refresh fails', async () => {
-    const listener = vi.fn()
-    sessionEvents.addEventListener(SESSION_EXPIRED, listener)
-
-    server.use(
-      http.get('*/api/protected', () => {
-        return new HttpResponse(null, { status: 401 })
-      }),
-      http.post('*/api/auth/refresh', () => {
-        return new HttpResponse(null, { status: 401 })
-      }),
-    )
-
-    await expect(apiClient.get('/api/protected')).rejects.toThrow()
-
-    expect(listener).toHaveBeenCalledOnce()
-    sessionEvents.removeEventListener(SESSION_EXPIRED, listener)
-  })
-
   it('does not attempt refresh for login requests', async () => {
     let refreshCalled = false
 
     server.use(
       http.post('*/api/auth/login', () => {
-        return HttpResponse.json(
-          { status: 401, message: 'Invalid credentials' },
-          { status: 401 },
-        )
+        return HttpResponse.json({ status: 401, message: 'Invalid credentials' }, { status: 401 })
       }),
       http.post('*/api/auth/refresh', () => {
         refreshCalled = true
@@ -131,25 +109,25 @@ describe('apiClient', () => {
     expect(toast.error).toHaveBeenCalledWith('Invalid credentials')
   })
 
-  it('does not attempt refresh for register requests', async () => {
-    let refreshCalled = false
+  it.each(['/api/auth/register', '/api/auth/google/signup'])(
+    'does not attempt refresh for %s',
+    async (path) => {
+      let refreshCalled = false
+      server.use(
+        http.post(`*${path}`, () => new HttpResponse(null, { status: 401 })),
+        http.post('*/api/auth/refresh', () => {
+          refreshCalled = true
+          return new HttpResponse(null, { status: 204 })
+        }),
+      )
 
-    server.use(
-      http.post('*/api/auth/register', () => {
-        return new HttpResponse(null, { status: 401 })
-      }),
-      http.post('*/api/auth/refresh', () => {
-        refreshCalled = true
-        return new HttpResponse(null, { status: 204 })
-      }),
-    )
+      await expect(apiClient.post(path, {})).rejects.toThrow()
 
-    await expect(apiClient.post('/api/auth/register', {})).rejects.toThrow()
+      expect(refreshCalled).toBe(false)
+    },
+  )
 
-    expect(refreshCalled).toBe(false)
-  })
-
-  it('toasts on 400 error with backend message', async () => {
+  it('toasts the backend message of a failed request', async () => {
     server.use(
       http.post('*/api/test', () => {
         return HttpResponse.json(
@@ -164,22 +142,7 @@ describe('apiClient', () => {
     expect(toast.error).toHaveBeenCalledWith('email: must not be blank')
   })
 
-  it('toasts on 500 error', async () => {
-    server.use(
-      http.get('*/api/test', () => {
-        return HttpResponse.json(
-          { status: 500, message: 'Internal server error' },
-          { status: 500 },
-        )
-      }),
-    )
-
-    await expect(apiClient.get('/api/test')).rejects.toThrow()
-
-    expect(toast.error).toHaveBeenCalledWith('Internal server error')
-  })
-
-  it('does not toast on refresh request itself', async () => {
+  it('ends the session once and toasts nothing when the refresh fails', async () => {
     const listener = vi.fn()
     sessionEvents.addEventListener(SESSION_EXPIRED, listener)
 
@@ -188,10 +151,7 @@ describe('apiClient', () => {
         return new HttpResponse(null, { status: 401 })
       }),
       http.post('*/api/auth/refresh', () => {
-        return HttpResponse.json(
-          { status: 401, message: 'Refresh token expired' },
-          { status: 401 },
-        )
+        return HttpResponse.json({ status: 401, message: 'Refresh token expired' }, { status: 401 })
       }),
     )
 

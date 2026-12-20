@@ -1,20 +1,17 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import { toast } from 'sonner'
 import type { ConsentResult } from '@/features/integration-access'
 import { IntegrationsSettingsPage } from './integrations-settings'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function renderIntegrations(consentResult: ConsentResult = {}) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
   const onReported = vi.fn()
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
   render(
     <IntegrationsSettingsPage consentResult={consentResult} onConsentResultReported={onReported} />,
     { wrapper: Wrapper },

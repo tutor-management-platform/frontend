@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -8,6 +6,7 @@ import { leaveFor } from '@/features/integration-access/model/navigation'
 import { integrationResponse } from '@/test/fixtures'
 import { server } from '@/test/mocks/server'
 import { IntegrationsPanel } from './integrations-panel'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -15,12 +14,8 @@ vi.mock('sonner', () => ({
 vi.mock('@/features/integration-access/model/navigation', () => ({ leaveFor: vi.fn() }))
 
 function renderPanel() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const queryClient = testQueryClient()
+  const Wrapper = queryWrapper(queryClient)
   return render(<IntegrationsPanel />, { wrapper: Wrapper })
 }
 
@@ -124,16 +119,15 @@ describe('IntegrationsPanel', () => {
 
     it('puts the switch back when turning Meet off fails', async () => {
       server.use(
-        http.delete(
-          '*/api/integrations/:provider/permissions/:permission',
-          () => new HttpResponse(null, { status: 500 }),
+        http.delete('*/api/integrations/:provider/permissions/:permission', () =>
+          HttpResponse.json({ message: 'Google is unavailable' }, { status: 502 }),
         ),
       )
       renderPanel()
 
       await userEvent.click(await screen.findByRole('switch', { name: 'Google Meet' }))
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalled())
+      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Google is unavailable'))
       expect(screen.getByRole('switch', { name: 'Google Meet' })).toBeChecked()
     })
   })

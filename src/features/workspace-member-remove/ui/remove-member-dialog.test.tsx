@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,14 +5,11 @@ import { toWorkspaceMember } from '@/entities/workspace'
 import { server } from '@/test/mocks/server'
 import { UUID, workspaceMemberResponse } from '@/test/fixtures'
 import { RemoveMemberDialog } from './remove-member-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 function renderDialog() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(
     <RemoveMemberDialog
       workspaceId={UUID.workspace}

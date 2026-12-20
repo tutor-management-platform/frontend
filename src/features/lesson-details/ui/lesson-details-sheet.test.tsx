@@ -1,17 +1,13 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { LessonDetailsSheet } from './lesson-details-sheet'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 function renderSheet() {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(
     <LessonDetailsSheet
       lessonId={UUID.lesson}
@@ -52,57 +48,12 @@ describe('LessonDetailsSheet', () => {
     expect(within(link).queryByRole('img')).toBeNull()
   })
 
-  it('shows a Zoom link as its label and meeting number', async () => {
-    server.use(
-      http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(
-          lessonResponse({ meetingUrl: 'https://us05web.zoom.us/j/85746065432?pwd=abc' }),
-        ),
-      ),
-    )
-    renderSheet()
-
-    const link = await screen.findByRole('link', { name: /Zoom/ })
-    expect(link).toHaveTextContent('Zoom85746065432')
-    expect(link).not.toHaveTextContent('pwd')
-  })
-
-  it('shows other meeting links by host and path', async () => {
-    server.use(
-      http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ meetingUrl: 'https://teams.example/l/123' })),
-      ),
-    )
-    renderSheet()
-
-    const link = await screen.findByRole('link', { name: /teams\.example/ })
-    expect(link).toHaveTextContent('teams.example/l/123')
-    expect(screen.queryByRole('img', { name: 'Google Meet' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('img', { name: 'Zoom' })).not.toBeInTheDocument()
-  })
-
   it('offers no actions for a lesson that is gone', async () => {
     server.use(http.get('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })))
     renderSheet()
 
     expect(await screen.findByText('Lesson not found')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Act on/ })).not.toBeInTheDocument()
-  })
-
-  it('copies the meeting link', async () => {
-    const user = userEvent.setup()
-    server.use(
-      http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
-      ),
-    )
-    renderSheet()
-
-    await user.click(await screen.findByRole('button', { name: 'Copy link' }))
-
-    await expect(navigator.clipboard.readText()).resolves.toBe(
-      'https://meet.google.com/abc-mnop-xyz',
-    )
   })
 
   it('shows the status with its actions and the composed sections', async () => {

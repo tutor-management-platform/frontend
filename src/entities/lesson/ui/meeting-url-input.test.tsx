@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toast } from 'sonner'
 import { MeetingUrlInput } from './meeting-url-input'
@@ -34,26 +34,17 @@ describe('MeetingUrlInput', () => {
     expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument()
   })
 
-  it('copies the link and confirms with a check mark', async () => {
-    const user = userEvent.setup()
+  it('copies the link and confirms with a check mark for a moment', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<Harness initial={MEET} />)
 
     await user.click(screen.getByRole('button', { name: 'Copy link' }))
 
     await expect(navigator.clipboard.readText()).resolves.toBe(MEET)
     expect(screen.getByRole('button', { name: 'Link copied' })).toBeInTheDocument()
-  })
-
-  it('reverts the confirmation to Copy link after a moment', async () => {
-    const user = userEvent.setup()
-    render(<Harness initial={MEET} />)
-
-    await user.click(screen.getByRole('button', { name: 'Copy link' }))
-    expect(screen.getByRole('button', { name: 'Link copied' })).toBeInTheDocument()
-
-    expect(
-      await screen.findByRole('button', { name: 'Copy link' }, { timeout: 3000 }),
-    ).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(1500))
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
   })
 
   it('tells the tutor when the clipboard refuses', async () => {

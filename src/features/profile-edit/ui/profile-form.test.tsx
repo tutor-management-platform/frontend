@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -10,6 +8,7 @@ import { queryKeys, type UserUpdateRequest } from '@/shared/api'
 import { userResponse } from '@/test/fixtures'
 import { server } from '@/test/mocks/server'
 import { ProfileForm } from './profile-form'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
@@ -18,12 +17,8 @@ vi.mock('sonner', () => ({
 const user = userResponse({ locale: 'en', timezone: 'Europe/Warsaw' })
 
 function renderForm(profile = user) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const queryClient = testQueryClient()
+  const Wrapper = queryWrapper(queryClient)
   render(<ProfileForm user={toUser(profile)} />, { wrapper: Wrapper })
   return { queryClient }
 }
@@ -58,8 +53,10 @@ afterEach(async () => {
 })
 
 describe('ProfileForm', () => {
-  it('fills in the profile and keeps the email read-only', () => {
-    renderForm()
+  it('shows the profile, enables Save only after a change, and updates the session', async () => {
+    const sent = acceptUpdates()
+    const { queryClient } = renderForm()
+    const userEvents = userEvent.setup()
 
     expect(screen.getByLabelText('Full name')).toHaveValue('John Doe')
     expect(screen.getByLabelText('Email')).toHaveValue('ann@example.com')
@@ -67,19 +64,7 @@ describe('ProfileForm', () => {
     expect(screen.getByLabelText('Phone')).toHaveValue('+1234567890')
     expect(screen.getByLabelText('About you')).toHaveValue('Experienced tutor')
     expect(screen.getByLabelText('Time zone')).toHaveValue('Europe/Warsaw')
-  })
-
-  it('saves nothing until something changes', () => {
-    renderForm()
-
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-  })
-
-  it('saves the changes and updates the session', async () => {
-    const sent = acceptUpdates()
-    const { queryClient } = renderForm()
-    const userEvents = userEvent.setup()
-
     const name = screen.getByLabelText('Full name')
     await userEvents.clear(name)
     await userEvents.type(name, 'Ada King')

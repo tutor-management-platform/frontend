@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,15 +5,12 @@ import { toLessonDetails } from '@/entities/lesson'
 import { server } from '@/test/mocks/server'
 import { lessonResponse } from '@/test/fixtures'
 import { DeleteLessonDialog } from './delete-lesson-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 function renderDialog(title: string | null = 'Past simple') {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   const onDeleted = vi.fn()
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const wrapper = queryWrapper(queryClient)
   render(
     <DeleteLessonDialog
       lesson={toLessonDetails(lessonResponse({ title }))}
@@ -70,20 +65,22 @@ describe('DeleteLessonDialog', () => {
   })
 
   it('keeps the confirmation open when the delete fails', async () => {
-    server.use(http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 500 })))
+    server.use(
+      http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 500 })),
+    )
     const { onDeleted } = renderDialog()
 
     await confirmDelete()
 
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Delete lesson' })).toBeEnabled(),
-    )
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Delete lesson' })).toBeEnabled())
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     expect(onDeleted).not.toHaveBeenCalled()
   })
 
   it('closes the confirmation for a lesson that is already gone', async () => {
-    server.use(http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })))
+    server.use(
+      http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })),
+    )
     const { onDeleted } = renderDialog()
 
     await confirmDelete()
