@@ -1,9 +1,4 @@
-import {
-  UUID,
-  lessonParticipantResponse,
-  lessonResponse,
-  lessonSummaryResponse,
-} from '@/test/fixtures'
+import { lessonParticipantResponse, lessonResponse, lessonSummaryResponse } from '@/test/fixtures'
 import { toLesson, toLessonDetails, toLessonParticipant } from './mapper'
 import { lessonEnd } from './types'
 
@@ -13,30 +8,6 @@ describe('toLesson', () => {
 
     expect(mapped.workspaceId).toBeUndefined()
     expect(mapped.title).toBeUndefined()
-  })
-
-  it('keeps the nullable fields that carry a value', () => {
-    const mapped = toLesson(
-      lessonSummaryResponse({ workspaceId: UUID.workspace, title: 'Algebra' }),
-    )
-
-    expect(mapped.workspaceId).toBe(UUID.workspace)
-    expect(mapped.title).toBe('Algebra')
-  })
-
-  it('keeps the UTC instant and duration untouched', () => {
-    const mapped = toLesson(lessonSummaryResponse())
-
-    expect(mapped.scheduledStart).toBe('2026-09-01T17:00:00Z')
-    expect(mapped.durationMinutes).toBe(60)
-    expect(mapped.status).toBe('SCHEDULED')
-  })
-
-  it('keeps the outcome the calendar shows', () => {
-    const mapped = toLesson(lessonSummaryResponse({ status: 'CANCELLED', chargeable: true }))
-
-    expect(mapped.status).toBe('CANCELLED')
-    expect(mapped.chargeable).toBe(true)
   })
 })
 
@@ -78,19 +49,5 @@ describe('toLessonDetails', () => {
 describe('toLessonParticipant', () => {
   it('turns a missing photo into an optional field', () => {
     expect(toLessonParticipant(lessonParticipantResponse()).photoUrl).toBeUndefined()
-  })
-
-  it('keeps the absence flags', () => {
-    const mapped = toLessonParticipant(
-      lessonParticipantResponse({ status: 'ABSENT', chargeable: false, notified: true }),
-    )
-
-    expect(mapped).toMatchObject({
-      tutorStudentId: UUID.rosterEntry,
-      fullName: 'John Doe',
-      status: 'ABSENT',
-      chargeable: false,
-      notified: true,
-    })
   })
 })

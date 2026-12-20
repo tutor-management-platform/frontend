@@ -28,10 +28,13 @@ import {
   WorkspaceLoadError,
   WorkspaceNotFound,
 } from './index'
+import { testQueryClient } from '@/test/query-client'
 
 // The API takes a number (or a decimal string) on the way in but always answers
 // with a decimal string, so the fake backend normalises what it stores.
-function toWirePrice(value: UpdateWorkspaceRequest['lessonPrice']): WorkspaceResponse['lessonPrice'] {
+function toWirePrice(
+  value: UpdateWorkspaceRequest['lessonPrice'],
+): WorkspaceResponse['lessonPrice'] {
   return value == null ? null : String(value)
 }
 
@@ -77,7 +80,7 @@ function renderDetail(
     ),
   )
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
   const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
     component: Outlet,
   })
@@ -118,18 +121,28 @@ function renderDetail(
 }
 
 describe('WorkspaceDetailPage', () => {
-  it('renders name, status, formatted price and dates', async () => {
+  it('opens on the overview, and the Materials and Homework tabs swap the panel', async () => {
+    const user = userEvent.setup()
     renderDetail()
+
     expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('Active')).toBeInTheDocument()
     expect(screen.getByText('€25.50')).toBeInTheDocument()
     expect(screen.getByText('Jul 1, 2026')).toBeInTheDocument()
     expect(screen.getByText('Jul 2, 2026')).toBeInTheDocument()
+    expect(screen.queryByText('Present perfect')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Materials' }))
+    expect(await screen.findByText('Present perfect')).toBeInTheDocument()
+    expect(screen.getByText('1 material attached')).toBeInTheDocument()
+    expect(screen.queryByText('€25.50')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'Homework' }))
+    expect(await screen.findByText('No homework yet')).toBeInTheDocument()
   })
 
-  it('edits the workspace and shows the updated data', async () => {
+  it('renames the workspace, keeps a currency outside the offered list, and shows the new name', async () => {
     const user = userEvent.setup()
-    const { patches } = renderDetail()
+    const { patches } = renderDetail(undefined, { currency: 'CAD' })
     await screen.findByText('Math tutoring')
 
     await user.click(screen.getByRole('button', { name: 'Edit' }))
@@ -139,7 +152,7 @@ describe('WorkspaceDetailPage', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
     await waitFor(() => expect(patches).toHaveLength(1))
-    expect(patches[0]).toMatchObject({ name: 'Math advanced' })
+    expect(patches[0]).toMatchObject({ name: 'Math advanced', currency: 'CAD' })
     expect(await screen.findByText('Math advanced')).toBeInTheDocument()
   })
 
@@ -181,37 +194,6 @@ describe('WorkspaceDetailPage', () => {
     expect(screen.queryByRole('button', { name: 'Schedule lesson' })).toBeNull()
   })
 
-  it('opens on the overview tab and keeps the other panels closed', async () => {
-    renderDetail()
-    await screen.findByText('Math tutoring')
-
-    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('€25.50')).toBeInTheDocument()
-    expect(screen.queryByText('Present perfect')).not.toBeInTheDocument()
-  })
-
-  it('shows the workspace materials on the materials tab', async () => {
-    const user = userEvent.setup()
-    renderDetail()
-    await screen.findByText('Math tutoring')
-
-    await user.click(screen.getByRole('tab', { name: 'Materials' }))
-
-    expect(await screen.findByText('Present perfect')).toBeInTheDocument()
-    expect(screen.getByText('1 material attached')).toBeInTheDocument()
-    expect(screen.queryByText('€25.50')).not.toBeInTheDocument()
-  })
-
-  it('keeps homework on its own tab', async () => {
-    const user = userEvent.setup()
-    renderDetail()
-    await screen.findByText('Math tutoring')
-
-    await user.click(screen.getByRole('tab', { name: 'Homework' }))
-
-    expect(await screen.findByText('No homework yet')).toBeInTheDocument()
-  })
-
   it('shows the not-found page for an unknown id', async () => {
     renderDetail('/workspaces/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb')
     expect(await screen.findByText('Workspace not found')).toBeInTheDocument()
@@ -222,20 +204,5 @@ describe('WorkspaceDetailPage', () => {
     renderDetail(undefined, {}, { serverError: true })
     expect(await screen.findByText('Could not load workspaces.')).toBeInTheDocument()
     expect(screen.queryByText('Workspace not found')).not.toBeInTheDocument()
-  })
-
-  it('preserves a currency that is not in the offered list when another field is edited', async () => {
-    const user = userEvent.setup()
-    const { patches } = renderDetail(undefined, { currency: 'CAD' })
-    await screen.findByText('Math tutoring')
-
-    await user.click(screen.getByRole('button', { name: 'Edit' }))
-    const nameInput = await screen.findByLabelText('Name')
-    await user.clear(nameInput)
-    await user.type(nameInput, 'Renamed')
-    await user.click(screen.getByRole('button', { name: 'Save changes' }))
-
-    await waitFor(() => expect(patches).toHaveLength(1))
-    expect(patches[0]).toMatchObject({ currency: 'CAD' })
   })
 })

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -14,6 +14,7 @@ import { z } from 'zod'
 import { server } from '@/test/mocks/server'
 import { pageResponse, UUID, workspaceResponse, workspaceSummaryResponse } from '@/test/fixtures'
 import { WorkspacesPage } from './index'
+import { testQueryClient } from '@/test/query-client'
 
 const summaries = [
   workspaceSummaryResponse(),
@@ -77,7 +78,7 @@ function renderWorkspaces() {
     routeTree,
     history: createMemoryHistory({ initialEntries: ['/workspaces'] }),
   })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
 
   render(
     <QueryClientProvider client={queryClient}>

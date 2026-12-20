@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -7,14 +5,11 @@ import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { invitationResponse } from '@/test/fixtures'
 import { InviteStudentDialog } from './invite-student-dialog'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 async function openDialog() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<InviteStudentDialog />, { wrapper })
   await userEvent.click(screen.getByRole('button', { name: 'Invite student' }))
   return screen.findByRole('dialog')

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -180,6 +180,33 @@ describe('SchedulePage', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(within(sheet).getByText('€25.50')).toBeInTheDocument()
     expect(urls).toHaveLength(1)
+  })
+
+  it('creates a lesson from an empty slot of the day in the tutor time zone', async () => {
+    const created: unknown[] = []
+    mockBackend({ timezone: 'Europe/Warsaw' })
+    server.use(
+      http.post('/api/lessons', async ({ request }) => {
+        created.push(await request.json())
+        return HttpResponse.json(lessonResponse(), { status: 201 })
+      }),
+    )
+    renderSchedule('/schedule?view=day&date=2026-09-15')
+
+    const slots = await screen.findAllByRole('button', { name: 'Add lesson' })
+    fireEvent.click(slots[0])
+    await userEvent.type(await screen.findByLabelText('Title'), 'Past simple')
+    await userEvent.click(screen.getByRole('button', { name: 'Create' }))
+
+    await waitFor(() =>
+      expect(created).toEqual([
+        expect.objectContaining({
+          title: 'Past simple',
+          scheduledStart: '2026-09-15T10:00:00.000Z',
+          durationMinutes: 60,
+        }),
+      ]),
+    )
   })
 
   it('shows a not-found state for a lesson that does not exist', async () => {

@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -8,8 +6,10 @@ import type { LessonResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import { UUID, lessonResponse } from '@/test/fixtures'
 import { LessonStatusMenu } from './lesson-status-menu'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const UPCOMING = '2999-09-01T17:00:00Z'
+const PAST = '2000-09-01T17:00:00Z'
 
 // The menu gets its lesson from the query, as in the calendar, so a change
 // shows up once the API answers and the lesson is fetched again.
@@ -30,12 +30,8 @@ function renderMenu(overrides: Partial<LessonResponse> = {}) {
       return HttpResponse.json(stored)
     }),
   )
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<Host />, { wrapper })
   return bodies
 }
@@ -132,7 +128,7 @@ describe('LessonStatusMenu', () => {
   })
 
   it('offers no way back to scheduled once the lesson is over', async () => {
-    renderMenu({ status: 'COMPLETED', chargeable: true })
+    renderMenu({ status: 'COMPLETED', chargeable: true, scheduledStart: PAST })
 
     await openMenu('Completed')
 

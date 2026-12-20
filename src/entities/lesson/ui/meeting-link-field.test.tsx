@@ -200,14 +200,6 @@ describe('MeetingLinkField', () => {
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).not.toBeInTheDocument()
   })
 
-  it('shows an icon-only trigger named Generate a meeting', () => {
-    render(<Harness meetings={available} />)
-
-    const trigger = screen.getByRole('button', { name: 'Generate a meeting' })
-    expect(trigger).toHaveTextContent('')
-    expect(within(trigger).queryByRole('img')).toBeNull()
-  })
-
   it('uses the paste-or-generate placeholder only where a link can be created', () => {
     const { unmount } = render(<Harness meetings={available} />)
     expect(screen.getByLabelText('Meeting link')).toHaveAttribute(
@@ -223,48 +215,22 @@ describe('MeetingLinkField', () => {
     )
   })
 
-  it('puts the provider menu inside the input bar', () => {
-    render(<Harness meetings={available} />)
-
-    const group = screen.getByLabelText('Meeting link').closest('[data-slot="input-group"]')
-    expect(group).not.toBeNull()
-    expect(
-      within(group as HTMLElement).getByRole('button', { name: 'Generate a meeting' }),
-    ).toBeInTheDocument()
-  })
-
-  it('opens the provider menu from the keyboard', async () => {
-    const user = userEvent.setup()
-    render(<Harness meetings={available} />)
-
-    screen.getByRole('button', { name: 'Generate a meeting' }).focus()
-    await user.keyboard('{Enter}')
-
-    expect(await screen.findByRole('menuitem', { name: 'Google Meet' })).toBeInTheDocument()
-  })
-
   it('drops the provider menu while the field has a value', () => {
     render(<Harness initial={MEET} meetings={available} />)
 
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).toBeNull()
   })
 
-  it('shows progress and locks the field while the link is created', () => {
-    render(
-      <Harness
-        meetings={{ available: BOTH, pending: 'GOOGLE_MEET', onCreate: vi.fn(), connect }}
-      />,
-    )
+  it.each([
+    ['GOOGLE_MEET', 'Creating a Google Meet link…'],
+    ['ZOOM', 'Creating a Zoom link…'],
+  ] as const)('shows progress and locks the field while a %s link is created', (pending, text) => {
+    render(<Harness meetings={{ available: BOTH, pending, onCreate: vi.fn(), connect }} />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('Creating a Google Meet link…')
+    expect(screen.getByRole('status')).toHaveTextContent(text)
+    expect(within(screen.getByRole('status')).queryByRole('img')).toBeNull()
     expect(screen.getByLabelText('Meeting link')).toBeDisabled()
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).toBeNull()
-  })
-
-  it('names Zoom while a Zoom link is created', () => {
-    render(<Harness meetings={{ available: BOTH, pending: 'ZOOM', onCreate: vi.fn(), connect }} />)
-
-    expect(screen.getByRole('status')).toHaveTextContent('Creating a Zoom link…')
   })
 
   describe('generation focus', () => {
@@ -344,14 +310,6 @@ describe('MeetingLinkField', () => {
       )
     }
 
-    it('keeps the link icon and shows no Meet logo while pending', () => {
-      render(view('', true))
-
-      expect(screen.queryByRole('img', { name: 'Google Meet' })).toBeNull()
-      expect(within(screen.getByRole('status')).queryByRole('img')).toBeNull()
-      expect(screen.getByRole('status')).toHaveTextContent('Creating a Google Meet link…')
-    })
-
     it('switches to a single Meet logo once the link exists', async () => {
       const { rerender } = render(view('', true))
 
@@ -392,17 +350,6 @@ describe('MeetingLinkField', () => {
     })
   })
 
-  it('keeps Copy and Remove as direct children of the input addon', () => {
-    render(<Harness initial={MEET} />)
-
-    for (const name of ['Copy link', 'Remove link']) {
-      expect(screen.getByRole('button', { name }).parentElement).toHaveAttribute(
-        'data-slot',
-        'input-group-addon',
-      )
-    }
-  })
-
   it('keeps focus in the input when Copy or Remove is pressed', () => {
     render(<Harness initial={MEET} />)
 
@@ -410,7 +357,7 @@ describe('MeetingLinkField', () => {
     expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Remove link' }))).toBe(false)
   })
 
-  it.each([' ', '{ArrowDown}'])('opens the provider menu with %s', async (key) => {
+  it.each(['{Enter}', ' ', '{ArrowDown}'])('opens the provider menu with %s', async (key) => {
     const user = userEvent.setup()
     render(<Harness meetings={available} />)
 

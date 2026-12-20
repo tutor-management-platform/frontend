@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -8,16 +6,14 @@ import type { LessonResponse } from '@/shared/api'
 import { server } from '@/test/mocks/server'
 import { lessonResponse } from '@/test/fixtures'
 import { LessonStatusActions } from './lesson-status-actions'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const UPCOMING = '2999-09-01T17:00:00Z'
+const PAST = '2000-09-01T17:00:00Z'
 
 function renderActions(overrides: Partial<LessonResponse> = {}) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(
     <LessonStatusActions
       lesson={toLessonDetails(lessonResponse({ title: 'Past simple', ...overrides }))}
@@ -93,7 +89,7 @@ describe('LessonStatusActions', () => {
   })
 
   it('offers no undo for a lesson the clock completed', () => {
-    renderActions({ status: 'COMPLETED', chargeable: true })
+    renderActions({ status: 'COMPLETED', chargeable: true, scheduledStart: PAST })
 
     expect(screen.queryByRole('button', { name: 'Undo completion' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Mark as completed' })).toBeNull()

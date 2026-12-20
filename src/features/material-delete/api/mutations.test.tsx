@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
@@ -7,19 +5,16 @@ import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { UUID } from '@/test/fixtures'
 import { useDeleteMaterial } from './mutations'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function renderDeleteHook() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
 
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
 
   return renderHook(() => useDeleteMaterial(), { wrapper: Wrapper })
 }
@@ -30,9 +25,7 @@ beforeEach(() => {
 
 describe('useDeleteMaterial', () => {
   it('confirms the removal once the row is gone', async () => {
-    server.use(
-      http.delete('*/api/materials/:id', () => new HttpResponse(null, { status: 204 })),
-    )
+    server.use(http.delete('*/api/materials/:id', () => new HttpResponse(null, { status: 204 })))
 
     const { result } = renderDeleteHook()
     await result.current.mutateAsync(UUID.material)

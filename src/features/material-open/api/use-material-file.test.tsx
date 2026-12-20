@@ -35,7 +35,7 @@ afterEach(() => {
 })
 
 describe('useMaterialFile.open', () => {
-  it('shows the file in a tab opened straight from the click', async () => {
+  it('shows the file in its real MIME type in a tab opened straight from the click', async () => {
     server.use(
       http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
       http.get(SIGNED_URL, () => HttpResponse.text('%PDF%')),
@@ -48,18 +48,6 @@ describe('useMaterialFile.open', () => {
     expect(window.open).toHaveBeenCalledWith('', '_blank')
     expect(tab.location.href).toBe(OBJECT_URL)
     expect(tab.close).not.toHaveBeenCalled()
-  })
-
-  it('re-wraps the bytes in the real MIME type so the tab renders them', async () => {
-    server.use(
-      http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
-      http.get(SIGNED_URL, () => HttpResponse.text('%PDF%')),
-    )
-    stubTab()
-
-    const { result } = renderHook(() => useMaterialFile())
-    await act(() => result.current.open(material))
-
     const blob = vi.mocked(URL.createObjectURL).mock.calls[0]?.[0] as Blob
     expect(blob.type).toBe('application/pdf')
   })
@@ -78,18 +66,31 @@ describe('useMaterialFile.open', () => {
   })
 
   it('reports the file as busy only while it is being fetched', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     server.use(
       http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
-      http.get(SIGNED_URL, () => HttpResponse.text('%PDF%')),
+      http.get(SIGNED_URL, async () => {
+        await gate
+        return HttpResponse.text('%PDF%')
+      }),
     )
     stubTab()
 
     const { result } = renderHook(() => useMaterialFile())
     expect(result.current.pendingId).toBeUndefined()
 
-    await act(() => result.current.open(material))
+    let opened: Promise<void> = Promise.resolve()
+    act(() => {
+      opened = result.current.open(material)
+    })
+    await waitFor(() => expect(result.current.pendingId).toBe(material.id))
+    release()
+    await act(() => opened)
 
-    await waitFor(() => expect(result.current.pendingId).toBeUndefined())
+    expect(result.current.pendingId).toBeUndefined()
   })
 })
 
@@ -98,12 +99,12 @@ describe('useMaterialFile.download', () => {
     server.use(
       http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
     )
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(this.href).toBe(SIGNED_URL)
-        expect(this.rel).toBe('noopener')
-      })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.href).toBe(SIGNED_URL)
+      expect(this.rel).toBe('noopener')
+    })
 
     const { result } = renderHook(() => useMaterialFile())
     await act(() => result.current.download(material))

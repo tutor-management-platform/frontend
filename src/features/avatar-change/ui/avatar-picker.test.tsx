@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
@@ -9,20 +7,17 @@ import { queryKeys } from '@/shared/api'
 import { userResponse } from '@/test/fixtures'
 import { server } from '@/test/mocks/server'
 import { AvatarPicker } from './avatar-picker'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function renderPicker(photoUrl: string | null = null) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   const user = toUser(userResponse({ photoUrl }))
   queryClient.setQueryData(queryKeys.session, user)
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
   render(<AvatarPicker user={user} />, { wrapper: Wrapper })
   return { queryClient }
 }
@@ -88,7 +83,10 @@ describe('AvatarPicker', () => {
   it('turns away a photo over 5 MB', async () => {
     renderPicker()
 
-    await userEvent.upload(screen.getByLabelText('Upload photo'), photo('image/png', 5 * 1024 * 1024 + 1))
+    await userEvent.upload(
+      screen.getByLabelText('Upload photo'),
+      photo('image/png', 5 * 1024 * 1024 + 1),
+    )
 
     expect(screen.getByText('The photo must be 5 MB or smaller.')).toBeInTheDocument()
   })

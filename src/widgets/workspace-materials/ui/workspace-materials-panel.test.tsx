@@ -14,6 +14,7 @@ import {
 } from '@/test/fixtures'
 import type { WorkspaceMaterialResponse } from '@/shared/api'
 import { WorkspaceMaterialsPanel } from './workspace-materials-panel'
+import { queryWrapper } from '@/test/query-client'
 
 function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
   const state = { attached: [...attached] }
@@ -48,9 +49,7 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
 
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
 
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
 
   render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />, {
     wrapper: Wrapper,
@@ -124,9 +123,7 @@ describe('WorkspaceMaterialsPanel', () => {
     renderPanel()
     await screen.findByText('No materials in this workspace')
 
-    server.use(
-      http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })),
-    )
+    server.use(http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })))
 
     await user.click(screen.getAllByRole('button', { name: 'Attach material' })[0])
 
@@ -170,15 +167,23 @@ describe('WorkspaceMaterialsPanel', () => {
 
   it('offers a retry when the list fails to load', async () => {
     server.use(
-      http.get('*/api/workspaces/:workspaceId/materials', () => new HttpResponse(null, { status: 500 })),
-    )
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } })
-
-    render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />, {
-      wrapper: ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      http.get(
+        '*/api/workspaces/:workspaceId/materials',
+        () => new HttpResponse(null, { status: 500 }),
       ),
+    )
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
     })
+
+    render(
+      <WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />,
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        ),
+      },
+    )
 
     expect(await screen.findByText('Could not load the workspace materials.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -21,11 +21,15 @@ import {
   UUID,
 } from '@/test/fixtures'
 import { FinancesPage } from './index'
+import { testQueryClient } from '@/test/query-client'
 
 function renderFinances({
   balances = [balanceResponse()],
   payments = [paymentResponse({ note: 'For November' })],
-  figures = [monthlyFigureResponse({ month: '2026-10-01', earned: '180.00', received: '0' }), monthlyFigureResponse()],
+  figures = [
+    monthlyFigureResponse({ month: '2026-10-01', earned: '180.00', received: '0' }),
+    monthlyFigureResponse(),
+  ],
   figureFailures = 0,
   pageSize,
 }: {
@@ -99,7 +103,7 @@ function renderFinances({
     routeTree: rootRoute.addChildren([financesRoute, studentRoute]),
     history: createMemoryHistory({ initialEntries: ['/finances'] }),
   })
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
 
   render(
     <QueryClientProvider client={queryClient}>
@@ -123,7 +127,7 @@ describe('FinancesPage', () => {
     vi.useRealTimers()
   })
 
-  it('leads with what students owe and what came in this month', async () => {
+  it('summarises November: what is owed, what came in, and each month earned against received', async () => {
     renderFinances()
 
     await screen.findByRole('heading', { name: 'Received in November' })
@@ -133,17 +137,30 @@ describe('FinancesPage', () => {
     const received = region('Received in November')
     expect(await within(received).findByText(/^zł\s?200\.00$/)).toBeInTheDocument()
     expect(within(received).getByText('1 payment')).toBeInTheDocument()
+    const table = await screen.findByRole('table', { name: 'Earned and received by month' })
+    const november = within(table).getByRole('row', { name: /November 2026/ })
+    expect(within(november).getByText(/^zł\s?270\.00$/)).toBeInTheDocument()
+    expect(within(november).getByText(/^zł\s?200\.00$/)).toBeInTheDocument()
+    const october = within(table).getByRole('row', { name: /October 2026/ })
+    expect(within(october).getByText(/^zł\s?180\.00$/)).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Currency' })).not.toBeInTheDocument()
   })
 
   it('says in words who owes and who prepaid', async () => {
     renderFinances({
       balances: [
         balanceResponse(),
-        balanceResponse({ tutorStudentId: UUID.otherRosterEntry, balance: '50.00', paid: '320.00' }),
+        balanceResponse({
+          tutorStudentId: UUID.otherRosterEntry,
+          balance: '50.00',
+          paid: '320.00',
+        }),
       ],
     })
 
-    const marta = (await screen.findByRole('link', { name: 'Marta Lis' })).closest('li') as HTMLElement
+    const marta = (await screen.findByRole('link', { name: 'Marta Lis' })).closest(
+      'li',
+    ) as HTMLElement
     expect(within(marta).getByText('Owes')).toBeInTheDocument()
     expect(within(marta).getByText(/^zł\s?70\.00$/)).toBeInTheDocument()
     const unknown = screen.getByText('Unknown student').closest('li') as HTMLElement
@@ -230,17 +247,6 @@ describe('FinancesPage', () => {
     expect(screen.getByText('No balances yet')).toBeInTheDocument()
   })
 
-  it('compares what lessons earned with what came in, month by month', async () => {
-    renderFinances()
-
-    const table = await screen.findByRole('table', { name: 'Earned and received by month' })
-    const november = within(table).getByRole('row', { name: /November 2026/ })
-    expect(within(november).getByText(/^zł\s?270\.00$/)).toBeInTheDocument()
-    expect(within(november).getByText(/^zł\s?200\.00$/)).toBeInTheDocument()
-    const october = within(table).getByRole('row', { name: /October 2026/ })
-    expect(within(october).getByText(/^zł\s?180\.00$/)).toBeInTheDocument()
-  })
-
   it('splits the month it shows by payment method', async () => {
     renderFinances({
       payments: [
@@ -254,13 +260,19 @@ describe('FinancesPage', () => {
     expect(await within(card).findByText('Received by method')).toBeInTheDocument()
     const cash = within(card).getByRole('progressbar', { name: 'Cash' })
     expect(cash).toHaveAttribute('aria-valuenow', '60')
-    expect(within(card).getByRole('progressbar', { name: 'Card' })).toHaveAttribute('aria-valuenow', '40')
+    expect(within(card).getByRole('progressbar', { name: 'Card' })).toHaveAttribute(
+      'aria-valuenow',
+      '40',
+    )
   })
 
   it('switches currency only when the figures hold more than one', async () => {
     const user = userEvent.setup()
     renderFinances({
-      figures: [monthlyFigureResponse(), monthlyFigureResponse({ currency: 'EUR', earned: '20.00', received: '0' })],
+      figures: [
+        monthlyFigureResponse(),
+        monthlyFigureResponse({ currency: 'EUR', earned: '20.00', received: '0' }),
+      ],
     })
 
     const currency = await screen.findByRole('group', { name: 'Currency' })
@@ -271,20 +283,15 @@ describe('FinancesPage', () => {
     expect(within(november).getByText(/^€\s?20\.00$/)).toBeInTheDocument()
   })
 
-  it('shows no currency switch for a single currency', async () => {
-    renderFinances()
-
-    await screen.findByRole('table', { name: 'Earned and received by month' })
-    expect(screen.queryByRole('group', { name: 'Currency' })).not.toBeInTheDocument()
-  })
-
   it('says when there is nothing to chart yet', async () => {
     renderFinances({ figures: [] })
 
     await screen.findByRole('heading', { name: 'Earned and received' })
     const card = region('Earned and received')
     expect(await within(card).findByText('Nothing to chart yet')).toBeInTheDocument()
-    expect(screen.queryByRole('table', { name: 'Earned and received by month' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('table', { name: 'Earned and received by month' }),
+    ).not.toBeInTheDocument()
   })
 
   it('offers a retry when the figures fail to load', async () => {
@@ -298,14 +305,18 @@ describe('FinancesPage', () => {
 
     await user.click(within(alert).getByRole('button', { name: 'Try again' }))
 
-    expect(await screen.findByRole('table', { name: 'Earned and received by month' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('table', { name: 'Earned and received by month' }),
+    ).toBeInTheDocument()
   })
 
   it('deletes a payment after confirmation', async () => {
     const user = userEvent.setup()
     const { deleted } = renderFinances()
 
-    await user.click(await screen.findByRole('button', { name: /^Delete payment zł\s?200\.00 \(Marta Lis/ }))
+    await user.click(
+      await screen.findByRole('button', { name: /^Delete payment zł\s?200\.00 \(Marta Lis/ }),
+    )
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByText(/Marta Lis/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Delete payment' }))

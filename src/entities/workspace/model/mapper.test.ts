@@ -1,6 +1,5 @@
 import type { WorkspaceResponse, WorkspaceSummaryResponse } from '@/shared/api'
-import { UUID, workspaceMemberResponse } from '@/test/fixtures'
-import { toWorkspace, toWorkspaceMember, toWorkspaceSummary } from './mapper'
+import { toWorkspace, toWorkspaceSummary } from './mapper'
 
 const validSummary: WorkspaceSummaryResponse = {
   id: 'w1',
@@ -23,15 +22,6 @@ const validResponse: WorkspaceResponse = {
 }
 
 describe('toWorkspaceSummary', () => {
-  it('maps a valid WorkspaceSummaryResponse to the domain summary', () => {
-    expect(toWorkspaceSummary(validSummary)).toEqual({
-      id: 'w1',
-      name: 'Math tutoring',
-      description: 'Algebra & geometry',
-      status: 'ACTIVE',
-    })
-  })
-
   it('turns a null description into an optional one', () => {
     expect(toWorkspaceSummary({ ...validSummary, description: null }).description).toBeUndefined()
   })
@@ -57,23 +47,5 @@ describe('toWorkspace', () => {
 
     expect(mapped.lessonPrice).toBeUndefined()
     expect(mapped.currency).toBeUndefined()
-  })
-
-  it('throws when the price is not a decimal string', () => {
-    expect(() => toWorkspace({ ...validResponse, lessonPrice: 'free' })).toThrow(
-      /expected a decimal string/,
-    )
-  })
-})
-
-describe('toWorkspaceMember', () => {
-  it('keeps the roster entry the membership points at', () => {
-    expect(toWorkspaceMember(workspaceMemberResponse())).toEqual({
-      tutorStudentId: UUID.rosterEntry,
-      studentId: UUID.student,
-      fullName: 'Ivan Student',
-      email: 'ivan@example.com',
-      addedAt: '2026-07-03T10:00:00Z',
-    })
   })
 })

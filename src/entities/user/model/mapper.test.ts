@@ -17,28 +17,20 @@ const valid: UserResponse = {
 }
 
 describe('toUser', () => {
-  it('maps a valid UserResponse to a domain User', () => {
-    expect(toUser({ ...valid, phone: '+380671112233', photoUrl: 'a.png', bio: 'Hi', locale: 'uk' })).toEqual({
+  it('renames the photo to the avatar and turns API nulls into optional fields', () => {
+    expect(toUser({ ...valid, photoUrl: 'a.png', locale: 'uk' })).toEqual({
       id: 'u1',
       email: 'ann@example.com',
       fullName: 'Ann Tutor',
       role: 'TUTOR',
-      phone: '+380671112233',
+      phone: undefined,
       avatarUrl: 'a.png',
-      bio: 'Hi',
+      bio: undefined,
       timezone: 'Europe/Kyiv',
       locale: 'uk',
       isActive: true,
       hasPassword: true,
       createdAt: '2026-07-01T10:00:00Z',
     })
-  })
-
-  it('turns the API nulls into optional domain fields', () => {
-    const mapped = toUser(valid)
-
-    expect(mapped.phone).toBeUndefined()
-    expect(mapped.avatarUrl).toBeUndefined()
-    expect(mapped.bio).toBeUndefined()
   })
 })

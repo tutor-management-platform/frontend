@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 
 import { toHomework } from '@/entities/homework'
@@ -16,6 +16,7 @@ import {
   UUID,
 } from '@/test/fixtures'
 import { HomeworkAttachmentsSection } from './homework-attachments-section'
+import { testQueryClient } from '@/test/query-client'
 
 const LIBRARY_ITEM = homeworkFileResponse({
   id: UUID.material,
@@ -38,7 +39,10 @@ interface Backend {
   confirmedAfterUpload: boolean[]
 }
 
-function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpload = false } = {}) {
+function renderSection(
+  attachments: HomeworkAttachmentResponse[] = [],
+  { failUpload = false } = {},
+) {
   const backend: Backend = { attachments, requests: [], uploads: [], confirmedAfterUpload: [] }
   const record = async (request: Request) => {
     const body = request.method === 'POST' ? await request.clone().json() : undefined
@@ -77,10 +81,7 @@ function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpl
     ),
     http.post('*/api/materials', async ({ request }) => {
       await record(request)
-      return HttpResponse.json(
-        { material: materialResponse(), upload: UPLOAD },
-        { status: 201 },
-      )
+      return HttpResponse.json({ material: materialResponse(), upload: UPLOAD }, { status: 201 })
     }),
     http.put(UPLOAD.url, () => {
       backend.uploads.push(UPLOAD.url)
@@ -90,9 +91,7 @@ function renderSection(attachments: HomeworkAttachmentResponse[] = [], { failUpl
     }),
   )
 
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   render(
     <QueryClientProvider client={queryClient}>
       <HomeworkAttachmentsSection homework={toHomework(homeworkResponse())} />
@@ -131,10 +130,9 @@ describe('HomeworkAttachmentsSection', () => {
     expect(
       within(rows[1]).getByRole('button', { name: 'Download variant-for-ivan.pdf' }),
     ).toBeInTheDocument()
-    expect(within(rows[2]).getByRole('link', { name: 'Open Walkthrough on YouTube' })).toHaveAttribute(
-      'href',
-      'https://www.youtube.com/watch?v=abc',
-    )
+    expect(
+      within(rows[2]).getByRole('link', { name: 'Open Walkthrough on YouTube' }),
+    ).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc')
   })
 
   it('names an unlabelled link by its site', async () => {
@@ -234,7 +232,10 @@ describe('HomeworkAttachmentsSection', () => {
         `/api/homeworks/${UUID.homework}/materials`,
       ]),
     )
-    expect(backend.requests[0].body).toMatchObject({ title: 'worksheet', fileName: 'worksheet.pdf' })
+    expect(backend.requests[0].body).toMatchObject({
+      title: 'worksheet',
+      fileName: 'worksheet.pdf',
+    })
     expect(backend.requests[1].body).toEqual({ materialId: UUID.material })
     expect(backend.uploads).toEqual([UPLOAD.url])
   })
@@ -444,13 +445,13 @@ describe('HomeworkAttachmentsSection', () => {
           : new HttpResponse(null, { status: 404 }),
       ),
     )
-    const click = vi
-      .spyOn(HTMLAnchorElement.prototype, 'click')
-      .mockImplementation(function (this: HTMLAnchorElement) {
-        expect(this.href).toBe(signedUrl)
-        expect(this.download).toBe('variant-for-ivan.pdf')
-        expect(this.rel).toBe('noopener')
-      })
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.href).toBe(signedUrl)
+      expect(this.download).toBe('variant-for-ivan.pdf')
+      expect(this.rel).toBe('noopener')
+    })
 
     await user.click(
       await within(await list()).findByRole('button', { name: 'Download variant-for-ivan.pdf' }),

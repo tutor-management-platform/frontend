@@ -1,24 +1,19 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { DeactivateAccount } from './deactivate-account'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function renderDeactivate() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
+  const queryClient = testQueryClient()
   const onDeactivated = vi.fn()
-  function Wrapper({ children }: { children: ReactNode }) {
-    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  }
+  const Wrapper = queryWrapper(queryClient)
   render(<DeactivateAccount onDeactivated={onDeactivated} />, { wrapper: Wrapper })
   return { onDeactivated }
 }
@@ -46,7 +41,9 @@ describe('DeactivateAccount', () => {
     const userEvents = userEvent.setup()
 
     await userEvents.click(screen.getByRole('button', { name: 'Deactivate account' }))
-    expect(await screen.findByRole('alertdialog', { name: 'Deactivate your account?' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('alertdialog', { name: 'Deactivate your account?' }),
+    ).toBeInTheDocument()
     expect(deleted).not.toHaveBeenCalled()
 
     await userEvents.click(screen.getByRole('button', { name: 'Deactivate' }))

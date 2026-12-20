@@ -7,12 +7,13 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { AuthCallbackPage } from '@/pages/auth-callback'
 import { pendingInvitation } from '@/shared/lib'
+import { testQueryClient } from '@/test/query-client'
 
 function renderCallback(path: string) {
   const rootRoute = createRootRoute({ component: Outlet })
@@ -48,7 +49,7 @@ function renderCallback(path: string) {
     history: createMemoryHistory({ initialEntries: [path] }),
   })
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const queryClient = testQueryClient()
 
   return render(
     <QueryClientProvider client={queryClient}>

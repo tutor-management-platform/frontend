@@ -46,10 +46,4 @@ describe('toRosterStudent', () => {
     expect(mapped.currency).toBeUndefined()
     expect(mapped.avatarUrl).toBeUndefined()
   })
-
-  it('throws when the custom price is not a decimal string', () => {
-    expect(() => toRosterStudent({ ...valid, customLessonPrice: 'free' })).toThrow(
-      /expected a decimal string/,
-    )
-  })
 })

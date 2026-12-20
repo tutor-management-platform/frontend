@@ -1,12 +1,11 @@
-import type { ReactNode } from 'react'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { server } from '@/test/mocks/server'
 import { invitationResponse, pageResponse } from '@/test/fixtures'
 import { PendingInvitations } from './pending-invitations'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 const SENT = '1d1d1d1d-1d1d-41d1-81d1-000000000001'
 const FAILED = '1d1d1d1d-1d1d-41d1-81d1-000000000002'
@@ -38,12 +37,8 @@ function serveInvitations() {
 }
 
 function renderWidget() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+  const queryClient = testQueryClient()
+  const wrapper = queryWrapper(queryClient)
   render(<PendingInvitations />, { wrapper })
 }
 
@@ -76,10 +71,12 @@ describe('PendingInvitations', () => {
         return HttpResponse.json(pageResponse([invitationResponse({ id: SENT, ...sent })]))
       }),
     )
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     renderWidget()
 
     expect(await screen.findByText('Sending…')).toBeInTheDocument()
-    expect(await screen.findByText('Sent', {}, { timeout: 4000 })).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    expect(await screen.findByText('Sent')).toBeInTheDocument()
   })
 
   it('lists every pending invitation, page after page', async () => {

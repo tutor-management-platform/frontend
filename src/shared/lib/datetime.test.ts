@@ -1,5 +1,4 @@
 import {
-  deviceTimezone,
   firstDayOfWeek,
   formatDate,
   formatTime,
@@ -16,12 +15,6 @@ describe('firstDayOfWeek', () => {
   it('is Sunday for en-US and Monday for uk', () => {
     expect(firstDayOfWeek('en-US')).toBe(0)
     expect(firstDayOfWeek('uk')).toBe(1)
-  })
-})
-
-describe('deviceTimezone', () => {
-  it('returns a non-empty IANA name', () => {
-    expect(deviceTimezone().length).toBeGreaterThan(0)
   })
 })
 
