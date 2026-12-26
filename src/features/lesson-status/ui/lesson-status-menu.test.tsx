@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { useLesson } from '@/entities/lesson'
 import type { LessonResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, lessonResponse } from '@/test/fixtures'
 import { LessonStatusMenu } from './lesson-status-menu'
@@ -22,12 +23,12 @@ function renderMenu(overrides: Partial<LessonResponse> = {}) {
   let stored = lessonResponse(overrides)
   const bodies: unknown[] = []
   server.use(
-    http.get('*/api/lessons/:lessonId', () => HttpResponse.json(stored)),
+    http.get('*/api/lessons/:lessonId', () => dataResponse(stored)),
     http.patch('*/api/lessons/:lessonId/status', async ({ request }) => {
       const body = (await request.json()) as Partial<LessonResponse>
       bodies.push(body)
       stored = { ...stored, chargeable: false, ...body }
-      return HttpResponse.json(stored)
+      return dataResponse(stored)
     }),
   )
   const queryClient = testQueryClient()

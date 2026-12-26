@@ -3,6 +3,7 @@ import { renderHook } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 
 import { queryKeys } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonParticipantResponse, UUID } from '@/test/fixtures'
 import { useMarkAbsent, useMarkPresent } from './mutations'
@@ -33,7 +34,7 @@ describe('lesson attendance', () => {
   it('refreshes finances after an absence: an uncharged one comes off the bill', async () => {
     server.use(
       http.put('*/api/lessons/:lessonId/attendance/:tutorStudentId', () =>
-        HttpResponse.json(
+        dataResponse(
           lessonParticipantResponse({ status: 'ABSENT', chargeable: false, notified: true }),
         ),
       ),

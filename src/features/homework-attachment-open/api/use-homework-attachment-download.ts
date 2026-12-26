@@ -8,7 +8,9 @@ export function useHomeworkAttachmentDownload(homeworkId: string) {
   const { t } = useTranslation()
 
   return useSignedDownload<HomeworkAttachment>(async (attachment) => {
-    const { data } = await getHomeworkAttachmentDownloadUrl({
+    const {
+      data: { data },
+    } = await getHomeworkAttachmentDownloadUrl({
       path: { homework_id: homeworkId, attachment_id: attachment.id },
       throwOnError: true,
       ...skipErrorToast,

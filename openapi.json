@@ -69,24 +69,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/BalanceResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BalanceResponse"
+                      },
+                      "title": "Response Getbalances"
+                    }
                   },
-                  "title": "Response Getbalances"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -150,24 +179,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MonthlyFigureResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MonthlyFigureResponse"
+                      },
+                      "title": "Response Getmonthlyfigures"
+                    }
                   },
-                  "title": "Response Getmonthlyfigures"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -229,20 +287,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaymentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -381,20 +468,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_PaymentResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_PaymentResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -454,15 +570,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -501,15 +627,25 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -529,6 +665,26 @@
                 "schema": {}
               }
             }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -546,7 +702,46 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GoogleSignupResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GoogleSignupResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -573,12 +768,22 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Client Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -612,12 +817,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Client Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -646,12 +861,22 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Client Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -681,15 +906,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -749,15 +984,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -788,12 +1033,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Client Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -822,12 +1077,22 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
+            "description": "Client Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -845,6 +1110,26 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -896,24 +1181,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/IntegrationResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IntegrationResponse"
+                      },
+                      "title": "Response Listintegrations"
+                    }
                   },
-                  "title": "Response Listintegrations"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -995,15 +1309,25 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1034,15 +1358,25 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1108,15 +1442,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1168,20 +1512,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1241,20 +1614,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1302,15 +1704,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1360,15 +1772,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1430,20 +1852,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AvatarUploadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AvatarUploadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1505,20 +1956,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1566,15 +2046,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1636,20 +2126,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialUploadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialUploadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1738,20 +2257,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_MaterialSummaryResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_MaterialSummaryResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -1813,20 +2361,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1896,20 +2473,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -1967,15 +2573,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2037,20 +2653,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialDownloadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialDownloadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2112,20 +2757,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialCategoryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialCategoryResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2175,24 +2849,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MaterialCategoryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MaterialCategoryResponse"
+                      },
+                      "title": "Response Getmaterialcategories"
+                    }
                   },
-                  "title": "Response Getmaterialcategories"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2254,20 +2957,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialCategoryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialCategoryResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2337,20 +3069,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaterialCategoryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MaterialCategoryResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2408,15 +3169,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2478,20 +3249,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2594,24 +3394,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LessonSummaryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LessonSummaryResponse"
+                      },
+                      "title": "Response Getlessons"
+                    }
                   },
-                  "title": "Response Getlessons"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2673,20 +3502,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MeetingResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MeetingResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2748,20 +3606,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2831,20 +3718,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -2902,15 +3818,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -2982,20 +3908,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LessonResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3057,24 +4012,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/LessonParticipantResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LessonParticipantResponse"
+                      },
+                      "title": "Response Getlessonattendance"
+                    }
                   },
-                  "title": "Response Getlessonattendance"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3156,20 +4140,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/LessonParticipantResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonParticipantResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -3237,15 +4250,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3307,20 +4330,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvitationResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -3401,20 +4453,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_InvitationResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_InvitationResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3474,15 +4555,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3511,20 +4602,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/InvitationPreviewResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/InvitationPreviewResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3585,20 +4705,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3625,15 +4774,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3723,20 +4882,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_StudentResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_StudentResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3798,20 +4986,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/StudentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -3879,15 +5096,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -3947,15 +5174,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4015,15 +5252,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4085,20 +5332,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -4186,20 +5462,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_WorkspaceSummaryResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_WorkspaceSummaryResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4261,20 +5566,57 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/WorkspaceResponse"
+                        },
+                        {
+                          "$ref": "#/components/schemas/StudentWorkspaceResponse"
+                        }
+                      ],
+                      "title": "Response Getworkspace"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -4344,20 +5686,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/WorkspaceResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4417,15 +5788,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4485,15 +5866,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4565,20 +5956,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceMemberResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/WorkspaceMemberResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -4638,24 +6058,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/WorkspaceMemberResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WorkspaceMemberResponse"
+                      },
+                      "title": "Response Getmembers"
+                    }
                   },
-                  "title": "Response Getmembers"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4725,15 +6174,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4805,20 +6264,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkspaceMaterialResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/WorkspaceMaterialResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -4900,20 +6388,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_WorkspaceMaterialResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_WorkspaceMaterialResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -4983,15 +6500,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5098,20 +6625,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponse_HomeworkResponse_"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PageResponse_HomeworkResponse_"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -5171,20 +6727,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5254,15 +6839,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -5320,15 +6915,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5400,20 +7005,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkUploadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkUploadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5500,20 +7134,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       },
@@ -5573,24 +7236,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                      },
+                      "title": "Response Gethomeworkattachments"
+                    }
                   },
-                  "title": "Response Gethomeworkattachments"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5662,20 +7354,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkAttachmentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5747,20 +7468,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5830,15 +7580,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5900,28 +7660,57 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
                     },
-                    {
-                      "type": "null"
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Response Gethomeworksubmission"
                     }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
                   ],
-                  "title": "Response Gethomeworksubmission"
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -5993,20 +7782,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkUploadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkUploadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6093,20 +7911,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SubmissionAttachmentResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SubmissionAttachmentResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6178,20 +8025,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6261,15 +8137,25 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6341,20 +8227,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6416,24 +8331,53 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/HomeworkSubmissionEntryResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HomeworkSubmissionEntryResponse"
+                      },
+                      "title": "Response Listhomeworksubmissions"
+                    }
                   },
-                  "title": "Response Listhomeworksubmissions"
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6505,20 +8449,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6600,20 +8573,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkSubmissionResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -6695,20 +8697,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkAttachmentDownloadResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
                 }
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "4XX": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
-            }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
           }
         }
       }
@@ -7011,17 +9042,14 @@
           },
           "charged": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Charged"
           },
           "paid": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Paid"
           },
           "balance": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Balance"
           },
           "lastChargedOn": {
@@ -7115,6 +9143,7 @@
           "title": {
             "type": "string",
             "maxLength": 255,
+            "minLength": 1,
             "title": "Title"
           },
           "description": {
@@ -7236,8 +9265,7 @@
                 "minimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -7382,8 +9410,7 @@
                 "minimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -7410,6 +9437,79 @@
           "name"
         ],
         "title": "CreateWorkspaceRequest"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "status": {
+            "type": "integer",
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "timestamp": {
+            "type": "string",
+            "title": "Timestamp"
+          },
+          "conflictingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflictingid"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FieldError"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message",
+          "timestamp"
+        ],
+        "title": "ErrorResponse"
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "title": "FieldError"
       },
       "GoogleSignupRequest": {
         "properties": {
@@ -7487,19 +9587,6 @@
           "grade"
         ],
         "title": "GradeSubmissionRequest"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
       },
       "HomeworkAttachmentDownloadResponse": {
         "properties": {
@@ -8138,8 +10225,7 @@
           "price": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -8531,12 +10617,10 @@
           },
           "earned": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Earned"
           },
           "received": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Received"
           }
         },
@@ -8867,7 +10951,6 @@
           },
           "amount": {
             "type": "string",
-            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Amount"
           },
           "currency": {
@@ -8927,8 +11010,7 @@
                 "exclusiveMinimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               }
             ],
             "title": "Amount"
@@ -9108,8 +11190,7 @@
           "customLessonPrice": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -9163,6 +11244,53 @@
           "ARCHIVED"
         ],
         "title": "StudentStatus"
+      },
+      "StudentWorkspaceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "status": {
+            "$ref": "#/components/schemas/WorkspaceStatus"
+          },
+          "tutor": {
+            "$ref": "#/components/schemas/WorkspaceTutorResponse"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceCoMemberResponse"
+            },
+            "type": "array",
+            "title": "Members"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "status",
+          "tutor",
+          "members"
+        ],
+        "title": "StudentWorkspaceResponse"
       },
       "SubmissionAttachmentResponse": {
         "properties": {
@@ -9305,27 +11433,14 @@
       "UpdateHomeworkRequest": {
         "properties": {
           "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "Title"
           },
           "description": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 10000
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 10000,
             "title": "Description"
           },
           "dueDate": {
@@ -9341,14 +11456,7 @@
             "title": "Duedate"
           },
           "status": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/HomeworkStatus"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/HomeworkStatus"
           }
         },
         "type": "object",
@@ -9426,27 +11534,13 @@
             "title": "Meetingid"
           },
           "scheduledStart": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "date-time",
             "title": "Scheduledstart"
           },
           "durationMinutes": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
             "title": "Durationminutes"
           },
           "price": {
@@ -9457,8 +11551,7 @@
                 "minimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -9486,27 +11579,13 @@
       "UpdateMaterialCategoryRequest": {
         "properties": {
           "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 100,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
             "title": "Name"
           },
           "color": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MaterialCategoryColor"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "$ref": "#/components/schemas/MaterialCategoryColor"
           }
         },
         "type": "object",
@@ -9515,16 +11594,9 @@
       "UpdateMaterialRequest": {
         "properties": {
           "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "Title"
           },
           "description": {
@@ -9576,8 +11648,7 @@
                 "minimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -9605,16 +11676,9 @@
       "UpdateWorkspaceRequest": {
         "properties": {
           "name": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "Name"
           },
           "description": {
@@ -9636,8 +11700,7 @@
                 "minimum": 0.0
               },
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,2}0*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -9784,16 +11847,9 @@
       "UserUpdateRequest": {
         "properties": {
           "fullName": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 150,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
             "title": "Fullname"
           },
           "phoneNumber": {
@@ -9821,72 +11877,37 @@
             "title": "Bio"
           },
           "timezone": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "zoneinfo"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "format": "zoneinfo",
             "title": "Timezone"
           },
           "locale": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
+            "pattern": "^[a-zA-Z]{2,8}(-[a-zA-Z0-9]{1,8})*$",
             "title": "Locale"
           }
         },
         "type": "object",
         "title": "UserUpdateRequest"
       },
-      "ValidationError": {
+      "WorkspaceCoMemberResponse": {
         "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
+          "fullName": {
             "type": "string",
-            "title": "Message"
+            "title": "Fullname"
           },
-          "type": {
+          "email": {
             "type": "string",
-            "title": "Error Type"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "ctx": {
-            "type": "object",
-            "title": "Context"
+            "format": "email",
+            "title": "Email"
           }
         },
         "type": "object",
         "required": [
-          "loc",
-          "msg",
-          "type"
+          "fullName",
+          "email"
         ],
-        "title": "ValidationError"
+        "title": "WorkspaceCoMemberResponse"
       },
       "WorkspaceMaterialResponse": {
         "properties": {
@@ -10029,8 +12050,7 @@
           "lessonPrice": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -10117,6 +12137,25 @@
           "status"
         ],
         "title": "WorkspaceSummaryResponse"
+      },
+      "WorkspaceTutorResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "fullName"
+        ],
+        "title": "WorkspaceTutorResponse"
       }
     }
   }

@@ -23,7 +23,7 @@ export function profileFormSchema(t: TFunction, timezones: readonly string[]) {
       .trim()
       .min(1, t('settings.profile.errors.fullNameRequired'))
       .max(150, t('settings.profile.errors.fullNameMax')),
-    phone: z
+    phoneNumber: z
       .string()
       .trim()
       .refine((value) => value === '' || /^\+[\d\s()-]{6,}$/.test(value), {
@@ -45,7 +45,7 @@ export function profileFormValues(user: User): ProfileFormValues {
   const locale = languageCodes.find((code) => code === language) ?? 'en'
   return {
     fullName: user.fullName,
-    phone: user.phone ?? '',
+    phoneNumber: user.phone ?? '',
     bio: user.bio ?? '',
     timezone: user.timezone,
     locale,
@@ -61,7 +61,7 @@ export function toUpdateRequest(
 ): UserUpdateRequest {
   return {
     fullName: values.fullName.trim(),
-    phoneNumber: values.phone.trim() || null,
+    phoneNumber: values.phoneNumber.trim() || null,
     bio: values.bio.trim() || null,
     timezone: values.timezone,
     ...(values.locale !== initial.locale && { locale: values.locale }),

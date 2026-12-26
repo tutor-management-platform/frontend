@@ -11,7 +11,9 @@ export function useUpdateProfile() {
   const { i18n } = useTranslation()
   return useMutation({
     mutationFn: async (body: UserUpdateRequest) => {
-      const { data } = await updateMe({ body, throwOnError: true, ...skipErrorToast })
+      const {
+        data: { data },
+      } = await updateMe({ body, throwOnError: true, ...skipErrorToast })
       return toUser(data)
     },
     onSuccess: (user, body) => {

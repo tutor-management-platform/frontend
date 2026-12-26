@@ -12,26 +12,27 @@ import {
   workspaceMaterialsPageResponse,
   zoomMeetingResponse,
 } from '../fixtures'
+import { dataResponse } from './responses'
 
 export const handlers = [
-  http.get('*/api/users/me', () => HttpResponse.json(userResponse())),
-  http.get('*/api/students/invitations', () => HttpResponse.json(pageResponse([]))),
+  http.get('*/api/users/me', () => dataResponse(userResponse())),
+  http.get('*/api/students/invitations', () => dataResponse(pageResponse([]))),
   http.get('*/api/health', () => {
     return HttpResponse.json({ status: 'ok' })
   }),
-  http.get('*/api/integrations', () => HttpResponse.json([integrationResponse()])),
+  http.get('*/api/integrations', () => dataResponse([integrationResponse()])),
   http.delete(
     '*/api/integrations/:provider/permissions/:permission',
     () => new HttpResponse(null, { status: 204 }),
   ),
   http.post('*/api/lessons/meetings', async ({ request }) => {
     const { platform } = (await request.json()) as CreateMeetingRequest
-    return HttpResponse.json(platform === 'ZOOM' ? zoomMeetingResponse() : meetingResponse())
+    return dataResponse(platform === 'ZOOM' ? zoomMeetingResponse() : meetingResponse())
   }),
-  http.get('*/api/lessons/:lessonId/attendance', () => HttpResponse.json([])),
-  http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))),
+  http.get('*/api/lessons/:lessonId/attendance', () => dataResponse([])),
+  http.get('*/api/materials', () => dataResponse(materialsPageResponse([]))),
   http.post('*/api/materials', () =>
-    HttpResponse.json(
+    dataResponse(
       {
         material: materialResponse(),
         upload: {
@@ -43,16 +44,16 @@ export const handlers = [
       { status: 201 },
     ),
   ),
-  http.patch('*/api/materials/:materialId', () => HttpResponse.json(materialResponse())),
+  http.patch('*/api/materials/:materialId', () => dataResponse(materialResponse())),
   http.delete('*/api/materials/:materialId', () => new HttpResponse(null, { status: 204 })),
   http.get('*/api/materials/:materialId/download-url', () =>
-    HttpResponse.json({ url: 'https://storage.test/download' }),
+    dataResponse({ url: 'https://storage.test/download' }),
   ),
   http.get('*/api/workspaces/:workspaceId/materials', () =>
-    HttpResponse.json(workspaceMaterialsPageResponse([])),
+    dataResponse(workspaceMaterialsPageResponse([])),
   ),
   http.post('*/api/workspaces/:workspaceId/materials', () =>
-    HttpResponse.json(workspaceMaterialResponse(), { status: 201 }),
+    dataResponse(workspaceMaterialResponse(), { status: 201 }),
   ),
   http.delete(
     '*/api/workspaces/:workspaceId/materials/:materialId',

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import type { ChangePasswordRequest } from '@/shared/api'
+import { validationFailed } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { ChangePasswordForm } from './change-password-form'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -63,6 +64,27 @@ describe('ChangePasswordForm', () => {
     await userEvents.click(screen.getByRole('button', { name: 'Change password' }))
 
     expect(await screen.findByText('The current password is wrong')).toBeInTheDocument()
+    expect(toast.error).not.toHaveBeenCalled()
+
+    await userEvents.type(screen.getByLabelText('Current password'), '!')
+
+    expect(screen.queryByText('The current password is wrong')).not.toBeInTheDocument()
+  })
+
+  it('shows a problem with the new password on the new password', async () => {
+    server.use(
+      http.post('*/api/auth/change-password', () =>
+        validationFailed({ field: 'newPassword', message: 'The password is too common' }),
+      ),
+    )
+    renderForm()
+
+    const userEvents = await fill('old-secret', 'new-secret-1')
+    await userEvents.click(screen.getByRole('button', { name: 'Change password' }))
+
+    expect(await screen.findByText('The password is too common')).toBeInTheDocument()
+    expect(screen.getByLabelText('New password')).toBeInvalid()
+    expect(screen.getByLabelText('Current password')).toBeValid()
     expect(toast.error).not.toHaveBeenCalled()
   })
 

@@ -17,7 +17,9 @@ export function pendingInvitationsQueryOptions() {
     queryFn: async () => {
       const invitations: Invitation[] = []
       for (let page = 0; ; page += 1) {
-        const { data } = await getInvitations({
+        const {
+          data: { data },
+        } = await getInvitations({
           query: { page, size: 100, status: 'PENDING' },
           throwOnError: true,
           ...skipErrorToast,
@@ -45,7 +47,9 @@ export function invitationPreviewQueryOptions(token: string) {
   return queryOptions({
     queryKey: queryKeys.invitations.preview(token),
     queryFn: async () => {
-      const { data } = await getInvitationPreview({
+      const {
+        data: { data },
+      } = await getInvitationPreview({
         path: { token },
         throwOnError: true,
         ...skipErrorToast,

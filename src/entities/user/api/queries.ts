@@ -11,7 +11,9 @@ export function sessionQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.session,
     queryFn: async () => {
-      const { data } = await getMe({ throwOnError: true })
+      const {
+        data: { data },
+      } = await getMe({ throwOnError: true })
       return toUser(data)
     },
     staleTime: Infinity,
@@ -26,7 +28,9 @@ export function useSession() {
 const quietly = { _retry: true, _skipErrorHandler: true } as const
 
 async function me(): Promise<User> {
-  const { data } = await getMe({ throwOnError: true, ...quietly })
+  const {
+    data: { data },
+  } = await getMe({ throwOnError: true, ...quietly })
   return toUser(data)
 }
 

@@ -6,6 +6,7 @@ import { i18n } from '@/app/i18n'
 import { toUser } from '@/entities/user'
 import { queryKeys, type UserUpdateRequest } from '@/shared/api'
 import { userResponse } from '@/test/fixtures'
+import { dataResponse, validationFailed } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { ProfileForm } from './profile-form'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -29,7 +30,7 @@ function acceptUpdates() {
     http.put('*/api/users/me', async ({ request }) => {
       const body = (await request.json()) as UserUpdateRequest
       sent.push(body)
-      return HttpResponse.json(
+      return dataResponse(
         userResponse({
           ...user,
           fullName: body.fullName ?? user.fullName,
@@ -106,7 +107,10 @@ describe('ProfileForm', () => {
   it('shows a number the backend could not read on the phone field', async () => {
     server.use(
       http.put('*/api/users/me', () =>
-        HttpResponse.json({ status: 400, message: 'Invalid phone number' }, { status: 400 }),
+        validationFailed({
+          field: 'phoneNumber',
+          message: 'value is not a valid phone number',
+        }),
       ),
     )
     renderForm()
@@ -121,6 +125,55 @@ describe('ProfileForm', () => {
       await screen.findByText('Enter the number with its country code, e.g. +48 123 456 789'),
     ).toBeInTheDocument()
     expect(toast.error).not.toHaveBeenCalled()
+  })
+
+  it('shows each problem on its own field until the field is edited', async () => {
+    server.use(
+      http.put('*/api/users/me', () =>
+        validationFailed(
+          { field: 'fullName', message: 'The name is not allowed' },
+          { field: 'bio', message: 'The text is not allowed' },
+        ),
+      ),
+    )
+    renderForm()
+    const userEvents = userEvent.setup()
+
+    await userEvents.type(screen.getByLabelText('Full name'), ' Jr')
+    await userEvents.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('The name is not allowed')).toBeInTheDocument()
+    expect(screen.getByText('The text is not allowed')).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toBeInvalid()
+    expect(screen.getByLabelText('About you')).toBeInvalid()
+    expect(screen.getByLabelText('Phone')).toBeValid()
+    expect(toast.error).not.toHaveBeenCalled()
+
+    await userEvents.type(screen.getByLabelText('Full name'), '.')
+
+    expect(screen.queryByText('The name is not allowed')).not.toBeInTheDocument()
+    expect(screen.getByText('The text is not allowed')).toBeInTheDocument()
+  })
+
+  it('toasts a refusal that names no field', async () => {
+    server.use(
+      http.put('*/api/users/me', () =>
+        HttpResponse.json(
+          { status: 400, message: 'A field value is out of the allowed range' },
+          { status: 400 },
+        ),
+      ),
+    )
+    renderForm()
+    const userEvents = userEvent.setup()
+
+    await userEvents.type(screen.getByLabelText('Full name'), ' Jr')
+    await userEvents.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('A field value is out of the allowed range'),
+    )
+    expect(screen.getByLabelText('Phone')).toBeValid()
   })
 
   it('finds a time zone by its city', async () => {

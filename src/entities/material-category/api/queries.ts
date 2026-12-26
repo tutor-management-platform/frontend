@@ -14,7 +14,7 @@ export function useMaterialCategories() {
           throw error
         }
 
-        return data.map(toMaterialCategory)
+        return data.data.map(toMaterialCategory)
       },
     }),
   })

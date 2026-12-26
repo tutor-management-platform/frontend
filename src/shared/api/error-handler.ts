@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { toast } from 'sonner'
+import type { ErrorResponse, FieldError } from './generated'
 
 const FALLBACK_MESSAGE = 'An unexpected error occurred'
 
@@ -17,8 +18,12 @@ export function isNotFoundError(error: unknown): boolean {
   return status === 404 || status === 403
 }
 
+// A 400 with its own reason, such as a wrong password. A failed validation is a
+// 400 too, but it names the fields, see `validationErrors`.
 export function isBadRequestError(error: unknown): boolean {
-  return isAxiosError(error) && error.response?.status === 400
+  return (
+    isAxiosError(error) && error.response?.status === 400 && validationErrors(error).length === 0
+  )
 }
 
 export function isConflictError(error: unknown): boolean {
@@ -29,10 +34,21 @@ export function isUnauthorizedError(error: unknown): boolean {
   return isAxiosError(error) && error.response?.status === 401
 }
 
-// The backend's own message, for the few errors a screen tells apart by it.
+function errorResponse(error: unknown): Partial<ErrorResponse> | undefined {
+  return isAxiosError<Partial<ErrorResponse>>(error) ? error.response?.data : undefined
+}
+
+// One entry per problem of a request that failed validation; empty for any other error.
+export function validationErrors(error: unknown): FieldError[] {
+  return errorResponse(error)?.errors ?? []
+}
+
+// The backend's own message. A failed validation has a general one, so its
+// problems are listed instead.
 export function apiErrorMessage(error: unknown): string | undefined {
-  if (!isAxiosError(error)) return undefined
-  return (error.response?.data as { message?: string } | undefined)?.message
+  const problems = validationErrors(error)
+  if (problems.length === 0) return errorResponse(error)?.message
+  return problems.map(({ field, message }) => (field ? `${field}: ${message}` : message)).join(', ')
 }
 
 export function handleApiError(error: unknown): void {
@@ -43,8 +59,5 @@ export function handleApiError(error: unknown): void {
 
   if (error.code === 'ERR_CANCELED') return
 
-  const data = error.response?.data as { message?: string } | undefined
-  const message = data?.message ?? error.message ?? FALLBACK_MESSAGE
-
-  toast.error(message)
+  toast.error(apiErrorMessage(error) ?? error.message ?? FALLBACK_MESSAGE)
 }

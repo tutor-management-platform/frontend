@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, pageResponse, studentResponse, workspaceMemberResponse } from '@/test/fixtures'
 import { AddMemberDialog } from './add-member-dialog'
@@ -14,9 +15,7 @@ const ann = studentResponse({
 })
 
 function serveRoster() {
-  server.use(
-    http.get('*/api/students', () => HttpResponse.json(pageResponse([studentResponse(), ann]))),
-  )
+  server.use(http.get('*/api/students', () => dataResponse(pageResponse([studentResponse(), ann]))))
 }
 
 function captureMemberships() {
@@ -25,7 +24,7 @@ function captureMemberships() {
     http.post('*/api/workspaces/:workspaceId/students', async ({ request }) => {
       const body = (await request.json()) as { tutorStudentId: string }
       added.push(body.tutorStudentId)
-      return HttpResponse.json(workspaceMemberResponse({ tutorStudentId: body.tutorStudentId }), {
+      return dataResponse(workspaceMemberResponse({ tutorStudentId: body.tutorStudentId }), {
         status: 201,
       })
     }),
@@ -74,7 +73,7 @@ describe('AddMemberDialog', () => {
   })
 
   it('points to the invitations when the roster is empty', async () => {
-    server.use(http.get('*/api/students', () => HttpResponse.json(pageResponse([]))))
+    server.use(http.get('*/api/students', () => dataResponse(pageResponse([]))))
     await openDialog()
 
     expect(

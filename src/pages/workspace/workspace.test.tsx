@@ -9,7 +9,8 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { OverviewPage } from '@/pages/overview'
@@ -22,12 +23,12 @@ const me = userResponse()
 
 function renderWorkspace(initialPath = '/') {
   server.use(
-    http.get('*/api/users/me', () => HttpResponse.json(me)),
+    http.get('*/api/users/me', () => dataResponse(me)),
     http.get('*/api/workspaces', () =>
-      HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
+      dataResponse({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
     ),
     http.get('*/api/students', () =>
-      HttpResponse.json({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
+      dataResponse({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
     ),
   )
 

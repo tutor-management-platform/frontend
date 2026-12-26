@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { routeTree } from '@/routeTree.gen'
 import { pageResponse, studentResponse, UUID } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
 
@@ -14,7 +15,7 @@ function renderStudents(path = '/students') {
       const url = new URL(request.url)
       requested.push(url)
       const archived = url.searchParams.get('status') === 'ARCHIVED'
-      return HttpResponse.json(
+      return dataResponse(
         pageResponse([
           archived
             ? studentResponse({ fullName: 'Olga Archived', status: 'ARCHIVED' })
@@ -23,7 +24,7 @@ function renderStudents(path = '/students') {
       )
     }),
     http.get('*/api/students/:studentId', () =>
-      HttpResponse.json(studentResponse({ notes: 'Prefers evening lessons' })),
+      dataResponse(studentResponse({ notes: 'Prefers evening lessons' })),
     ),
   )
   const queryClient = testQueryClient()

@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { leaveFor } from '@/features/integration-access/model/navigation'
 import { integrationResponse } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { IntegrationsPanel } from './integrations-panel'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -20,7 +21,7 @@ function renderPanel() {
 }
 
 function serveIntegrations(...integrations: ReturnType<typeof integrationResponse>[]) {
-  server.use(http.get('*/api/integrations', () => HttpResponse.json(integrations)))
+  server.use(http.get('*/api/integrations', () => dataResponse(integrations)))
 }
 
 function allowRefresh() {

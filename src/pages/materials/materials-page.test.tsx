@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   materialCategoryResponse,
@@ -21,7 +22,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 beforeEach(() => {
   navigate.mockClear()
-  server.use(http.get('*/api/material-categories', () => HttpResponse.json([])))
+  server.use(http.get('*/api/material-categories', () => dataResponse([])))
 })
 
 function renderPage(props: { page?: number; categoryId?: string } = {}) {
@@ -40,7 +41,7 @@ describe('MaterialsPage', () => {
   it('lists the tutor materials with their type and size', async () => {
     server.use(
       http.get('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           materialsPageResponse([
             materialSummaryResponse(),
             materialSummaryResponse({
@@ -70,7 +71,7 @@ describe('MaterialsPage', () => {
   it('offers a tab for a previewable file and a download for the rest', async () => {
     server.use(
       http.get('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           materialsPageResponse([
             materialSummaryResponse(),
             materialSummaryResponse({
@@ -93,7 +94,7 @@ describe('MaterialsPage', () => {
   it('switches to the list view and remembers the choice', async () => {
     server.use(
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
     )
 
@@ -112,7 +113,7 @@ describe('MaterialsPage', () => {
   })
 
   it('invites an upload when the library is empty', async () => {
-    server.use(http.get('*/api/materials', () => HttpResponse.json(materialsPageResponse([]))))
+    server.use(http.get('*/api/materials', () => dataResponse(materialsPageResponse([]))))
 
     renderPage()
 
@@ -122,9 +123,9 @@ describe('MaterialsPage', () => {
 
   it('shows the category by name in the edit dialog, not by id', async () => {
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           materialsPageResponse([
             materialSummaryResponse({
               categoryId: '14141414-1414-4141-8141-141414141414',
@@ -150,11 +151,11 @@ describe('MaterialsPage', () => {
     let patched: unknown
     server.use(
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
       http.patch('*/api/materials/:id', async ({ request }) => {
         patched = await request.json()
-        return HttpResponse.json(materialResponse({ title: 'Past simple' }))
+        return dataResponse(materialResponse({ title: 'Past simple' }))
       }),
     )
 
@@ -175,10 +176,10 @@ describe('MaterialsPage', () => {
   it('tags a material with its category', async () => {
     server.use(
       http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse({ color: 'TEAL' })]),
+        dataResponse([materialCategoryResponse({ color: 'TEAL' })]),
       ),
       http.get('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           materialsPageResponse([
             materialSummaryResponse({
               categoryId: '14141414-1414-4141-8141-141414141414',
@@ -202,13 +203,13 @@ describe('MaterialsPage', () => {
   it('moves a material to a category straight from the card', async () => {
     let patched: unknown
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
       http.patch('*/api/materials/:id', async ({ request }) => {
         patched = await request.json()
-        return HttpResponse.json(materialResponse())
+        return dataResponse(materialResponse())
       }),
     )
 
@@ -225,7 +226,7 @@ describe('MaterialsPage', () => {
   it('tells the tutor there are no categories yet when picking one from the card', async () => {
     server.use(
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
     )
 
@@ -239,9 +240,9 @@ describe('MaterialsPage', () => {
   it('takes a material out of its category from the card', async () => {
     let patched: unknown
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           materialsPageResponse([
             materialSummaryResponse({
               categoryId: '14141414-1414-4141-8141-141414141414',
@@ -251,7 +252,7 @@ describe('MaterialsPage', () => {
       ),
       http.patch('*/api/materials/:id', async ({ request }) => {
         patched = await request.json()
-        return HttpResponse.json(materialResponse({ categoryId: null }))
+        return dataResponse(materialResponse({ categoryId: null }))
       }),
     )
 
@@ -270,7 +271,7 @@ describe('MaterialsPage', () => {
   it('offers a chip per category next to an all-materials chip', async () => {
     server.use(
       http.get('*/api/material-categories', () =>
-        HttpResponse.json([
+        dataResponse([
           materialCategoryResponse(),
           materialCategoryResponse({
             id: '15151515-1515-4151-8151-151515151515',
@@ -279,7 +280,7 @@ describe('MaterialsPage', () => {
         ]),
       ),
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
     )
 
@@ -292,9 +293,9 @@ describe('MaterialsPage', () => {
 
   it('puts the picked category in the URL and returns to the first page', async () => {
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.get('*/api/materials', () =>
-        HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+        dataResponse(materialsPageResponse([materialSummaryResponse()])),
       ),
     )
 
@@ -310,10 +311,10 @@ describe('MaterialsPage', () => {
   it('narrows the request to the category from the URL', async () => {
     let requestedCategory: string | null = null
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.get('*/api/materials', ({ request }) => {
         requestedCategory = new URL(request.url).searchParams.get('categoryId')
-        return HttpResponse.json(materialsPageResponse([materialSummaryResponse()]))
+        return dataResponse(materialsPageResponse([materialSummaryResponse()]))
       }),
     )
 

@@ -8,8 +8,9 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { routeTree } from '@/routeTree.gen'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { pageResponse, userResponse } from '@/test/fixtures'
 import { LoginPage } from '@/pages/login'
@@ -61,8 +62,8 @@ describe('routing', () => {
 
 function renderApp(role: 'TUTOR' | 'STUDENT') {
   server.use(
-    http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
-    http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
+    http.get('*/api/users/me', () => dataResponse(userResponse({ role }))),
+    http.get('*/api/homeworks', () => dataResponse(pageResponse([]))),
   )
   const queryClient = testQueryClient()
   const router = createRouter({

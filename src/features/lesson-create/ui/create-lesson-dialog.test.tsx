@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import type { CreateLessonRequest } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   UUID,
@@ -50,7 +51,7 @@ function renderDialog(props: Partial<Parameters<typeof CreateLessonDialog>[0]> =
 
 beforeEach(() => {
   vi.clearAllMocks()
-  server.use(http.get('/api/workspaces', () => HttpResponse.json(pageResponse([]))))
+  server.use(http.get('/api/workspaces', () => dataResponse(pageResponse([]))))
 })
 
 const MEET = 'https://meet.google.com/abc-mnop-xyz'
@@ -59,13 +60,11 @@ describe('CreateLessonDialog', () => {
   it('locks the workspace it was opened from and sends it', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
-      http.get('/api/workspaces', () =>
-        HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
-      ),
-      http.get('/api/workspaces/:workspaceId', () => HttpResponse.json(workspaceResponse())),
+      http.get('/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+      http.get('/api/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
       http.post('/api/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
+        return dataResponse(lessonResponse(), { status: 201 })
       }),
     )
     renderDialog({ workspaceId: UUID.workspace })
@@ -82,7 +81,7 @@ describe('CreateLessonDialog', () => {
     server.use(
       http.post('/api/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
+        return dataResponse(lessonResponse(), { status: 201 })
       }),
     )
     const { onOpenChange } = renderDialog()
@@ -101,7 +100,7 @@ describe('CreateLessonDialog', () => {
     server.use(
       http.post('/api/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
-        return HttpResponse.json(lessonResponse(), { status: 201 })
+        return dataResponse(lessonResponse(), { status: 201 })
       }),
     )
     renderDialog()
@@ -126,7 +125,7 @@ const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
 function zoomConnected(enabled = true) {
   server.use(
     http.get('*/api/integrations', () =>
-      HttpResponse.json([
+      dataResponse([
         integrationResponse(),
         integrationResponse({
           provider: 'ZOOM',
@@ -151,7 +150,7 @@ function captureCreates() {
   server.use(
     http.post('/api/lessons', async ({ request }) => {
       bodies.push((await request.json()) as CreateLessonRequest)
-      return HttpResponse.json(lessonResponse(), { status: 201 })
+      return dataResponse(lessonResponse(), { status: 201 })
     }),
   )
   return bodies
@@ -205,7 +204,7 @@ describe('CreateLessonDialog — generated meetings', () => {
       setup: () =>
         server.use(
           http.get('*/api/integrations', () =>
-            HttpResponse.json([
+            dataResponse([
               integrationResponse({ permissions: [{ permission: 'MEET', enabled: false }] }),
             ]),
           ),
@@ -221,7 +220,7 @@ describe('CreateLessonDialog — generated meetings', () => {
       server.use(
         http.post('*/api/lessons/meetings', () => {
           requested += 1
-          return HttpResponse.json(meetingResponse())
+          return dataResponse(meetingResponse())
         }),
       )
       renderDialog()
@@ -288,7 +287,7 @@ describe('CreateLessonDialog — generated meetings', () => {
       http.post('*/api/lessons/meetings', async () => {
         await gate
         served.count += 1
-        return HttpResponse.json(meetingResponse())
+        return dataResponse(meetingResponse())
       }),
     )
     return { release, served }

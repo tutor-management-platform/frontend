@@ -2,6 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { invitationResponse, pageResponse } from '@/test/fixtures'
 import { PendingInvitations } from './pending-invitations'
@@ -23,7 +24,7 @@ function serveInvitations() {
     invitationResponse({ id: EXPIRED, email: 'expired@example.com', expired: true }),
   ]
   server.use(
-    http.get('*/api/students/invitations', () => HttpResponse.json(pageResponse(invitations))),
+    http.get('*/api/students/invitations', () => dataResponse(pageResponse(invitations))),
     http.delete('*/api/students/invitations/:id', ({ params }) => {
       invitations = invitations.filter((invitation) => invitation.id !== params.id)
       return new HttpResponse(null, { status: 204 })
@@ -68,7 +69,7 @@ describe('PendingInvitations', () => {
       http.get('*/api/students/invitations', () => {
         calls += 1
         const sent = calls > 1 ? {} : { lastSentAt: null }
-        return HttpResponse.json(pageResponse([invitationResponse({ id: SENT, ...sent })]))
+        return dataResponse(pageResponse([invitationResponse({ id: SENT, ...sent })]))
       }),
     )
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -91,7 +92,7 @@ describe('PendingInvitations', () => {
         const query = new URL(request.url).searchParams
         const page = Number(query.get('page'))
         const size = Number(query.get('size'))
-        return HttpResponse.json({
+        return dataResponse({
           content: all.slice(page * size, (page + 1) * size),
           page,
           size,
@@ -111,7 +112,7 @@ describe('PendingInvitations', () => {
     server.use(
       http.get('*/api/students/invitations', () => {
         asked = true
-        return HttpResponse.json(pageResponse([]))
+        return dataResponse(pageResponse([]))
       }),
     )
     renderWidget()
@@ -123,7 +124,7 @@ describe('PendingInvitations', () => {
   it('leaves an invitation on its way to the platform', async () => {
     server.use(
       http.get('*/api/students/invitations', () =>
-        HttpResponse.json(
+        dataResponse(
           pageResponse([
             invitationResponse({ id: SENT, email: 'sent@example.com' }),
             invitationResponse({ id: FAILED, email: 'sending@example.com', lastSentAt: null }),
@@ -151,7 +152,7 @@ describe('PendingInvitations', () => {
         sent.push(await request.json())
         const next = invitationResponse({ id, email, lastSentAt: null })
         invitations.replace(id, next)
-        return HttpResponse.json(next, { status: 202 })
+        return dataResponse(next, { status: 202 })
       }),
     )
     renderWidget()

@@ -12,7 +12,9 @@ export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
   return queryOptions({
     queryKey: queryKeys.students.list(status, page),
     queryFn: async () => {
-      const { data } = await getStudents({
+      const {
+        data: { data },
+      } = await getStudents({
         query: { page, size: 20, ...(status ? { status } : {}) },
         throwOnError: true,
         ...skipErrorToast, // Сторінка сама обробляє 5xx помилки (FR-8)
@@ -32,7 +34,9 @@ export function studentQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.students.detail(id),
     queryFn: async () => {
-      const { data } = await getStudent({ path: { tutor_student_id: id }, throwOnError: true })
+      const {
+        data: { data },
+      } = await getStudent({ path: { tutor_student_id: id }, throwOnError: true })
       return toRosterStudent(data)
     },
   })
@@ -55,7 +59,9 @@ export function activeRosterQueryOptions() {
     queryFn: async () => {
       const students: RosterStudent[] = []
       for (let page = 0; ; page += 1) {
-        const { data } = await getStudents({
+        const {
+          data: { data },
+        } = await getStudents({
           query: { page, size: 100, status: 'ACTIVE' },
           throwOnError: true,
           ...skipErrorToast,
@@ -78,7 +84,9 @@ export function rosterQueryOptions() {
     queryFn: async () => {
       const students: RosterStudent[] = []
       for (let page = 0; ; page += 1) {
-        const { data } = await getStudents({
+        const {
+          data: { data },
+        } = await getStudents({
           query: { page, size: 100 },
           throwOnError: true,
           ...skipErrorToast,

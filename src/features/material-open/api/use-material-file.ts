@@ -8,7 +8,9 @@ import type { Material } from '@/entities/material'
 const OBJECT_URL_TTL_MS = 60_000
 
 async function signedUrlFor(materialId: string): Promise<string> {
-  const { data } = await getMaterialDownloadUrl({
+  const {
+    data: { data },
+  } = await getMaterialDownloadUrl({
     path: { material_id: materialId },
     throwOnError: true,
   })

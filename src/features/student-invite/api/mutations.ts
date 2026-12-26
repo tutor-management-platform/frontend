@@ -6,7 +6,9 @@ export function useInviteStudent() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (email: string) => {
-      const { data } = await inviteStudent({
+      const {
+        data: { data },
+      } = await inviteStudent({
         body: { email },
         throwOnError: true,
         ...skipErrorToast,

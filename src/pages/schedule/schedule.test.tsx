@@ -10,6 +10,7 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import userEvent from '@testing-library/user-event'
 import {
@@ -70,15 +71,15 @@ function mockBackend({
 }) {
   server.use(
     // en-GB: Monday week start, 24h clock — matches the spec's Warsaw examples.
-    http.get('/api/users/me', () => HttpResponse.json(userResponse({ timezone, locale: 'en-GB' }))),
-    http.get('/api/workspaces', () => HttpResponse.json(pageResponse([]))),
+    http.get('/api/users/me', () => dataResponse(userResponse({ timezone, locale: 'en-GB' }))),
+    http.get('/api/workspaces', () => dataResponse(pageResponse([]))),
     http.get('/api/lessons', ({ request }) => {
       onLessonsRequest?.(new URL(request.url))
-      return HttpResponse.json(lessons)
+      return dataResponse(lessons)
     }),
     http.get('/api/lessons/:lessonId', () =>
       lessonDetail
-        ? HttpResponse.json(lessonDetail)
+        ? dataResponse(lessonDetail)
         : HttpResponse.json({ message: 'Lesson not found' }, { status: 404 }),
     ),
   )
@@ -188,7 +189,7 @@ describe('SchedulePage', () => {
     server.use(
       http.post('/api/lessons', async ({ request }) => {
         created.push(await request.json())
-        return HttpResponse.json(lessonResponse(), { status: 201 })
+        return dataResponse(lessonResponse(), { status: 201 })
       }),
     )
     renderSchedule('/schedule?view=day&date=2026-09-15')
@@ -228,7 +229,7 @@ describe('SchedulePage', () => {
         attempts += 1
         return attempts === 1
           ? HttpResponse.json({ message: 'Boom' }, { status: 500 })
-          : HttpResponse.json(lessonResponse({ description: 'Irregular verbs, part 2' }))
+          : dataResponse(lessonResponse({ description: 'Irregular verbs, part 2' }))
       }),
     )
     renderSchedule(`/schedule?view=month&date=2026-09-15&lesson=${UUID.lesson}`)

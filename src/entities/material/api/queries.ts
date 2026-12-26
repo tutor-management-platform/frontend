@@ -36,8 +36,8 @@ export function useMaterials(options: GetMaterialsOptions = {}) {
         }
 
         return {
-          ...data,
-          content: data.content.map(toMaterialFromSummary),
+          ...data.data,
+          content: data.data.content.map(toMaterialFromSummary),
         }
       },
     }),
@@ -68,8 +68,8 @@ export function useWorkspaceMaterials({ workspaceId, page, size }: GetWorkspaceM
         }
 
         return {
-          ...data,
-          content: data.content.map(toAttachedMaterial),
+          ...data.data,
+          content: data.data.content.map(toAttachedMaterial),
         }
       },
     }),

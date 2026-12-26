@@ -18,7 +18,9 @@ export function useUploadMaterial() {
 
   return useMutation({
     mutationFn: async ({ file, title, description, categoryId, onProgress }: UploadMaterialInput) => {
-      const { data } = await createMaterial({
+      const {
+        data: { data },
+      } = await createMaterial({
         body: {
           title,
           description: description || undefined,

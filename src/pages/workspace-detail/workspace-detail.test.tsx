@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   UUID,
@@ -51,7 +52,7 @@ function renderDetail(
     http.get('*/api/workspaces/:id', ({ params }) => {
       if (serverError) return new HttpResponse(null, { status: 500 })
       return state.workspace && params.id === state.workspace.id
-        ? HttpResponse.json(state.workspace)
+        ? dataResponse(state.workspace)
         : new HttpResponse(null, { status: 404 })
     }),
     http.patch('*/api/workspaces/:id/archive', () => {
@@ -70,13 +71,13 @@ function renderDetail(
       if (state.workspace) {
         Object.assign(state.workspace, body, { lessonPrice: toWirePrice(body.lessonPrice) })
       }
-      return HttpResponse.json(state.workspace)
+      return dataResponse(state.workspace)
     }),
-    http.get('*/api/users/me', () => HttpResponse.json(userResponse())),
-    http.get('*/api/workspaces', () => HttpResponse.json(pageResponse([]))),
-    http.get('*/api/homeworks', () => HttpResponse.json(pageResponse([]))),
+    http.get('*/api/users/me', () => dataResponse(userResponse())),
+    http.get('*/api/workspaces', () => dataResponse(pageResponse([]))),
+    http.get('*/api/homeworks', () => dataResponse(pageResponse([]))),
     http.get('*/api/workspaces/:id/materials', () =>
-      HttpResponse.json(workspaceMaterialsPageResponse([workspaceMaterialResponse()])),
+      dataResponse(workspaceMaterialsPageResponse([workspaceMaterialResponse()])),
     ),
   )
 
@@ -175,7 +176,7 @@ describe('WorkspaceDetailPage', () => {
     server.use(
       http.post('*/api/lessons', async ({ request }) => {
         lessons.push(await request.json())
-        return HttpResponse.json(lessonResponse({ workspaceId: UUID.workspace }), { status: 201 })
+        return dataResponse(lessonResponse({ workspaceId: UUID.workspace }), { status: 201 })
       }),
     )
     renderDetail()

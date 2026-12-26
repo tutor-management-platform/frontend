@@ -24,7 +24,9 @@ export function lessonsQueryOptions({ from, to, status, workspaceId }: LessonsFi
   return queryOptions({
     queryKey: queryKeys.lessons.range(from, to, status, workspaceId),
     queryFn: async () => {
-      const { data } = await getLessonsRequest({
+      const {
+        data: { data },
+      } = await getLessonsRequest({
         query: { from, to, status, workspaceId },
         throwOnError: true,
         ...skipErrorToast,
@@ -46,7 +48,9 @@ export function lessonQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.lessons.detail(id),
     queryFn: async () => {
-      const { data } = await getLessonRequest({
+      const {
+        data: { data },
+      } = await getLessonRequest({
         path: { lesson_id: id },
         throwOnError: true,
         ...skipErrorToast,
@@ -66,7 +70,9 @@ export function lessonAttendanceQueryOptions(lessonId: string) {
   return queryOptions({
     queryKey: queryKeys.lessons.attendance(lessonId),
     queryFn: async () => {
-      const { data } = await getLessonAttendanceRequest({
+      const {
+        data: { data },
+      } = await getLessonAttendanceRequest({
         path: { lesson_id: lessonId },
         throwOnError: true,
         ...skipErrorToast,

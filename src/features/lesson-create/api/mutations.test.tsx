@@ -1,7 +1,8 @@
 import { renderHook } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 
 import { queryKeys } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse } from '@/test/fixtures'
 import { useCreateLesson } from './mutations'
@@ -26,9 +27,7 @@ function renderCreateLesson() {
 
 describe('useCreateLesson', () => {
   it('refreshes the calendar and finances: a past lesson is already earned', async () => {
-    server.use(
-      http.post('*/api/lessons', () => HttpResponse.json(lessonResponse(), { status: 201 })),
-    )
+    server.use(http.post('*/api/lessons', () => dataResponse(lessonResponse(), { status: 201 })))
     const { result, queryClient } = renderCreateLesson()
 
     await result.current.mutateAsync({

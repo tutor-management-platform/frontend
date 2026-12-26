@@ -10,7 +10,9 @@ export function useEditMaterial() {
 
   return useMutation({
     mutationFn: async (data: Parameters<typeof updateMaterial>[0]) => {
-      const { data: response } = await updateMaterial({
+      const {
+        data: { data: response },
+      } = await updateMaterial({
         ...data,
         throwOnError: true,
         ...skipErrorToast,
@@ -40,7 +42,9 @@ export function useAssignMaterialCategory() {
       categoryId: string | null
       categoryName?: string
     }) => {
-      const { data } = await updateMaterial({
+      const {
+        data: { data },
+      } = await updateMaterial({
         path: { material_id: materialId },
         body: { categoryId },
         throwOnError: true,

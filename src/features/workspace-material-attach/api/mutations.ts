@@ -11,7 +11,9 @@ export function useAttachMaterial(workspaceId: string) {
 
   return useMutation({
     mutationFn: async (materialId: string) => {
-      const { data } = await attachMaterial({
+      const {
+        data: { data },
+      } = await attachMaterial({
         path: { workspace_id: workspaceId },
         body: { materialId },
         throwOnError: true,

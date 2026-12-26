@@ -33,7 +33,9 @@ function useRefreshAttachments(homeworkId: string) {
 }
 
 async function uploadToLibrary({ file, onProgress }: AttachFileInput): Promise<string> {
-  const { data } = await createMaterial({
+  const {
+    data: { data },
+  } = await createMaterial({
     body: {
       title: titleFromFileName(file.name),
       fileName: file.name,
@@ -72,7 +74,9 @@ function isSameFile(a: File, b: File) {
 }
 
 async function uploadToHomework(homeworkId: string, { file, onProgress }: AttachFileInput) {
-  const { data: upload } = await reserveHomeworkUpload({
+  const {
+    data: { data: upload },
+  } = await reserveHomeworkUpload({
     path: { homework_id: homeworkId },
     body: {
       fileName: file.name,
@@ -163,7 +167,9 @@ export function useAttachHomeworkMaterial(homeworkId: string) {
 
   return useMutation({
     mutationFn: async (materialId: string) => {
-      const { data } = await attachMaterialToHomework({
+      const {
+        data: { data },
+      } = await attachMaterialToHomework({
         path: { homework_id: homeworkId },
         body: { materialId },
         throwOnError: true,

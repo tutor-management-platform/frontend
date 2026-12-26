@@ -11,7 +11,9 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
   return queryOptions({
     queryKey: queryKeys.workspaces.list(status),
     queryFn: async () => {
-      const { data } = await getWorkspaces({
+      const {
+        data: { data },
+      } = await getWorkspaces({
         query: status ? { status } : undefined,
         throwOnError: true,
         ...skipErrorToast,
@@ -26,11 +28,15 @@ export function workspaceQueryOptions(id: string) {
   return queryOptions({
     queryKey: queryKeys.workspaces.detail(id),
     queryFn: async () => {
-      const { data } = await getWorkspace({
+      const {
+        data: { data },
+      } = await getWorkspace({
         path: { workspace_id: id },
         throwOnError: true,
         ...skipErrorToast,
       })
+      // A student gets another shape, which no screen shows.
+      if (!('tutorId' in data)) throw new Error('Only a tutor can open this workspace')
       return toWorkspace(data)
     },
   })
@@ -49,7 +55,9 @@ export function workspaceMembersQueryOptions(workspaceId: string) {
   return queryOptions({
     queryKey: queryKeys.workspaces.members(workspaceId),
     queryFn: async () => {
-      const { data } = await getMembers({
+      const {
+        data: { data },
+      } = await getMembers({
         path: { workspace_id: workspaceId },
         throwOnError: true,
         ...skipErrorToast,

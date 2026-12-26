@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { toMaterial } from '@/entities/material'
 import { materialResponse } from '@/test/fixtures'
@@ -37,7 +38,7 @@ afterEach(() => {
 describe('useMaterialFile.open', () => {
   it('shows the file in its real MIME type in a tab opened straight from the click', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
+      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
       http.get(SIGNED_URL, () => HttpResponse.text('%PDF%')),
     )
     const tab = stubTab()
@@ -71,7 +72,7 @@ describe('useMaterialFile.open', () => {
       release = resolve
     })
     server.use(
-      http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
+      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
       http.get(SIGNED_URL, async () => {
         await gate
         return HttpResponse.text('%PDF%')
@@ -97,7 +98,7 @@ describe('useMaterialFile.open', () => {
 describe('useMaterialFile.download', () => {
   it('hands the signed link to the browser', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => HttpResponse.json({ url: SIGNED_URL })),
+      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
     )
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,

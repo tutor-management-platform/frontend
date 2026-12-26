@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 
 import { queryKeys } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { materialResponse, UUID } from '@/test/fixtures'
 import { useAssignMaterialCategory, useEditMaterial } from './mutations'
@@ -37,7 +38,7 @@ describe('useEditMaterial', () => {
     server.use(
       http.patch('*/api/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
-        return HttpResponse.json(materialResponse({ title: 'Past perfect' }))
+        return dataResponse(materialResponse({ title: 'Past perfect' }))
       }),
     )
 
@@ -77,7 +78,7 @@ describe('useAssignMaterialCategory', () => {
     server.use(
       http.patch('*/api/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
-        return HttpResponse.json(materialResponse({ categoryId: UUID.materialCategory }))
+        return dataResponse(materialResponse({ categoryId: UUID.materialCategory }))
       }),
     )
 
@@ -100,7 +101,7 @@ describe('useAssignMaterialCategory', () => {
     server.use(
       http.patch('*/api/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
-        return HttpResponse.json(materialResponse({ categoryId: null }))
+        return dataResponse(materialResponse({ categoryId: null }))
       }),
     )
 

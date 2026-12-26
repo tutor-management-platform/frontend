@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { meetingResponse, zoomMeetingResponse } from '@/test/fixtures'
 import { useCreateMeeting, useMeetingLink } from './meeting'
@@ -50,7 +51,7 @@ describe('useCreateMeeting', () => {
     server.use(
       http.post('*/api/lessons/meetings', async ({ request }) => {
         sent = await request.json()
-        return HttpResponse.json(zoomMeetingResponse())
+        return dataResponse(zoomMeetingResponse())
       }),
     )
     const { result } = renderMutation()
@@ -120,7 +121,7 @@ describe('useMeetingLink', () => {
     server.use(
       http.post('*/api/lessons/meetings', async () => {
         await new Promise<void>((resolve) => (release = resolve))
-        return HttpResponse.json(zoomMeetingResponse())
+        return dataResponse(zoomMeetingResponse())
       }),
     )
     const { result } = renderLink()

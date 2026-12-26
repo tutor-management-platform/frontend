@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 
 import { queryKeys } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { useUpdateLesson } from './mutations'
@@ -38,7 +39,7 @@ describe('useUpdateLesson', () => {
       http.patch('*/api/lessons/:lessonId', async ({ request, params }) => {
         expect(params.lessonId).toBe(UUID.lesson)
         sent = await request.json()
-        return HttpResponse.json(lessonResponse({ title: 'Past perfect' }))
+        return dataResponse(lessonResponse({ title: 'Past perfect' }))
       }),
     )
     const { result } = renderUpdateLesson()
@@ -49,7 +50,7 @@ describe('useUpdateLesson', () => {
   })
 
   it('refreshes the calendar, the lesson details and the finances', async () => {
-    server.use(http.patch('*/api/lessons/:lessonId', () => HttpResponse.json(lessonResponse())))
+    server.use(http.patch('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
     const { result, queryClient } = renderUpdateLesson()
 
     await result.current.mutateAsync({ price: 150 })
