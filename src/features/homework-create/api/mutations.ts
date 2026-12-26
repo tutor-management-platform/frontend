@@ -10,7 +10,9 @@ export function useCreateHomework() {
 
   return useMutation({
     mutationFn: async (body: Parameters<typeof createHomework>[0]['body']) => {
-      const { data } = await createHomework({ body, throwOnError: true, ...skipErrorToast })
+      const {
+        data: { data },
+      } = await createHomework({ body, throwOnError: true, ...skipErrorToast })
       return data
     },
     onSuccess: (homework) => {

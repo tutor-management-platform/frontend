@@ -5,6 +5,7 @@ import { http, HttpResponse, type RequestHandler } from 'msw'
 
 import { toHomework } from '@/entities/homework'
 import type { HomeworkSubmissionResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, homeworkResponse, submissionFileResponse, submissionResponse } from '@/test/fixtures'
 import { HomeworkSubmissionSection } from './homework-submission-section'
@@ -26,10 +27,10 @@ function renderSection(
   }
 
   server.use(
-    http.get('*/api/homeworks/:id/submission', () => HttpResponse.json(state.submission)),
+    http.get('*/api/homeworks/:id/submission', () => dataResponse(state.submission)),
     http.post('*/api/homeworks/:id/submission/attachments/uploads', () => {
       state.reserved += 1
-      return HttpResponse.json(
+      return dataResponse(
         {
           key: 'homeworks/h/submissions/s/answer.pdf',
           url: UPLOAD_URL,
@@ -56,7 +57,7 @@ function renderSection(
         ...state.submission,
         attachments: [...(state.submission?.attachments ?? []), attachment],
       })
-      return HttpResponse.json(attachment, { status: 201 })
+      return dataResponse(attachment, { status: 201 })
     }),
     http.delete('*/api/homeworks/:id/submission/attachments/:attachmentId', ({ params }) => {
       state.removed.push(String(params.attachmentId))
@@ -72,7 +73,7 @@ function renderSection(
         status: 'SUBMITTED_ON_TIME',
         submittedAt: '2026-10-09T18:00:00Z',
       })
-      return HttpResponse.json(state.submission)
+      return dataResponse(state.submission)
     }),
   )
   server.use(...overrides)
@@ -265,7 +266,7 @@ describe('HomeworkSubmissionSection', () => {
     renderSection(
       null,
       http.get('*/api/homeworks/:id/submission', () =>
-        fails ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(null),
+        fails ? new HttpResponse(null, { status: 500 }) : dataResponse(null),
       ),
     )
 

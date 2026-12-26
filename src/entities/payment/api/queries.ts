@@ -13,7 +13,9 @@ export function monthPaymentsQueryOptions(month: string) {
       const { from, to } = monthRange(month)
       const payments: Payment[] = []
       for (let page = 0; ; page += 1) {
-        const { data } = await getPayments({
+        const {
+          data: { data },
+        } = await getPayments({
           query: { from, to, page, size: 100 },
           throwOnError: true,
           ...skipErrorToast,
@@ -42,7 +44,9 @@ export function balancesQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.finance.balances,
     queryFn: async () => {
-      const { data } = await getBalances({ throwOnError: true, ...skipErrorToast })
+      const {
+        data: { data },
+      } = await getBalances({ throwOnError: true, ...skipErrorToast })
       return data.map(toBalance)
     },
   })
@@ -57,7 +61,9 @@ export function monthlyFiguresQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.finance.monthly,
     queryFn: async () => {
-      const { data } = await getMonthlyFigures({ query: { months: 12 }, throwOnError: true, ...skipErrorToast })
+      const {
+        data: { data },
+      } = await getMonthlyFigures({ query: { months: 12 }, throwOnError: true, ...skipErrorToast })
       return data.map(toMonthlyFigure)
     },
   })

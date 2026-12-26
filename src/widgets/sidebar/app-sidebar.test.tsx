@@ -6,14 +6,15 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { SidebarProvider } from '@/shared/ui'
 import { userResponse } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { AppSidebar } from './app-sidebar'
 
 it('announces the logo as Lumen', async () => {
-  server.use(http.get('*/api/users/me', () => HttpResponse.json(userResponse())))
+  server.use(http.get('*/api/users/me', () => dataResponse(userResponse())))
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (

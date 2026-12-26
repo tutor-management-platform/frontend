@@ -7,7 +7,9 @@ export function useHomeworkAttachments(homeworkId: string) {
   return useQuery({
     queryKey: queryKeys.homework.attachments(homeworkId),
     queryFn: async ({ signal }) => {
-      const { data } = await getHomeworkAttachments({
+      const {
+        data: { data },
+      } = await getHomeworkAttachments({
         path: { homework_id: homeworkId },
         signal,
         throwOnError: true,

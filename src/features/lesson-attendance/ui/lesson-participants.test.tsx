@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toLessonDetails } from '@/entities/lesson'
 import type { LessonParticipantResponse, LessonResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, lessonParticipantResponse, lessonResponse } from '@/test/fixtures'
 import { LessonParticipants } from './lesson-participants'
@@ -23,7 +24,7 @@ function renderParticipants(overrides: Partial<LessonResponse> = {}) {
 }
 
 function serveParticipants(...participants: LessonParticipantResponse[]) {
-  server.use(http.get('*/api/lessons/:lessonId/attendance', () => HttpResponse.json(participants)))
+  server.use(http.get('*/api/lessons/:lessonId/attendance', () => dataResponse(participants)))
 }
 
 function captureMarks() {
@@ -32,7 +33,7 @@ function captureMarks() {
     http.put('*/api/lessons/:lessonId/attendance/:tutorStudentId', async ({ request, params }) => {
       const body = (await request.json()) as Partial<LessonParticipantResponse>
       marks.push({ tutorStudentId: params.tutorStudentId, ...body })
-      return HttpResponse.json(lessonParticipantResponse(body))
+      return dataResponse(lessonParticipantResponse(body))
     }),
   )
   return marks

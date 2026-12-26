@@ -1,6 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { emitSessionExpired } from '@/shared/api'
@@ -32,7 +33,7 @@ beforeEach(() => {
 
 describe('useAuth', () => {
   it('reflects an authenticated session from me()', async () => {
-    server.use(http.get('*/api/users/me', () => HttpResponse.json(user)))
+    server.use(http.get('*/api/users/me', () => dataResponse(user)))
     const { wrapper } = setup()
     const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -54,7 +55,7 @@ describe('useAuth', () => {
     let loggedIn = false
     server.use(
       http.get('*/api/users/me', () =>
-        loggedIn ? HttpResponse.json(user) : new HttpResponse(null, { status: 401 }),
+        loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
       refreshFails,
       http.post('*/api/auth/login', () => {
@@ -74,7 +75,7 @@ describe('useAuth', () => {
 
   it('login goes back to a remembered invitation', async () => {
     server.use(
-      http.get('*/api/users/me', () => HttpResponse.json(user)),
+      http.get('*/api/users/me', () => dataResponse(user)),
       http.post('*/api/auth/login', () => new HttpResponse(null, { status: 200 })),
     )
     pendingInvitation.remember('abc')
@@ -96,7 +97,7 @@ describe('useAuth', () => {
     let loggedIn = true
     server.use(
       http.get('*/api/users/me', () =>
-        loggedIn ? HttpResponse.json(user) : new HttpResponse(null, { status: 401 }),
+        loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
       refreshFails,
       http.post('*/api/auth/logout', () => {
@@ -118,7 +119,7 @@ describe('useAuth', () => {
 
 describe('useSessionExpiry', () => {
   it('settles the session to unauthenticated and redirects on SESSION_EXPIRED', async () => {
-    server.use(http.get('*/api/users/me', () => HttpResponse.json(user)))
+    server.use(http.get('*/api/users/me', () => dataResponse(user)))
     const { wrapper } = setup()
     const { result } = renderHook(
       () => {

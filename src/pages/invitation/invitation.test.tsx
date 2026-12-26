@@ -12,6 +12,7 @@ import {
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { useSessionExpiry } from '@/features/auth'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { invitationPreviewResponse, studentResponse, userResponse } from '@/test/fixtures'
 import { InvitationPage } from './index'
@@ -23,14 +24,12 @@ const signedOut = [
 ]
 
 function signedInAs(email: string, role: 'TUTOR' | 'STUDENT' = 'STUDENT') {
-  return http.get('*/api/users/me', () => HttpResponse.json(userResponse({ email, role })))
+  return http.get('*/api/users/me', () => dataResponse(userResponse({ email, role })))
 }
 
 function servePreview(overrides: Parameters<typeof invitationPreviewResponse>[0] = {}) {
   server.use(
-    http.get('*/api/invitations/:token', () =>
-      HttpResponse.json(invitationPreviewResponse(overrides)),
-    ),
+    http.get('*/api/invitations/:token', () => dataResponse(invitationPreviewResponse(overrides))),
   )
 }
 
@@ -129,7 +128,7 @@ describe('InvitationPage', () => {
       signedInAs('john@example.com'),
       http.post('*/api/invitations/:token/accept', ({ params }) => {
         accepted.push(String(params.token))
-        return HttpResponse.json(studentResponse(), { status: 201 })
+        return dataResponse(studentResponse(), { status: 201 })
       }),
     )
     servePreview()

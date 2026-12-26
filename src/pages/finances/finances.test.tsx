@@ -10,6 +10,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   balanceResponse,
@@ -47,14 +48,14 @@ function renderFinances({
 
   server.use(
     http.get('*/api/users/me', () =>
-      HttpResponse.json(userResponse({ timezone: 'Europe/Warsaw', locale: 'en' })),
+      dataResponse(userResponse({ timezone: 'Europe/Warsaw', locale: 'en' })),
     ),
     http.get('*/api/students', () =>
-      HttpResponse.json(pageResponse([studentResponse({ fullName: 'Marta Lis' })])),
+      dataResponse(pageResponse([studentResponse({ fullName: 'Marta Lis' })])),
     ),
-    http.get('*/api/balances', () => HttpResponse.json(balances)),
+    http.get('*/api/balances', () => dataResponse(balances)),
     http.get('*/api/finance/monthly', () =>
-      failures-- > 0 ? new HttpResponse(null, { status: 500 }) : HttpResponse.json(figures),
+      failures-- > 0 ? new HttpResponse(null, { status: 500 }) : dataResponse(figures),
     ),
     http.get('*/api/payments', ({ request }) => {
       const query = new URL(request.url).searchParams
@@ -67,7 +68,7 @@ function renderFinances({
           payment.paidOn <= String(query.get('to')),
       )
       const page = Number(query.get('page'))
-      return HttpResponse.json({
+      return dataResponse({
         content: inMonth.slice(page * size, (page + 1) * size),
         page,
         size,
@@ -78,7 +79,7 @@ function renderFinances({
     http.post('*/api/payments', async ({ request }) => {
       const body = await request.json()
       recorded.push(body)
-      return HttpResponse.json(paymentResponse({ id: UUID.otherStudent, ...(body as object) }), {
+      return dataResponse(paymentResponse({ id: UUID.otherStudent, ...(body as object) }), {
         status: 201,
       })
     }),

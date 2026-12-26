@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { materialCategoryResponse } from '@/test/fixtures'
 import { ManageCategoriesDialog } from './manage-categories-dialog'
@@ -29,7 +30,7 @@ describe('ManageCategoriesDialog', () => {
   it('lists the tutor categories', async () => {
     server.use(
       http.get('*/api/material-categories', () =>
-        HttpResponse.json([
+        dataResponse([
           materialCategoryResponse(),
           materialCategoryResponse({
             id: '15151515-1515-4151-8151-151515151515',
@@ -48,10 +49,10 @@ describe('ManageCategoriesDialog', () => {
   it('starts from an empty list and adds a category in the picked colour, then clears the field', async () => {
     let created: unknown
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([])),
+      http.get('*/api/material-categories', () => dataResponse([])),
       http.post('*/api/material-categories', async ({ request }) => {
         created = await request.json()
-        return HttpResponse.json(materialCategoryResponse({ color: 'TEAL' }), { status: 201 })
+        return dataResponse(materialCategoryResponse({ color: 'TEAL' }), { status: 201 })
       }),
     )
 
@@ -79,11 +80,11 @@ describe('ManageCategoriesDialog', () => {
     let renamed: unknown
     server.use(
       http.get('*/api/material-categories', () =>
-        HttpResponse.json([materialCategoryResponse({ color: 'VIOLET' })]),
+        dataResponse([materialCategoryResponse({ color: 'VIOLET' })]),
       ),
       http.patch(`*/api/material-categories/${CATEGORY_ID}`, async ({ request }) => {
         renamed = await request.json()
-        return HttpResponse.json(materialCategoryResponse({ name: 'Vocabulary' }))
+        return dataResponse(materialCategoryResponse({ name: 'Vocabulary' }))
       }),
     )
 
@@ -106,7 +107,7 @@ describe('ManageCategoriesDialog', () => {
   it('asks before deleting and says what happens to the materials', async () => {
     let deleted = false
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.delete(`*/api/material-categories/${CATEGORY_ID}`, () => {
         deleted = true
         return new HttpResponse(null, { status: 204 })
@@ -129,7 +130,7 @@ describe('ManageCategoriesDialog', () => {
   it('leaves the category alone when the deletion is called off', async () => {
     let deleted = false
     server.use(
-      http.get('*/api/material-categories', () => HttpResponse.json([materialCategoryResponse()])),
+      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
       http.delete(`*/api/material-categories/${CATEGORY_ID}`, () => {
         deleted = true
         return new HttpResponse(null, { status: 204 })

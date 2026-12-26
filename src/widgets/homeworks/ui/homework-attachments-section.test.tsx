@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw'
 
 import { toHomework } from '@/entities/homework'
 import type { HomeworkAttachmentResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   homeworkFileResponse,
@@ -50,10 +51,10 @@ function renderSection(
   }
 
   server.use(
-    http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json(backend.attachments)),
+    http.get('*/api/homeworks/:id/attachments', () => dataResponse(backend.attachments)),
     http.post('*/api/homeworks/:id/attachments/uploads', async ({ request }) => {
       await record(request)
-      return HttpResponse.json({ key: UPLOAD_KEY, ...UPLOAD }, { status: 201 })
+      return dataResponse({ key: UPLOAD_KEY, ...UPLOAD }, { status: 201 })
     }),
     http.post('*/api/homeworks/:id/attachments', async ({ request }) => {
       await record(request)
@@ -64,12 +65,12 @@ function renderSection(
           ? homeworkLinkResponse({ url: body.url, name: body.name ?? null })
           : homeworkFileResponse({ name: body.fileName })
       backend.attachments = [...backend.attachments, attachment]
-      return HttpResponse.json(attachment, { status: 201 })
+      return dataResponse(attachment, { status: 201 })
     }),
     http.post('*/api/homeworks/:id/materials', async ({ request }) => {
       await record(request)
       backend.attachments = [...backend.attachments, LIBRARY_ITEM]
-      return HttpResponse.json(LIBRARY_ITEM, { status: 201 })
+      return dataResponse(LIBRARY_ITEM, { status: 201 })
     }),
     http.delete('*/api/homeworks/:id/attachments/:attachmentId', async ({ request, params }) => {
       await record(request)
@@ -77,11 +78,11 @@ function renderSection(
       return new HttpResponse(null, { status: 204 })
     }),
     http.get('*/api/materials', () =>
-      HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+      dataResponse(materialsPageResponse([materialSummaryResponse()])),
     ),
     http.post('*/api/materials', async ({ request }) => {
       await record(request)
-      return HttpResponse.json({ material: materialResponse(), upload: UPLOAD }, { status: 201 })
+      return dataResponse({ material: materialResponse(), upload: UPLOAD }, { status: 201 })
     }),
     http.put(UPLOAD.url, () => {
       backend.uploads.push(UPLOAD.url)
@@ -249,7 +250,7 @@ describe('HomeworkAttachmentsSection', () => {
         attachAttempts.push(await request.json())
         if (attachAttempts.length === 1) return new HttpResponse(null, { status: 500 })
         backend.attachments = [...backend.attachments, LIBRARY_ITEM]
-        return HttpResponse.json(LIBRARY_ITEM, { status: 201 })
+        return dataResponse(LIBRARY_ITEM, { status: 201 })
       }),
     )
     await screen.findByText(/No attachments yet/)
@@ -388,7 +389,7 @@ describe('HomeworkAttachmentsSection', () => {
     const backend = renderSection()
     // The attachments never come back with the new material, as if the
     // refetch were still on its way.
-    server.use(http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])))
+    server.use(http.get('*/api/homeworks/:id/attachments', () => dataResponse([])))
     await screen.findByText(/No attachments yet/)
 
     await openMenuItem(user, 'From library')
@@ -441,7 +442,7 @@ describe('HomeworkAttachmentsSection', () => {
     server.use(
       http.get('*/api/homeworks/:id/attachments/:attachmentId/download-url', ({ params }) =>
         params.attachmentId === UUID.homeworkFile
-          ? HttpResponse.json({ url: signedUrl })
+          ? dataResponse({ url: signedUrl })
           : new HttpResponse(null, { status: 404 }),
       ),
     )

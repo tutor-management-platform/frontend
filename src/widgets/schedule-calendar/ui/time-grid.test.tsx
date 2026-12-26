@@ -1,8 +1,9 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { toLesson } from '@/entities/lesson'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { lessonResponse, lessonSummaryResponse } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
 import { HOUR_PX, TimeGrid } from './time-grid'
@@ -26,7 +27,7 @@ beforeEach(() => {
     toJSON: () => ({}),
   })
   HTMLElement.prototype.setPointerCapture = vi.fn()
-  server.use(http.get('*/api/lessons/:lessonId', () => HttpResponse.json(lessonResponse())))
+  server.use(http.get('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
 })
 
 afterEach(() => vi.restoreAllMocks())

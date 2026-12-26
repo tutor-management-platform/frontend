@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   materialSummaryResponse,
@@ -23,7 +24,7 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
 
   server.use(
     http.get('*/api/workspaces/:workspaceId/materials', () =>
-      HttpResponse.json(workspaceMaterialsPageResponse(state.attached)),
+      dataResponse(workspaceMaterialsPageResponse(state.attached)),
     ),
     http.post('*/api/workspaces/:workspaceId/materials', async ({ request }) => {
       const body = (await request.json()) as { materialId: string }
@@ -35,7 +36,7 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
 
       const material = workspaceMaterialResponse({ id: body.materialId })
       state.attached = [material, ...state.attached]
-      return HttpResponse.json(material, { status: 201 })
+      return dataResponse(material, { status: 201 })
     }),
     http.delete('*/api/workspaces/:workspaceId/materials/:materialId', ({ params }) => {
       detached.push(params.materialId as string)
@@ -43,7 +44,7 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
       return new HttpResponse(null, { status: 204 })
     }),
     http.get('*/api/materials', () =>
-      HttpResponse.json(materialsPageResponse([materialSummaryResponse()])),
+      dataResponse(materialsPageResponse([materialSummaryResponse()])),
     ),
   )
 
@@ -140,7 +141,7 @@ describe('WorkspaceMaterialsPanel', () => {
     server.use(
       http.get('*/api/materials', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page') ?? 0)
-        return HttpResponse.json({
+        return dataResponse({
           content: [
             materialSummaryResponse({
               id: page === 0 ? UUID.material : UUID.otherMaterial,

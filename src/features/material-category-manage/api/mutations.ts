@@ -26,7 +26,9 @@ export function useCreateMaterialCategory() {
 
   return useMutation({
     mutationFn: async ({ name, color }: { name: string; color: MaterialCategoryColor }) => {
-      const { data } = await createMaterialCategory({
+      const {
+        data: { data },
+      } = await createMaterialCategory({
         body: { name, color },
         throwOnError: true,
       })
@@ -53,7 +55,9 @@ export function useRenameMaterialCategory() {
       name: string
       color: MaterialCategoryColor
     }) => {
-      const { data } = await updateMaterialCategory({
+      const {
+        data: { data },
+      } = await updateMaterialCategory({
         path: { category_id: id },
         body: { name, color },
         throwOnError: true,

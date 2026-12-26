@@ -17,6 +17,7 @@ import type {
   UpdateHomeworkRequest,
 } from '@/shared/api'
 import type { HomeworkStatus } from '@/entities/homework'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   homeworkResponse,
@@ -37,13 +38,11 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
   }
 
   server.use(
-    http.get('*/api/users/me', () => HttpResponse.json(userResponse({ role }))),
-    http.get('*/api/workspaces', () =>
-      HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
-    ),
-    http.get('*/api/homeworks', () => HttpResponse.json(pageResponse(state.homeworks))),
-    http.get('*/api/homeworks/:id/attachments', () => HttpResponse.json([])),
-    http.get('*/api/homeworks/:id/submission', () => HttpResponse.json(state.submission)),
+    http.get('*/api/users/me', () => dataResponse(userResponse({ role }))),
+    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/homeworks', () => dataResponse(pageResponse(state.homeworks))),
+    http.get('*/api/homeworks/:id/attachments', () => dataResponse([])),
+    http.get('*/api/homeworks/:id/submission', () => dataResponse(state.submission)),
     http.patch('*/api/homeworks/:id', async ({ request, params }) => {
       const body = (await request.json()) as UpdateHomeworkRequest
       state.patches.push(body)

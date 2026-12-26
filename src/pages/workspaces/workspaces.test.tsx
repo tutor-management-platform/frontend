@@ -9,8 +9,9 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { z } from 'zod'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { pageResponse, UUID, workspaceResponse, workspaceSummaryResponse } from '@/test/fixtures'
 import { WorkspacesPage } from './index'
@@ -35,14 +36,14 @@ function renderWorkspaces() {
       const status = new URL(request.url).searchParams.get('status')
       requests.push({ status })
       const items = status ? summaries.filter((s) => s.status === status) : summaries
-      return HttpResponse.json(pageResponse(items))
+      return dataResponse(pageResponse(items))
     }),
     http.post('*/api/workspaces', async ({ request }) => {
       const body = await request.json()
       created.push(body)
       const { name } = body as { name: string }
       summaries.push(workspaceSummaryResponse({ id: UUID.newWorkspace, name, description: null }))
-      return HttpResponse.json(
+      return dataResponse(
         workspaceResponse({
           id: UUID.newWorkspace,
           name,

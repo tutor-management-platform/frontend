@@ -121,7 +121,9 @@ export function RecordPaymentDialog({
     },
     onSubmit: async ({ value }) => {
       try {
-        const { data: payment } = await recordPayment.mutateAsync({
+        const {
+          data: { data: payment },
+        } = await recordPayment.mutateAsync({
           tutorStudentId: value.tutorStudentId,
           amount: normalizeAmount(value.amount),
           currency: value.currency,

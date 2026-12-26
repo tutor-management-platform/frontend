@@ -32,8 +32,8 @@ export function useHomeworks(options: GetHomeworksOptions = {}) {
         }
         
         return {
-          ...data,
-          content: data.content.map(toHomework),
+          ...data.data,
+          content: data.data.content.map(toHomework),
         }
       },
     }),

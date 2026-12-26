@@ -1,7 +1,8 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, homeworkResponse, pageResponse, workspaceSummaryResponse } from '@/test/fixtures'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -10,12 +11,10 @@ import { CreateHomeworkDialog } from './create-homework-dialog'
 function renderDialog() {
   const created: unknown[] = []
   server.use(
-    http.get('*/api/workspaces', () =>
-      HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
-    ),
+    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
     http.post('*/api/homeworks', async ({ request }) => {
       created.push(await request.json())
-      return HttpResponse.json(homeworkResponse({ title: 'Past simple' }), { status: 201 })
+      return dataResponse(homeworkResponse({ title: 'Past simple' }), { status: 201 })
     }),
   )
   render(<CreateHomeworkDialog workspaceId={UUID.workspace} />, {

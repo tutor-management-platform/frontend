@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { toUser } from '@/entities/user'
 import { queryKeys } from '@/shared/api'
 import { userResponse } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { AvatarPicker } from './avatar-picker'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -36,7 +37,7 @@ describe('AvatarPicker', () => {
     server.use(
       http.post('*/api/users/me/avatar/uploads', async ({ request }) => {
         calls.push(`reserve ${JSON.stringify(await request.json())}`)
-        return HttpResponse.json(
+        return dataResponse(
           {
             key: 'avatars/u1/a.png',
             url: 'https://storage.test/avatar',
@@ -52,7 +53,7 @@ describe('AvatarPicker', () => {
       }),
       http.put('*/api/users/me/avatar', async ({ request }) => {
         calls.push(`confirm ${JSON.stringify(await request.json())}`)
-        return HttpResponse.json(userResponse({ photoUrl: 'https://storage.test/a.png' }))
+        return dataResponse(userResponse({ photoUrl: 'https://storage.test/a.png' }))
       }),
     )
     const { queryClient } = renderPicker()

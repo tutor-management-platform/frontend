@@ -16,13 +16,17 @@ export function useUploadAvatar() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (file: File) => {
-      const { data: upload } = await reserveAvatarUpload({
+      const {
+        data: { data: upload },
+      } = await reserveAvatarUpload({
         body: { mimeType: file.type, fileSizeBytes: file.size },
         throwOnError: true,
         ...skipErrorToast,
       })
       await uploadToPresignedUrl({ url: upload.url, file, headers: upload.requiredHeaders })
-      const { data } = await confirmAvatarUpload({
+      const {
+        data: { data },
+      } = await confirmAvatarUpload({
         body: { key: upload.key },
         throwOnError: true,
         ...skipErrorToast,

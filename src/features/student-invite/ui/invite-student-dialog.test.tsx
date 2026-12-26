@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { invitationResponse } from '@/test/fixtures'
 import { InviteStudentDialog } from './invite-student-dialog'
@@ -31,7 +32,7 @@ describe('InviteStudentDialog', () => {
     server.use(
       http.post('*/api/students/invitations', async ({ request }) => {
         sent.push(await request.json())
-        return HttpResponse.json(invitationResponse({ lastSentAt: null }), { status: 202 })
+        return dataResponse(invitationResponse({ lastSentAt: null }), { status: 202 })
       }),
     )
     await openDialog()

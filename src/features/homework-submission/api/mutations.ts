@@ -36,7 +36,9 @@ export function useUploadSubmissionFile(homeworkId: string) {
 
   return useMutation({
     mutationFn: async ({ file, onProgress }: UploadFileInput) => {
-      const { data: upload } = await reserveSubmissionUpload({
+      const {
+        data: { data: upload },
+      } = await reserveSubmissionUpload({
         path: { homework_id: homeworkId },
         body: {
           fileName: file.name,
@@ -108,7 +110,9 @@ export function useSubmitHomework(homeworkId: string) {
 
   return useMutation({
     mutationFn: async (answer: string | undefined) => {
-      const { data } = await submitHomework({
+      const {
+        data: { data },
+      } = await submitHomework({
         path: { homework_id: homeworkId },
         body: { answer },
         throwOnError: true,

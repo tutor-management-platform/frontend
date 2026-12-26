@@ -1,8 +1,9 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import { toLessonDetails } from '@/entities/lesson'
 import type { LessonResponse } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse } from '@/test/fixtures'
 import { LessonStatusActions } from './lesson-status-actions'
@@ -30,7 +31,7 @@ function captureStatusChange() {
     http.patch('*/api/lessons/:lessonId/status', async ({ request }) => {
       const body = (await request.json()) as Partial<LessonResponse>
       bodies.push(body)
-      return HttpResponse.json(lessonResponse(body))
+      return dataResponse(lessonResponse(body))
     }),
   )
   return bodies

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { pendingInvitation } from '@/shared/lib'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { ChooseRoleForm } from './choose-role-form'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -26,7 +27,7 @@ const EXPIRED = 'Your Google sign-in has expired. Continue with Google again.'
 
 function pendingSignup() {
   return http.get('/api/auth/google/signup', () =>
-    HttpResponse.json({
+    dataResponse({
       email: 'ada@gmail.com',
       fullName: 'Ada Lovelace',
       photoUrl: 'https://lh3.googleusercontent.com/ada',

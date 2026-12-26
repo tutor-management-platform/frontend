@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { AuthCallbackPage } from '@/pages/auth-callback'
@@ -61,9 +62,7 @@ function renderCallback(path: string) {
 describe('AuthCallbackPage', () => {
   it('resolves the session and forwards to the app on success', async () => {
     server.use(
-      http.get('/api/users/me', () =>
-        HttpResponse.json(userResponse({ email: 'tutor@example.com' })),
-      ),
+      http.get('/api/users/me', () => dataResponse(userResponse({ email: 'tutor@example.com' }))),
     )
 
     renderCallback('/auth/callback')
@@ -71,7 +70,7 @@ describe('AuthCallbackPage', () => {
   })
 
   it('goes back to a remembered invitation instead of the app', async () => {
-    server.use(http.get('/api/users/me', () => HttpResponse.json(userResponse())))
+    server.use(http.get('/api/users/me', () => dataResponse(userResponse())))
     pendingInvitation.remember('abc')
 
     renderCallback('/auth/callback')

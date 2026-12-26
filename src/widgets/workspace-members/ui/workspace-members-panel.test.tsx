@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, workspaceMemberResponse } from '@/test/fixtures'
 import { WorkspaceMembersPanel } from './workspace-members-panel'
@@ -17,7 +18,7 @@ function serveMembers(response: HttpResponse<string> | ReturnType<typeof HttpRes
 
 describe('WorkspaceMembersPanel', () => {
   it('lists the students with their email', async () => {
-    serveMembers(HttpResponse.json([workspaceMemberResponse()]))
+    serveMembers(dataResponse([workspaceMemberResponse()]))
     renderPanel()
 
     expect(await screen.findByText('Ivan Student')).toBeInTheDocument()
@@ -27,7 +28,7 @@ describe('WorkspaceMembersPanel', () => {
   })
 
   it('invites the tutor to add students to an empty workspace', async () => {
-    serveMembers(HttpResponse.json([]))
+    serveMembers(dataResponse([]))
     renderPanel()
 
     expect(await screen.findByText('No students yet')).toBeInTheDocument()

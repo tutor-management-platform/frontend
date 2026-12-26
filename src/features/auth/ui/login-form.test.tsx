@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { userResponse } from '@/test/fixtures'
 import { LoginForm } from './login-form'
@@ -68,7 +69,7 @@ describe('LoginForm', () => {
     let loggedIn = false
     server.use(
       http.get('*/api/users/me', () =>
-        loggedIn ? HttpResponse.json(user) : new HttpResponse(null, { status: 401 }),
+        loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
       http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })),
       http.post('*/api/auth/login', () => {

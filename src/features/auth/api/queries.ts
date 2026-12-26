@@ -7,7 +7,9 @@ export function useGoogleSignup() {
   return useQuery({
     queryKey: queryKeys.googleSignup,
     queryFn: async () => {
-      const { data } = await googleSignup({ throwOnError: true, ...skipErrorToast })
+      const {
+        data: { data },
+      } = await googleSignup({ throwOnError: true, ...skipErrorToast })
       return data
     },
     retry: false,

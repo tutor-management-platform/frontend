@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { LessonDetailsSheet } from './lesson-details-sheet'
@@ -27,7 +28,7 @@ describe('LessonDetailsSheet', () => {
   it('offers the actions for the loaded lesson', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ title: 'Past simple' })),
+        dataResponse(lessonResponse({ title: 'Past simple' })),
       ),
     )
     renderSheet()
@@ -38,7 +39,7 @@ describe('LessonDetailsSheet', () => {
   it('shows a Google Meet link as its label and code, announced once', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
+        dataResponse(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
       ),
     )
     renderSheet()
@@ -59,7 +60,7 @@ describe('LessonDetailsSheet', () => {
   it('shows the status with its actions and the composed sections', async () => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ title: 'Past simple' })),
+        dataResponse(lessonResponse({ title: 'Past simple' })),
       ),
     )
     renderSheet()
@@ -75,7 +76,7 @@ describe('LessonDetailsSheet', () => {
   ])('says whether a cancelled lesson charges (%s)', async (chargeable, note) => {
     server.use(
       http.get('*/api/lessons/:lessonId', () =>
-        HttpResponse.json(lessonResponse({ status: 'CANCELLED', chargeable })),
+        dataResponse(lessonResponse({ status: 'CANCELLED', chargeable })),
       ),
     )
     renderSheet()

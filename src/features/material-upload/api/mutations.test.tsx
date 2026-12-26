@@ -3,6 +3,7 @@ import { queryKeys } from '@/shared/api'
 import { renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { materialResponse } from '@/test/fixtures'
 import { useUploadMaterial } from './mutations'
@@ -27,7 +28,7 @@ describe('useUploadMaterial', () => {
     server.use(
       http.post('*/api/materials', async ({ request }) => {
         created = (await request.json()) as Record<string, unknown>
-        return HttpResponse.json(
+        return dataResponse(
           {
             material: materialResponse(),
             upload: {
@@ -74,7 +75,7 @@ describe('useUploadMaterial', () => {
     server.use(
       http.post('*/api/materials', async ({ request }) => {
         created = (await request.json()) as Record<string, unknown>
-        return HttpResponse.json(
+        return dataResponse(
           {
             material: materialResponse(),
             upload: {
@@ -102,7 +103,7 @@ describe('useUploadMaterial', () => {
     const success = vi.spyOn(toast, 'success').mockImplementation(() => 'id')
     server.use(
       http.post('*/api/materials', () =>
-        HttpResponse.json(
+        dataResponse(
           {
             material: materialResponse(),
             upload: {

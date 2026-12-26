@@ -6,6 +6,7 @@ import { i18n } from '@/app/i18n'
 import { toUser } from '@/entities/user'
 import { queryKeys, type UserUpdateRequest } from '@/shared/api'
 import { userResponse } from '@/test/fixtures'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { ProfileForm } from './profile-form'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -29,7 +30,7 @@ function acceptUpdates() {
     http.put('*/api/users/me', async ({ request }) => {
       const body = (await request.json()) as UserUpdateRequest
       sent.push(body)
-      return HttpResponse.json(
+      return dataResponse(
         userResponse({
           ...user,
           fullName: body.fullName ?? user.fullName,

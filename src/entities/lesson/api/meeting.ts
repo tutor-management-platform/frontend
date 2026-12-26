@@ -11,7 +11,9 @@ export function useCreateMeeting() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (platform: MeetingPlatform) => {
-      const { data } = await createMeeting({
+      const {
+        data: { data },
+      } = await createMeeting({
         body: { platform },
         throwOnError: true,
         ...skipErrorToast,

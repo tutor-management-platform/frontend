@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 
 import { queryKeys } from '@/shared/api'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { useChangeLessonStatus } from './mutations'
@@ -31,7 +32,7 @@ describe('useChangeLessonStatus', () => {
   it('refreshes the lesson and finances: status decides what a lesson charges', async () => {
     server.use(
       http.patch('*/api/lessons/:lessonId/status', () =>
-        HttpResponse.json(lessonResponse({ status: 'CANCELLED' })),
+        dataResponse(lessonResponse({ status: 'CANCELLED' })),
       ),
     )
     const { result, queryClient } = renderChangeStatus()

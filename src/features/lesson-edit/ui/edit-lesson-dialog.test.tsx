@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import type { UpdateLessonRequest } from '@/shared/api'
 import { toLessonDetails } from '@/entities/lesson'
+import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   lessonResponse,
@@ -48,9 +49,7 @@ function capturePatch(status = 200) {
     http.patch('*/api/lessons/:lessonId', async ({ request }) => {
       sent.calls += 1
       sent.body = (await request.json()) as UpdateLessonRequest
-      return status === 200
-        ? HttpResponse.json(lessonResponse())
-        : new HttpResponse(null, { status })
+      return status === 200 ? dataResponse(lessonResponse()) : new HttpResponse(null, { status })
     }),
   )
   return sent
@@ -63,9 +62,7 @@ async function openDialog() {
 
 beforeEach(() => {
   server.use(
-    http.get('*/api/workspaces', () =>
-      HttpResponse.json(pageResponse([workspaceSummaryResponse()])),
-    ),
+    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
   )
 })
 
@@ -176,11 +173,11 @@ describe('EditLessonDialog — Generate a meeting', () => {
     server.use(
       http.post('*/api/lessons/meetings', async () => {
         await gate
-        return HttpResponse.json(meetingResponse())
+        return dataResponse(meetingResponse())
       }),
       http.patch('*/api/lessons/:lessonId', async ({ request }) => {
         saved.push((await request.json()) as UpdateLessonRequest)
-        return HttpResponse.json(lessonResponse({ meetingUrl: MEET }))
+        return dataResponse(lessonResponse({ meetingUrl: MEET }))
       }),
     )
     renderDialog(unlinked)
