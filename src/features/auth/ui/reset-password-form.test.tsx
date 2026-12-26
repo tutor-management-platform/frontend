@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { i18n } from '@/app/i18n'
+import { validationFailed } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { ResetPasswordForm } from './reset-password-form'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
@@ -125,6 +126,23 @@ describe('ResetPasswordForm', () => {
     )
     expect(toast.error).not.toHaveBeenCalled()
     expect(navigateMock).not.toHaveBeenCalled()
+  })
+
+  it('shows a problem with the new password on the field and keeps the link', async () => {
+    server.use(
+      http.post('*/api/auth/password-reset/confirm', () =>
+        validationFailed({ field: 'newPassword', message: 'The password is too common' }),
+      ),
+    )
+    renderForm()
+
+    await fillIn('n3w-password')
+    await userEvent.click(screen.getByRole('button', { name: 'Set new password' }))
+
+    expect(await screen.findByText('The password is too common')).toBeInTheDocument()
+    expect(screen.getByLabelText('New password')).toBeInvalid()
+    expect(screen.queryByText('This link no longer works')).not.toBeInTheDocument()
+    expect(toast.error).not.toHaveBeenCalled()
   })
 
   it('toasts any other failure and keeps the form', async () => {

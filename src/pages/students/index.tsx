@@ -5,6 +5,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronLeftIcon, ChevronRightIcon,RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
 import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
+import { apiErrorMessage } from '@/shared/api'
 import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 import { InviteStudentDialog } from '@/features/student-invite'
@@ -136,9 +137,9 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
   const currentFilter = status ?? 'ALL'
   const totalPages = studentsQuery.data?.totalPages ?? 0
 
-  const errorData = studentsQuery.error as { response?: { status?: number; data?: { message?: string } } } | null
+  const errorData = studentsQuery.error as { response?: { status?: number } } | null
   const errorStatus = errorData?.response?.status
-  const errorMessage = errorData?.response?.data?.message
+  const errorMessage = apiErrorMessage(studentsQuery.error)
   const is403 = errorStatus === 403
   const is4xx = errorStatus && errorStatus >= 400 && errorStatus < 500 && errorStatus !== 403
   const displayErrorMessage = is4xx && errorMessage ? errorMessage : 'Could not load students.'

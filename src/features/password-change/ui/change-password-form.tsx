@@ -4,6 +4,7 @@ import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { handleApiError, isBadRequestError } from '@/shared/api'
+import { showFieldErrors } from '@/shared/lib'
 import {
   Button,
   Field,
@@ -25,13 +26,12 @@ const fieldInvalid = (meta: { isTouched: boolean; errors: unknown[] }) =>
 
 const emptyValues = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
-// The form mirrors the backend rules, so a 400 can only mean the current
-// password is wrong; it stays on that field until the field is edited.
+// A 400 that names no field means the current password is wrong; it stays on
+// that field until the field is edited.
 export function ChangePasswordForm() {
   const { t } = useTranslation()
   const change = useChangePassword()
   const [showPasswords, setShowPasswords] = useState(false)
-  const [currentRejected, setCurrentRejected] = useState(false)
   const schema = useMemo(() => changePasswordFormSchema(t), [t])
 
   const form = useForm({
@@ -47,8 +47,10 @@ export function ChangePasswordForm() {
             toast.success(t('settings.security.password.changed'))
           },
           onError: (error) => {
-            if (isBadRequestError(error)) setCurrentRejected(true)
-            else handleApiError(error)
+            if (isBadRequestError(error)) {
+              const message = t('settings.security.password.errors.incorrect')
+              formApi.setErrorMap({ onSubmit: { fields: { currentPassword: { message } } } })
+            } else if (!showFieldErrors(formApi, error)) handleApiError(error)
           },
         },
       )
@@ -69,7 +71,7 @@ export function ChangePasswordForm() {
       <FieldGroup className="max-w-md gap-5">
         <form.Field name="currentPassword">
           {(field) => {
-            const invalid = fieldInvalid(field.state.meta) || currentRejected
+            const invalid = fieldInvalid(field.state.meta)
             return (
               <Field data-invalid={invalid || undefined}>
                 <FieldLabel htmlFor={field.name}>{t('settings.security.password.current')}</FieldLabel>
@@ -80,17 +82,10 @@ export function ChangePasswordForm() {
                   autoComplete="current-password"
                   value={field.state.value}
                   onBlur={field.handleBlur}
-                  onChange={(event) => {
-                    setCurrentRejected(false)
-                    field.handleChange(event.target.value)
-                  }}
+                  onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={invalid || undefined}
                 />
-                {currentRejected ? (
-                  <FieldError>{t('settings.security.password.errors.incorrect')}</FieldError>
-                ) : (
-                  invalid && <FieldError errors={field.state.meta.errors} />
-                )}
+                {invalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
             )
           }}

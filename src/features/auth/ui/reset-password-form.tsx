@@ -8,7 +8,7 @@ import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { handleApiError, isBadRequestError } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
-import { useEntranceVariants } from '@/shared/lib'
+import { showFieldErrors, useEntranceVariants } from '@/shared/lib'
 import {
   Button,
   buttonVariants,
@@ -46,7 +46,7 @@ export function ResetPasswordForm({ token, className, ...props }: ResetPasswordF
   const form = useForm({
     defaultValues: { newPassword: '', confirmPassword: '' },
     validators: { onMount: schema, onChange: schema },
-    onSubmit: ({ value }) => {
+    onSubmit: ({ value, formApi }) => {
       reset.mutate(
         { token, newPassword: value.newPassword },
         {
@@ -56,7 +56,7 @@ export function ResetPasswordForm({ token, className, ...props }: ResetPasswordF
           },
           onError: (error) => {
             if (isBadRequestError(error)) setLinkRejected(true)
-            else handleApiError(error)
+            else if (!showFieldErrors(formApi, error)) handleApiError(error)
           },
         },
       )
