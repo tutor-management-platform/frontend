@@ -24,13 +24,13 @@ function renderParticipants(overrides: Partial<LessonResponse> = {}) {
 }
 
 function serveParticipants(...participants: LessonParticipantResponse[]) {
-  server.use(http.get('*/api/lessons/:lessonId/attendance', () => dataResponse(participants)))
+  server.use(http.get('*/api/v1/lessons/:lessonId/attendance', () => dataResponse(participants)))
 }
 
 function captureMarks() {
   const marks: unknown[] = []
   server.use(
-    http.put('*/api/lessons/:lessonId/attendance/:tutorStudentId', async ({ request, params }) => {
+    http.put('*/api/v1/lessons/:lessonId/attendance/:tutorStudentId', async ({ request, params }) => {
       const body = (await request.json()) as Partial<LessonParticipantResponse>
       marks.push({ tutorStudentId: params.tutorStudentId, ...body })
       return dataResponse(lessonParticipantResponse(body))
@@ -112,7 +112,7 @@ describe('LessonParticipants', () => {
     serveParticipants(lessonParticipantResponse({ status: 'ABSENT', notified: true }))
     let reset = false
     server.use(
-      http.delete('*/api/lessons/:lessonId/attendance/:tutorStudentId', () => {
+      http.delete('*/api/v1/lessons/:lessonId/attendance/:tutorStudentId', () => {
         reset = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -126,7 +126,7 @@ describe('LessonParticipants', () => {
 
   it('offers a retry when the students do not load', async () => {
     server.use(
-      http.get('*/api/lessons/:lessonId/attendance', () => new HttpResponse(null, { status: 500 })),
+      http.get('*/api/v1/lessons/:lessonId/attendance', () => new HttpResponse(null, { status: 500 })),
     )
     renderParticipants()
 

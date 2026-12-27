@@ -74,7 +74,7 @@ interface Sent {
 function capturePatch(...answers: (() => Response)[]) {
   const sent: Sent[] = []
   server.use(
-    http.patch('*/api/lessons/series/:seriesId', async ({ request, params }) => {
+    http.patch('*/api/v1/lessons/series/:seriesId', async ({ request, params }) => {
       expect(params.seriesId).toBe(UUID.series)
       const answer = answers[Math.min(sent.length, answers.length - 1)]
       sent.push({
@@ -97,7 +97,7 @@ beforeEach(() => {
   // jsdom does not scroll.
   Element.prototype.scrollIntoView = vi.fn()
   server.use(
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
   )
 })
 

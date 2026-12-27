@@ -49,23 +49,23 @@ function renderDetail(
   const actions: string[] = []
 
   server.use(
-    http.get('*/api/workspaces/:id', ({ params }) => {
+    http.get('*/api/v1/workspaces/:id', ({ params }) => {
       if (serverError) return new HttpResponse(null, { status: 500 })
       return state.workspace && params.id === state.workspace.id
         ? dataResponse(state.workspace)
         : new HttpResponse(null, { status: 404 })
     }),
-    http.patch('*/api/workspaces/:id/archive', () => {
+    http.patch('*/api/v1/workspaces/:id/archive', () => {
       actions.push('archive')
       if (state.workspace) state.workspace.status = 'ARCHIVED'
       return new HttpResponse(null, { status: 204 })
     }),
-    http.patch('*/api/workspaces/:id/activate', () => {
+    http.patch('*/api/v1/workspaces/:id/activate', () => {
       actions.push('activate')
       if (state.workspace) state.workspace.status = 'ACTIVE'
       return new HttpResponse(null, { status: 204 })
     }),
-    http.patch('*/api/workspaces/:id', async ({ request }) => {
+    http.patch('*/api/v1/workspaces/:id', async ({ request }) => {
       const body = (await request.json()) as UpdateWorkspaceRequest
       patches.push(body)
       if (state.workspace) {
@@ -73,10 +73,10 @@ function renderDetail(
       }
       return dataResponse(state.workspace)
     }),
-    http.get('*/api/users/me', () => dataResponse(userResponse())),
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([]))),
-    http.get('*/api/homeworks', () => dataResponse(pageResponse([]))),
-    http.get('*/api/workspaces/:id/materials', () =>
+    http.get('*/api/v1/users/me', () => dataResponse(userResponse())),
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([]))),
+    http.get('*/api/v1/homeworks', () => dataResponse(pageResponse([]))),
+    http.get('*/api/v1/workspaces/:id/materials', () =>
       dataResponse(workspaceMaterialsPageResponse([workspaceMaterialResponse()])),
     ),
   )
@@ -174,7 +174,7 @@ describe('WorkspaceDetailPage', () => {
     const user = userEvent.setup()
     const lessons: unknown[] = []
     server.use(
-      http.post('*/api/lessons', async ({ request }) => {
+      http.post('*/api/v1/lessons', async ({ request }) => {
         lessons.push(await request.json())
         return dataResponse(lessonResponse({ workspaceId: UUID.workspace }), { status: 201 })
       }),

@@ -23,11 +23,11 @@ const me = userResponse()
 
 function renderWorkspace(initialPath = '/') {
   server.use(
-    http.get('*/api/users/me', () => dataResponse(me)),
-    http.get('*/api/workspaces', () =>
+    http.get('*/api/v1/users/me', () => dataResponse(me)),
+    http.get('*/api/v1/workspaces', () =>
       dataResponse({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
     ),
-    http.get('*/api/students', () =>
+    http.get('*/api/v1/students', () =>
       dataResponse({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
     ),
   )
@@ -85,7 +85,7 @@ describe('WorkspacePage', () => {
     expect(await screen.findByRole('link', { name: 'Overview' })).toHaveAttribute('data-active')
   })
 
-  it('shows the current user (name + role) from /api/users/me', async () => {
+  it('shows the current user (name + role) from /api/v1/users/me', async () => {
     renderWorkspace()
     expect(await screen.findByText('John Doe')).toBeInTheDocument()
     expect(screen.getByText('Tutor')).toBeInTheDocument()

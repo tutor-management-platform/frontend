@@ -37,8 +37,8 @@ function renderPage({
 } = {}) {
   const backend = { series, failing: false }
   server.use(
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-    http.get('*/api/lessons/series', () =>
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/v1/lessons/series', () =>
       backend.failing ? new HttpResponse(null, { status: 500 }) : dataResponse(backend.series),
     ),
   )
@@ -242,7 +242,7 @@ describe('LessonSeriesPage', () => {
   it('drops a deleted series from the list', async () => {
     const { backend } = renderPage({ series: [lessonSeriesResponse({ title: 'Past simple' })] })
     server.use(
-      http.delete('*/api/lessons/series/:seriesId', () => {
+      http.delete('*/api/v1/lessons/series/:seriesId', () => {
         backend.series = []
         return new HttpResponse(null, { status: 204 })
       }),

@@ -1,6 +1,6 @@
 export type WorkspaceStatus = 'ACTIVE' | 'ARCHIVED'
 
-// Lean list item (GET /api/workspaces) — the backend intentionally returns no
+// Lean list item (GET /api/v1/workspaces) — the backend intentionally returns no
 // pricing/dates in the collection.
 export interface WorkspaceSummary {
   id: string
@@ -9,7 +9,7 @@ export interface WorkspaceSummary {
   status: WorkspaceStatus
 }
 
-// Full aggregate (GET /api/workspaces/{id}). Dates stay ISO strings; format at
+// Full aggregate (GET /api/v1/workspaces/{id}). Dates stay ISO strings; format at
 // render time via Intl. Money = amount + ISO currency code, never pre-formatted.
 export interface Workspace {
   id: string
@@ -23,7 +23,7 @@ export interface Workspace {
   updatedAt: string
 }
 
-// A student in the workspace (GET /api/workspaces/{id}/students). `tutorStudentId`
+// A student in the workspace (GET /api/v1/workspaces/{id}/students). `tutorStudentId`
 // is the roster entry the membership points at; the remove call takes it.
 export interface WorkspaceMember {
   tutorStudentId: string

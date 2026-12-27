@@ -72,13 +72,13 @@ function mockBackend({
 }) {
   server.use(
     // en-GB: Monday week start, 24h clock — matches the spec's Warsaw examples.
-    http.get('/api/users/me', () => dataResponse(userResponse({ timezone, locale: 'en-GB' }))),
-    http.get('/api/workspaces', () => dataResponse(pageResponse([]))),
-    http.get('/api/lessons', ({ request }) => {
+    http.get('/api/v1/users/me', () => dataResponse(userResponse({ timezone, locale: 'en-GB' }))),
+    http.get('/api/v1/workspaces', () => dataResponse(pageResponse([]))),
+    http.get('/api/v1/lessons', ({ request }) => {
       onLessonsRequest?.(new URL(request.url))
       return dataResponse(lessons)
     }),
-    http.get('/api/lessons/:lessonId', () =>
+    http.get('/api/v1/lessons/:lessonId', () =>
       lessonDetail
         ? dataResponse(lessonDetail)
         : HttpResponse.json({ message: 'Lesson not found' }, { status: 404 }),
@@ -188,7 +188,7 @@ describe('SchedulePage', () => {
     const created: unknown[] = []
     mockBackend({ timezone: 'Europe/Warsaw' })
     server.use(
-      http.post('/api/lessons', async ({ request }) => {
+      http.post('/api/v1/lessons', async ({ request }) => {
         created.push(await request.json())
         return dataResponse(lessonResponse(), { status: 201 })
       }),
@@ -217,7 +217,7 @@ describe('SchedulePage', () => {
     Element.prototype.scrollIntoView = vi.fn()
     mockBackend({ timezone: 'Europe/Warsaw', lessons })
     server.use(
-      http.post('/api/lessons/series', async ({ request }) => {
+      http.post('/api/v1/lessons/series', async ({ request }) => {
         const skipConflicts = new URL(request.url).searchParams.get('skipConflicts')
         sent.push({ skipConflicts, body: await request.json() })
         if (skipConflicts !== 'true') return datesTaken('2026-09-22T10:00:00Z')
@@ -266,7 +266,7 @@ describe('SchedulePage', () => {
     Element.prototype.scrollIntoView = vi.fn()
     mockBackend({ timezone: 'Europe/Warsaw', lessons: [] })
     server.use(
-      http.post('/api/lessons/series', async () => {
+      http.post('/api/v1/lessons/series', async () => {
         await gate
         return datesTaken('2026-09-22T10:00:00Z')
       }),
@@ -299,7 +299,7 @@ describe('SchedulePage', () => {
       lessonDetail: lessonResponse(lesson),
     })
     server.use(
-      http.patch('/api/lessons/:lessonId', async ({ request }) => {
+      http.patch('/api/v1/lessons/:lessonId', async ({ request }) => {
         const scope = new URL(request.url).searchParams.get('scope')
         saved.push({ scope, body: await request.json() })
         return dataResponse(lessonResponse(lesson))
@@ -335,7 +335,7 @@ describe('SchedulePage', () => {
     mockBackend({ timezone: 'Europe/Warsaw' })
     let attempts = 0
     server.use(
-      http.get('/api/lessons/:lessonId', () => {
+      http.get('/api/v1/lessons/:lessonId', () => {
         attempts += 1
         return attempts === 1
           ? HttpResponse.json({ message: 'Boom' }, { status: 500 })

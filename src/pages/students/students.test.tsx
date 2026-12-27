@@ -11,7 +11,7 @@ import { queryWrapper, testQueryClient } from '@/test/query-client'
 function renderStudents(path = '/students') {
   const requested: URL[] = []
   server.use(
-    http.get('*/api/students', ({ request }) => {
+    http.get('*/api/v1/students', ({ request }) => {
       const url = new URL(request.url)
       requested.push(url)
       const archived = url.searchParams.get('status') === 'ARCHIVED'
@@ -23,7 +23,7 @@ function renderStudents(path = '/students') {
         ]),
       )
     }),
-    http.get('*/api/students/:studentId', () =>
+    http.get('*/api/v1/students/:studentId', () =>
       dataResponse(studentResponse({ notes: 'Prefers evening lessons' })),
     ),
   )

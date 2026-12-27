@@ -35,7 +35,7 @@ function renderDialog(
 function captureDeletes() {
   const queries: string[] = []
   server.use(
-    http.delete('*/api/lessons/:lessonId', ({ request }) => {
+    http.delete('*/api/v1/lessons/:lessonId', ({ request }) => {
       queries.push(new URL(request.url).search)
       return new HttpResponse(null, { status: 204 })
     }),
@@ -85,7 +85,7 @@ describe('DeleteLessonDialog', () => {
 
   it('keeps the confirmation open when the delete fails', async () => {
     server.use(
-      http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 500 })),
+      http.delete('*/api/v1/lessons/:lessonId', () => new HttpResponse(null, { status: 500 })),
     )
     const { onDeleted } = renderDialog()
 
@@ -98,7 +98,7 @@ describe('DeleteLessonDialog', () => {
 
   it('closes the confirmation for a lesson that is already gone', async () => {
     server.use(
-      http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })),
+      http.delete('*/api/v1/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })),
     )
     const { onDeleted } = renderDialog()
 

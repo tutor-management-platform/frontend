@@ -47,7 +47,7 @@ function renderDialog(target = lesson) {
 function capturePatch(status = 200) {
   const sent: { body?: UpdateLessonRequest; calls: number } = { calls: 0 }
   server.use(
-    http.patch('*/api/lessons/:lessonId', async ({ request }) => {
+    http.patch('*/api/v1/lessons/:lessonId', async ({ request }) => {
       sent.calls += 1
       sent.body = (await request.json()) as UpdateLessonRequest
       return status === 200 ? dataResponse(lessonResponse()) : new HttpResponse(null, { status })
@@ -63,7 +63,7 @@ async function openDialog() {
 
 beforeEach(() => {
   server.use(
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
   )
 })
 
@@ -172,11 +172,11 @@ describe('EditLessonDialog — Generate a meeting', () => {
     })
     const saved: UpdateLessonRequest[] = []
     server.use(
-      http.post('*/api/lessons/meetings', async () => {
+      http.post('*/api/v1/lessons/meetings', async () => {
         await gate
         return dataResponse(meetingResponse())
       }),
-      http.patch('*/api/lessons/:lessonId', async ({ request }) => {
+      http.patch('*/api/v1/lessons/:lessonId', async ({ request }) => {
         saved.push((await request.json()) as UpdateLessonRequest)
         return dataResponse(lessonResponse({ meetingUrl: MEET }))
       }),

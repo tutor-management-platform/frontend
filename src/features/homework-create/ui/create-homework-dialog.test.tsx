@@ -11,8 +11,8 @@ import { CreateHomeworkDialog } from './create-homework-dialog'
 function renderDialog() {
   const created: unknown[] = []
   server.use(
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-    http.post('*/api/homeworks', async ({ request }) => {
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.post('*/api/v1/homeworks', async ({ request }) => {
       created.push(await request.json())
       return dataResponse(homeworkResponse({ title: 'Past simple' }), { status: 201 })
     }),

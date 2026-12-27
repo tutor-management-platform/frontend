@@ -23,8 +23,8 @@ function renderMenu(overrides: Partial<LessonResponse> = {}) {
   let stored = lessonResponse(overrides)
   const bodies: unknown[] = []
   server.use(
-    http.get('*/api/lessons/:lessonId', () => dataResponse(stored)),
-    http.patch('*/api/lessons/:lessonId/status', async ({ request }) => {
+    http.get('*/api/v1/lessons/:lessonId', () => dataResponse(stored)),
+    http.patch('*/api/v1/lessons/:lessonId/status', async ({ request }) => {
       const body = (await request.json()) as Partial<LessonResponse>
       bodies.push(body)
       stored = { ...stored, chargeable: false, ...body }

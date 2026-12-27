@@ -62,8 +62,8 @@ describe('routing', () => {
 
 function renderApp(role: 'TUTOR' | 'STUDENT') {
   server.use(
-    http.get('*/api/users/me', () => dataResponse(userResponse({ role }))),
-    http.get('*/api/homeworks', () => dataResponse(pageResponse([]))),
+    http.get('*/api/v1/users/me', () => dataResponse(userResponse({ role }))),
+    http.get('*/api/v1/homeworks', () => dataResponse(pageResponse([]))),
   )
   const queryClient = testQueryClient()
   const router = createRouter({

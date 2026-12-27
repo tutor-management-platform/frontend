@@ -7,7 +7,11 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
   _skipErrorHandler?: boolean
 }
 
-const AUTH_PATHS_NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/google/signup']
+const AUTH_PATHS_NO_REFRESH = [
+  '/api/v1/auth/login',
+  '/api/v1/auth/register',
+  '/api/v1/auth/google/signup',
+]
 
 let isRefreshing = false
 let refreshSubscribers: Array<{
@@ -31,7 +35,7 @@ export const apiClient = axios.create({
 // Renews the access cookie. Full-page navigations to the backend (an OAuth
 // consent) bypass the 401 → refresh interceptor, so they call this first.
 export function refreshSession() {
-  return apiClient.post('/api/auth/refresh', null, {
+  return apiClient.post('/api/v1/auth/refresh', null, {
     _retry: true,
     _skipErrorHandler: true,
   } as RetryableConfig)

@@ -3,7 +3,7 @@ import { getMe, isUnauthorizedError, queryKeys, refreshSession } from '@/shared/
 import type { User } from '../model/types'
 import { toUser } from '../model/mapper'
 
-// Session query: the current user (GET /api/users/me) as a clean domain `User`.
+// Session query: the current user (GET /api/v1/users/me) as a clean domain `User`.
 // Cookie-based; the Axios interceptor (#3) handles silent token refresh, so we
 // never retry a 401 here and only refetch on explicit invalidation.
 // Exposed as `queryOptions` so route guards can `ensureQueryData` the same query.

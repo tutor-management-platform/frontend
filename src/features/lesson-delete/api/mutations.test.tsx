@@ -35,7 +35,7 @@ describe('useDeleteLesson', () => {
   it('deletes the lesson', async () => {
     let deleted: unknown
     server.use(
-      http.delete('*/api/lessons/:lessonId', ({ params }) => {
+      http.delete('*/api/v1/lessons/:lessonId', ({ params }) => {
         deleted = params.lessonId
         return new HttpResponse(null, { status: 204 })
       }),
@@ -49,7 +49,7 @@ describe('useDeleteLesson', () => {
 
   it('refreshes the calendar, the lesson details and the finances', async () => {
     server.use(
-      http.delete('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 204 })),
+      http.delete('*/api/v1/lessons/:lessonId', () => new HttpResponse(null, { status: 204 })),
     )
     const { result, queryClient } = renderDeleteLesson()
 
@@ -66,7 +66,7 @@ describe('useDeleteLesson', () => {
 
   it('refreshes the details of a lesson that is gone so they show it', async () => {
     server.use(
-      http.delete('*/api/lessons/:lessonId', () =>
+      http.delete('*/api/v1/lessons/:lessonId', () =>
         HttpResponse.json({ message: 'Lesson not found' }, { status: 404 }),
       ),
     )

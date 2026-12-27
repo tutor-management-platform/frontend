@@ -17,7 +17,7 @@ vi.mock('sonner', () => ({
 function captureDelete(status = 204) {
   const sent: (string | null)[] = []
   server.use(
-    http.delete('*/api/lessons/series/:seriesId', ({ request, params }) => {
+    http.delete('*/api/v1/lessons/series/:seriesId', ({ request, params }) => {
       expect(params.seriesId).toBe(UUID.series)
       sent.push(new URL(request.url).searchParams.get('lessons'))
       return new HttpResponse(null, { status })

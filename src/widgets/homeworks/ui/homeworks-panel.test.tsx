@@ -38,12 +38,12 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
   }
 
   server.use(
-    http.get('*/api/users/me', () => dataResponse(userResponse({ role }))),
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-    http.get('*/api/homeworks', () => dataResponse(pageResponse(state.homeworks))),
-    http.get('*/api/homeworks/:id/attachments', () => dataResponse([])),
-    http.get('*/api/homeworks/:id/submission', () => dataResponse(state.submission)),
-    http.patch('*/api/homeworks/:id', async ({ request, params }) => {
+    http.get('*/api/v1/users/me', () => dataResponse(userResponse({ role }))),
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+    http.get('*/api/v1/homeworks', () => dataResponse(pageResponse(state.homeworks))),
+    http.get('*/api/v1/homeworks/:id/attachments', () => dataResponse([])),
+    http.get('*/api/v1/homeworks/:id/submission', () => dataResponse(state.submission)),
+    http.patch('*/api/v1/homeworks/:id', async ({ request, params }) => {
       const body = (await request.json()) as UpdateHomeworkRequest
       state.patches.push(body)
       state.homeworks = state.homeworks.map((homework) =>
@@ -51,7 +51,7 @@ function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
       )
       return new HttpResponse(null, { status: 204 })
     }),
-    http.delete('*/api/homeworks/:id', ({ params }) => {
+    http.delete('*/api/v1/homeworks/:id', ({ params }) => {
       state.homeworks = state.homeworks.filter((homework) => homework.id !== params.id)
       return new HttpResponse(null, { status: 204 })
     }),
@@ -102,7 +102,7 @@ describe('HomeworksPanel full-screen view', () => {
     const requested: string[] = []
     server.events.on('request:start', ({ request }) => {
       const url = new URL(request.url)
-      if (url.pathname === '/api/workspaces' && !url.searchParams.has('status')) {
+      if (url.pathname === '/api/v1/workspaces' && !url.searchParams.has('status')) {
         requested.push(request.url)
       }
     })

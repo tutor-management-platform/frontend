@@ -31,7 +31,7 @@ function renderChangeStatus() {
 describe('useChangeLessonStatus', () => {
   it('refreshes the lesson and finances: status decides what a lesson charges', async () => {
     server.use(
-      http.patch('*/api/lessons/:lessonId/status', () =>
+      http.patch('*/api/v1/lessons/:lessonId/status', () =>
         dataResponse(lessonResponse({ status: 'CANCELLED' })),
       ),
     )
@@ -48,7 +48,7 @@ describe('useChangeLessonStatus', () => {
 
   it('keeps finances when the change fails', async () => {
     server.use(
-      http.patch('*/api/lessons/:lessonId/status', () => new HttpResponse(null, { status: 500 })),
+      http.patch('*/api/v1/lessons/:lessonId/status', () => new HttpResponse(null, { status: 500 })),
     )
     const { result, queryClient } = renderChangeStatus()
 

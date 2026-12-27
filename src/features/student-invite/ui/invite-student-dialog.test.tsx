@@ -30,7 +30,7 @@ describe('InviteStudentDialog', () => {
   it('sends the email and closes with a toast', async () => {
     const sent: unknown[] = []
     server.use(
-      http.post('*/api/students/invitations', async ({ request }) => {
+      http.post('*/api/v1/students/invitations', async ({ request }) => {
         sent.push(await request.json())
         return dataResponse(invitationResponse({ lastSentAt: null }), { status: 202 })
       }),
@@ -63,7 +63,7 @@ describe('InviteStudentDialog', () => {
 
   it('shows the conflict message when the student is already in the roster', async () => {
     server.use(
-      http.post('*/api/students/invitations', () =>
+      http.post('*/api/v1/students/invitations', () =>
         HttpResponse.json(
           { message: 'TutorStudent already exists: john@example.com' },
           { status: 409 },
@@ -81,7 +81,7 @@ describe('InviteStudentDialog', () => {
 
   it('says an invitation to the address is already on its way', async () => {
     server.use(
-      http.post('*/api/students/invitations', () =>
+      http.post('*/api/v1/students/invitations', () =>
         HttpResponse.json({ message: 'Invitation is already on its way' }, { status: 409 }),
       ),
     )

@@ -5,7 +5,7 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/balances": {
+    "/api/v1/balances": {
       "get": {
         "tags": [
           "balances"
@@ -120,7 +120,7 @@
         }
       }
     },
-    "/api/finance/monthly": {
+    "/api/v1/finance/monthly": {
       "get": {
         "tags": [
           "finance"
@@ -230,7 +230,7 @@
         }
       }
     },
-    "/api/payments": {
+    "/api/v1/payments": {
       "post": {
         "tags": [
           "payments"
@@ -515,7 +515,7 @@
         }
       }
     },
-    "/api/payments/{payment_id}": {
+    "/api/v1/payments/{payment_id}": {
       "delete": {
         "tags": [
           "payments"
@@ -593,7 +593,7 @@
         }
       }
     },
-    "/api/auth/google": {
+    "/api/v1/auth/google": {
       "get": {
         "tags": [
           "auth"
@@ -650,7 +650,7 @@
         }
       }
     },
-    "/api/auth/callback/google": {
+    "/api/v1/auth/callback/google": {
       "get": {
         "tags": [
           "auth"
@@ -689,7 +689,7 @@
         }
       }
     },
-    "/api/auth/google/signup": {
+    "/api/v1/auth/google/signup": {
       "get": {
         "tags": [
           "auth"
@@ -791,7 +791,7 @@
         }
       }
     },
-    "/api/auth/register": {
+    "/api/v1/auth/register": {
       "post": {
         "tags": [
           "auth"
@@ -840,7 +840,7 @@
         }
       }
     },
-    "/api/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "tags": [
           "auth"
@@ -884,7 +884,7 @@
         }
       }
     },
-    "/api/auth/refresh": {
+    "/api/v1/auth/refresh": {
       "post": {
         "tags": [
           "auth"
@@ -929,7 +929,7 @@
         }
       }
     },
-    "/api/auth/change-password": {
+    "/api/v1/auth/change-password": {
       "post": {
         "tags": [
           "auth"
@@ -1007,7 +1007,7 @@
         }
       }
     },
-    "/api/auth/password-reset/request": {
+    "/api/v1/auth/password-reset/request": {
       "post": {
         "tags": [
           "auth"
@@ -1056,7 +1056,7 @@
         }
       }
     },
-    "/api/auth/password-reset/confirm": {
+    "/api/v1/auth/password-reset/confirm": {
       "post": {
         "tags": [
           "auth"
@@ -1100,7 +1100,7 @@
         }
       }
     },
-    "/api/auth/logout": {
+    "/api/v1/auth/logout": {
       "post": {
         "tags": [
           "auth"
@@ -1134,7 +1134,7 @@
         }
       }
     },
-    "/api/integrations": {
+    "/api/v1/integrations": {
       "get": {
         "tags": [
           "integrations"
@@ -1232,7 +1232,7 @@
         }
       }
     },
-    "/api/integrations/{provider}/connect": {
+    "/api/v1/integrations/{provider}/connect": {
       "get": {
         "tags": [
           "integrations"
@@ -1332,7 +1332,7 @@
         }
       }
     },
-    "/api/integrations/{provider}/callback": {
+    "/api/v1/integrations/{provider}/callback": {
       "get": {
         "tags": [
           "integrations"
@@ -1381,7 +1381,7 @@
         }
       }
     },
-    "/api/integrations/{provider}/permissions/{permission}": {
+    "/api/v1/integrations/{provider}/permissions/{permission}": {
       "delete": {
         "tags": [
           "integrations"
@@ -1465,7 +1465,7 @@
         }
       }
     },
-    "/api/users/me": {
+    "/api/v1/users/me": {
       "get": {
         "tags": [
           "users"
@@ -1727,7 +1727,7 @@
         }
       }
     },
-    "/api/users/me/reactivate": {
+    "/api/v1/users/me/reactivate": {
       "post": {
         "tags": [
           "users"
@@ -1795,7 +1795,7 @@
         }
       }
     },
-    "/api/users/me/avatar/uploads": {
+    "/api/v1/users/me/avatar/uploads": {
       "post": {
         "tags": [
           "users"
@@ -1899,7 +1899,7 @@
         }
       }
     },
-    "/api/users/me/avatar": {
+    "/api/v1/users/me/avatar": {
       "put": {
         "tags": [
           "users"
@@ -2069,7 +2069,7 @@
         }
       }
     },
-    "/api/materials": {
+    "/api/v1/materials": {
       "post": {
         "tags": [
           "materials"
@@ -2304,7 +2304,7 @@
         }
       }
     },
-    "/api/materials/{material_id}": {
+    "/api/v1/materials/{material_id}": {
       "get": {
         "tags": [
           "materials"
@@ -2596,7 +2596,7 @@
         }
       }
     },
-    "/api/materials/{material_id}/download-url": {
+    "/api/v1/materials/{material_id}/download-url": {
       "get": {
         "tags": [
           "materials"
@@ -2700,7 +2700,7 @@
         }
       }
     },
-    "/api/material-categories": {
+    "/api/v1/material-categories": {
       "post": {
         "tags": [
           "material categories"
@@ -2900,7 +2900,7 @@
         }
       }
     },
-    "/api/material-categories/{category_id}": {
+    "/api/v1/material-categories/{category_id}": {
       "get": {
         "tags": [
           "material categories"
@@ -3192,7 +3192,7 @@
         }
       }
     },
-    "/api/lessons": {
+    "/api/v1/lessons": {
       "post": {
         "tags": [
           "lessons"
@@ -3445,7 +3445,7 @@
         }
       }
     },
-    "/api/lessons/meetings": {
+    "/api/v1/lessons/meetings": {
       "post": {
         "tags": [
           "lessons"
@@ -3549,7 +3549,7 @@
         }
       }
     },
-    "/api/lessons/series": {
+    "/api/v1/lessons/series": {
       "post": {
         "tags": [
           "lessons"
@@ -3759,7 +3759,7 @@
         }
       }
     },
-    "/api/lessons/series/{series_id}": {
+    "/api/v1/lessons/series/{series_id}": {
       "get": {
         "tags": [
           "lessons"
@@ -4069,7 +4069,7 @@
         }
       }
     },
-    "/api/lessons/{lesson_id}": {
+    "/api/v1/lessons/{lesson_id}": {
       "get": {
         "tags": [
           "lessons"
@@ -4389,7 +4389,7 @@
         }
       }
     },
-    "/api/lessons/{lesson_id}/status": {
+    "/api/v1/lessons/{lesson_id}/status": {
       "patch": {
         "tags": [
           "lessons"
@@ -4503,7 +4503,7 @@
         }
       }
     },
-    "/api/lessons/{lesson_id}/attendance": {
+    "/api/v1/lessons/{lesson_id}/attendance": {
       "get": {
         "tags": [
           "lessons"
@@ -4611,7 +4611,7 @@
         }
       }
     },
-    "/api/lessons/{lesson_id}/attendance/{tutor_student_id}": {
+    "/api/v1/lessons/{lesson_id}/attendance/{tutor_student_id}": {
       "put": {
         "tags": [
           "lessons"
@@ -4821,7 +4821,7 @@
         }
       }
     },
-    "/api/students/invitations": {
+    "/api/v1/students/invitations": {
       "post": {
         "tags": [
           "students"
@@ -5048,7 +5048,7 @@
         }
       }
     },
-    "/api/students/invitations/{invitation_id}": {
+    "/api/v1/students/invitations/{invitation_id}": {
       "delete": {
         "tags": [
           "students"
@@ -5126,7 +5126,7 @@
         }
       }
     },
-    "/api/invitations/{token}": {
+    "/api/v1/invitations/{token}": {
       "get": {
         "tags": [
           "invitations"
@@ -5197,7 +5197,7 @@
         }
       }
     },
-    "/api/invitations/{token}/accept": {
+    "/api/v1/invitations/{token}/accept": {
       "post": {
         "tags": [
           "invitations"
@@ -5300,7 +5300,7 @@
         }
       }
     },
-    "/api/invitations/{token}/decline": {
+    "/api/v1/invitations/{token}/decline": {
       "post": {
         "tags": [
           "invitations"
@@ -5345,7 +5345,7 @@
         }
       }
     },
-    "/api/students": {
+    "/api/v1/students": {
       "get": {
         "tags": [
           "students"
@@ -5477,7 +5477,7 @@
         }
       }
     },
-    "/api/students/{tutor_student_id}": {
+    "/api/v1/students/{tutor_student_id}": {
       "get": {
         "tags": [
           "students"
@@ -5667,7 +5667,7 @@
         }
       }
     },
-    "/api/students/{tutor_student_id}/archive": {
+    "/api/v1/students/{tutor_student_id}/archive": {
       "patch": {
         "tags": [
           "students"
@@ -5745,7 +5745,7 @@
         }
       }
     },
-    "/api/students/{tutor_student_id}/activate": {
+    "/api/v1/students/{tutor_student_id}/activate": {
       "patch": {
         "tags": [
           "students"
@@ -5823,7 +5823,7 @@
         }
       }
     },
-    "/api/workspaces": {
+    "/api/v1/workspaces": {
       "post": {
         "tags": [
           "workspaces"
@@ -6057,7 +6057,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}": {
+    "/api/v1/workspaces/{workspace_id}": {
       "get": {
         "tags": [
           "workspaces"
@@ -6281,7 +6281,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/archive": {
+    "/api/v1/workspaces/{workspace_id}/archive": {
       "patch": {
         "tags": [
           "workspaces"
@@ -6359,7 +6359,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/activate": {
+    "/api/v1/workspaces/{workspace_id}/activate": {
       "patch": {
         "tags": [
           "workspaces"
@@ -6437,7 +6437,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/students": {
+    "/api/v1/workspaces/{workspace_id}/students": {
       "post": {
         "tags": [
           "workspaces"
@@ -6657,7 +6657,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/students/{tutor_student_id}": {
+    "/api/v1/workspaces/{workspace_id}/students/{tutor_student_id}": {
       "delete": {
         "tags": [
           "workspaces"
@@ -6745,7 +6745,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/materials": {
+    "/api/v1/workspaces/{workspace_id}/materials": {
       "post": {
         "tags": [
           "workspaces"
@@ -6983,7 +6983,7 @@
         }
       }
     },
-    "/api/workspaces/{workspace_id}/materials/{material_id}": {
+    "/api/v1/workspaces/{workspace_id}/materials/{material_id}": {
       "delete": {
         "tags": [
           "workspaces"
@@ -7071,7 +7071,7 @@
         }
       }
     },
-    "/api/homeworks": {
+    "/api/v1/homeworks": {
       "get": {
         "tags": [
           "homeworks"
@@ -7322,7 +7322,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}": {
+    "/api/v1/homeworks/{homework_id}": {
       "patch": {
         "tags": [
           "homeworks"
@@ -7486,7 +7486,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/attachments/uploads": {
+    "/api/v1/homeworks/{homework_id}/attachments/uploads": {
       "post": {
         "tags": [
           "homework attachments"
@@ -7600,7 +7600,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/attachments": {
+    "/api/v1/homeworks/{homework_id}/attachments": {
       "post": {
         "tags": [
           "homework attachments"
@@ -7835,7 +7835,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/materials": {
+    "/api/v1/homeworks/{homework_id}/materials": {
       "post": {
         "tags": [
           "homework attachments"
@@ -7949,7 +7949,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/attachments/{attachment_id}/download-url": {
+    "/api/v1/homeworks/{homework_id}/attachments/{attachment_id}/download-url": {
       "get": {
         "tags": [
           "homework attachments"
@@ -8063,7 +8063,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/attachments/{attachment_id}": {
+    "/api/v1/homeworks/{homework_id}/attachments/{attachment_id}": {
       "delete": {
         "tags": [
           "homework attachments"
@@ -8151,7 +8151,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission": {
+    "/api/v1/homeworks/{homework_id}/submission": {
       "get": {
         "tags": [
           "homework submissions"
@@ -8263,7 +8263,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission/attachments/uploads": {
+    "/api/v1/homeworks/{homework_id}/submission/attachments/uploads": {
       "post": {
         "tags": [
           "homework submissions"
@@ -8377,7 +8377,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission/attachments": {
+    "/api/v1/homeworks/{homework_id}/submission/attachments": {
       "post": {
         "tags": [
           "homework submissions"
@@ -8506,7 +8506,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission/attachments/{attachment_id}/download-url": {
+    "/api/v1/homeworks/{homework_id}/submission/attachments/{attachment_id}/download-url": {
       "get": {
         "tags": [
           "homework submissions"
@@ -8620,7 +8620,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission/attachments/{attachment_id}": {
+    "/api/v1/homeworks/{homework_id}/submission/attachments/{attachment_id}": {
       "delete": {
         "tags": [
           "homework submissions"
@@ -8708,7 +8708,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submission/submit": {
+    "/api/v1/homeworks/{homework_id}/submission/submit": {
       "post": {
         "tags": [
           "homework submissions"
@@ -8822,7 +8822,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submissions": {
+    "/api/v1/homeworks/{homework_id}/submissions": {
       "get": {
         "tags": [
           "homework submissions"
@@ -8930,7 +8930,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submissions/{submission_id}": {
+    "/api/v1/homeworks/{homework_id}/submissions/{submission_id}": {
       "get": {
         "tags": [
           "homework submissions"
@@ -9044,7 +9044,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submissions/{submission_id}/grade": {
+    "/api/v1/homeworks/{homework_id}/submissions/{submission_id}/grade": {
       "put": {
         "tags": [
           "homework submissions"
@@ -9168,7 +9168,7 @@
         }
       }
     },
-    "/api/homeworks/{homework_id}/submissions/{submission_id}/attachments/{attachment_id}/download-url": {
+    "/api/v1/homeworks/{homework_id}/submissions/{submission_id}/attachments/{attachment_id}/download-url": {
       "get": {
         "tags": [
           "homework submissions"

@@ -26,7 +26,7 @@ describe('useUploadMaterial', () => {
     let uploadedUrl = ''
 
     server.use(
-      http.post('*/api/materials', async ({ request }) => {
+      http.post('*/api/v1/materials', async ({ request }) => {
         created = (await request.json()) as Record<string, unknown>
         return dataResponse(
           {
@@ -73,7 +73,7 @@ describe('useUploadMaterial', () => {
     let created: Record<string, unknown> | undefined
 
     server.use(
-      http.post('*/api/materials', async ({ request }) => {
+      http.post('*/api/v1/materials', async ({ request }) => {
         created = (await request.json()) as Record<string, unknown>
         return dataResponse(
           {
@@ -102,7 +102,7 @@ describe('useUploadMaterial', () => {
   it('neither announces nor refreshes the library when the storage upload fails', async () => {
     const success = vi.spyOn(toast, 'success').mockImplementation(() => 'id')
     server.use(
-      http.post('*/api/materials', () =>
+      http.post('*/api/v1/materials', () =>
         dataResponse(
           {
             material: materialResponse(),

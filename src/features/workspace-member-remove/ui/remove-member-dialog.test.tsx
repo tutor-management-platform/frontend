@@ -22,7 +22,7 @@ function renderDialog() {
 function captureRemovals() {
   const removed: unknown[] = []
   server.use(
-    http.delete('*/api/workspaces/:workspaceId/students/:tutorStudentId', ({ params }) => {
+    http.delete('*/api/v1/workspaces/:workspaceId/students/:tutorStudentId', ({ params }) => {
       removed.push(params.tutorStudentId)
       return new HttpResponse(null, { status: 204 })
     }),

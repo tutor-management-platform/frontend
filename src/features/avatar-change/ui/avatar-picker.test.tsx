@@ -35,7 +35,7 @@ describe('AvatarPicker', () => {
   it('uploads the photo to storage, then confirms it', async () => {
     const calls: string[] = []
     server.use(
-      http.post('*/api/users/me/avatar/uploads', async ({ request }) => {
+      http.post('*/api/v1/users/me/avatar/uploads', async ({ request }) => {
         calls.push(`reserve ${JSON.stringify(await request.json())}`)
         return dataResponse(
           {
@@ -51,7 +51,7 @@ describe('AvatarPicker', () => {
         calls.push('upload')
         return new HttpResponse(null, { status: 200 })
       }),
-      http.put('*/api/users/me/avatar', async ({ request }) => {
+      http.put('*/api/v1/users/me/avatar', async ({ request }) => {
         calls.push(`confirm ${JSON.stringify(await request.json())}`)
         return dataResponse(userResponse({ photoUrl: 'https://storage.test/a.png' }))
       }),
@@ -100,7 +100,7 @@ describe('AvatarPicker', () => {
   })
 
   it('removes the photo', async () => {
-    server.use(http.delete('*/api/users/me/avatar', () => new HttpResponse(null, { status: 204 })))
+    server.use(http.delete('*/api/v1/users/me/avatar', () => new HttpResponse(null, { status: 204 })))
     const { queryClient } = renderPicker('https://storage.test/a.png')
 
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))

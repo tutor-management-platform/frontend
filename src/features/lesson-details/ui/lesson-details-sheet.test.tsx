@@ -45,7 +45,7 @@ function renderSheet() {
 describe('LessonDetailsSheet', () => {
   it('offers the actions for the loaded lesson', async () => {
     server.use(
-      http.get('*/api/lessons/:lessonId', () =>
+      http.get('*/api/v1/lessons/:lessonId', () =>
         dataResponse(lessonResponse({ title: 'Past simple' })),
       ),
     )
@@ -56,7 +56,7 @@ describe('LessonDetailsSheet', () => {
 
   it('shows a Google Meet link as its label and code, announced once', async () => {
     server.use(
-      http.get('*/api/lessons/:lessonId', () =>
+      http.get('*/api/v1/lessons/:lessonId', () =>
         dataResponse(lessonResponse({ meetingUrl: 'https://meet.google.com/abc-mnop-xyz' })),
       ),
     )
@@ -68,7 +68,7 @@ describe('LessonDetailsSheet', () => {
   })
 
   it('offers no actions for a lesson that is gone', async () => {
-    server.use(http.get('*/api/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })))
+    server.use(http.get('*/api/v1/lessons/:lessonId', () => new HttpResponse(null, { status: 404 })))
     renderSheet()
 
     expect(await screen.findByText('Lesson not found')).toBeInTheDocument()
@@ -77,7 +77,7 @@ describe('LessonDetailsSheet', () => {
 
   it('shows the status with its actions and the composed sections', async () => {
     server.use(
-      http.get('*/api/lessons/:lessonId', () =>
+      http.get('*/api/v1/lessons/:lessonId', () =>
         dataResponse(lessonResponse({ title: 'Past simple' })),
       ),
     )
@@ -93,7 +93,7 @@ describe('LessonDetailsSheet', () => {
     [false, 'No charge'],
   ])('says whether a cancelled lesson charges (%s)', async (chargeable, note) => {
     server.use(
-      http.get('*/api/lessons/:lessonId', () =>
+      http.get('*/api/v1/lessons/:lessonId', () =>
         dataResponse(lessonResponse({ status: 'CANCELLED', chargeable })),
       ),
     )
@@ -108,10 +108,10 @@ describe('LessonDetailsSheet', () => {
 
     function mockSeriesLesson(series: () => Response) {
       server.use(
-        http.get('*/api/lessons/:lessonId', () =>
+        http.get('*/api/v1/lessons/:lessonId', () =>
           dataResponse(lessonResponse({ seriesId: UUID.series })),
         ),
-        http.get('*/api/lessons/series/:seriesId', series),
+        http.get('*/api/v1/lessons/series/:seriesId', series),
       )
     }
 
@@ -144,7 +144,7 @@ describe('LessonDetailsSheet', () => {
     })
 
     it('is absent for a lesson without a series', async () => {
-      server.use(http.get('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
+      server.use(http.get('*/api/v1/lessons/:lessonId', () => dataResponse(lessonResponse())))
       renderSheet()
 
       expect(await screen.findByText('Status')).toBeInTheDocument()

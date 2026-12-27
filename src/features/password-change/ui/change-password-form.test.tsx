@@ -34,7 +34,7 @@ describe('ChangePasswordForm', () => {
   it('changes the password and clears the form', async () => {
     const sent: ChangePasswordRequest[] = []
     server.use(
-      http.post('*/api/auth/change-password', async ({ request }) => {
+      http.post('*/api/v1/auth/change-password', async ({ request }) => {
         sent.push((await request.json()) as ChangePasswordRequest)
         return new HttpResponse(null, { status: 204 })
       }),
@@ -51,7 +51,7 @@ describe('ChangePasswordForm', () => {
 
   it('says so on the field when the current password is wrong', async () => {
     server.use(
-      http.post('*/api/auth/change-password', () =>
+      http.post('*/api/v1/auth/change-password', () =>
         HttpResponse.json(
           { status: 400, message: 'Current password is incorrect' },
           { status: 400 },
@@ -73,7 +73,7 @@ describe('ChangePasswordForm', () => {
 
   it('shows a problem with the new password on the new password', async () => {
     server.use(
-      http.post('*/api/auth/change-password', () =>
+      http.post('*/api/v1/auth/change-password', () =>
         validationFailed({ field: 'newPassword', message: 'The password is too common' }),
       ),
     )

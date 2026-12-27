@@ -52,7 +52,7 @@ describe('ForgotPasswordForm', () => {
   it('sends the email and confirms the link is on its way', async () => {
     let body: unknown
     server.use(
-      http.post('*/api/auth/password-reset/request', async ({ request }) => {
+      http.post('*/api/v1/auth/password-reset/request', async ({ request }) => {
         body = await request.json()
         return new HttpResponse(null, { status: 202 })
       }),
@@ -71,7 +71,7 @@ describe('ForgotPasswordForm', () => {
 
   it('goes back to the form to try a different email', async () => {
     server.use(
-      http.post('*/api/auth/password-reset/request', () => new HttpResponse(null, { status: 202 })),
+      http.post('*/api/v1/auth/password-reset/request', () => new HttpResponse(null, { status: 202 })),
     )
     renderForm()
     await userEvent.type(screen.getByLabelText('Email'), 'ann@example.com')
@@ -84,7 +84,7 @@ describe('ForgotPasswordForm', () => {
 
   it('toasts a throttled request and keeps the form', async () => {
     server.use(
-      http.post('*/api/auth/password-reset/request', () =>
+      http.post('*/api/v1/auth/password-reset/request', () =>
         HttpResponse.json(
           { status: 429, message: 'Too many requests, retry in 60 seconds' },
           { status: 429 },

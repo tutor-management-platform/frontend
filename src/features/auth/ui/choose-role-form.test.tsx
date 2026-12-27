@@ -26,7 +26,7 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 const EXPIRED = 'Your Google sign-in has expired. Continue with Google again.'
 
 function pendingSignup() {
-  return http.get('/api/auth/google/signup', () =>
+  return http.get('/api/v1/auth/google/signup', () =>
     dataResponse({
       email: 'ada@gmail.com',
       fullName: 'Ada Lovelace',
@@ -55,7 +55,7 @@ describe('ChooseRoleForm', () => {
     let body: unknown
     server.use(
       pendingSignup(),
-      http.post('/api/auth/google/signup', async ({ request }) => {
+      http.post('/api/v1/auth/google/signup', async ({ request }) => {
         body = await request.json()
         return new HttpResponse(null, { status: 204 })
       }),
@@ -76,7 +76,7 @@ describe('ChooseRoleForm', () => {
   it('goes back to a remembered invitation after creating the account', async () => {
     server.use(
       pendingSignup(),
-      http.post('/api/auth/google/signup', () => new HttpResponse(null, { status: 204 })),
+      http.post('/api/v1/auth/google/signup', () => new HttpResponse(null, { status: 204 })),
     )
     pendingInvitation.remember('abc')
     renderForm()
@@ -94,7 +94,7 @@ describe('ChooseRoleForm', () => {
   })
 
   it('sends the visitor back to sign in when the Google sign-in expired', async () => {
-    server.use(http.get('/api/auth/google/signup', () => new HttpResponse(null, { status: 401 })))
+    server.use(http.get('/api/v1/auth/google/signup', () => new HttpResponse(null, { status: 401 })))
     renderForm()
 
     await waitFor(() => expect(navigateMock).toHaveBeenCalledWith({ to: '/login', replace: true }))
@@ -104,7 +104,7 @@ describe('ChooseRoleForm', () => {
   it('sends the visitor back to sign in when it expires before the role is sent', async () => {
     server.use(
       pendingSignup(),
-      http.post('/api/auth/google/signup', () => new HttpResponse(null, { status: 401 })),
+      http.post('/api/v1/auth/google/signup', () => new HttpResponse(null, { status: 401 })),
     )
     renderForm()
     await screen.findByText('ada@gmail.com')
@@ -119,7 +119,7 @@ describe('ChooseRoleForm', () => {
   it('stays on the page so the visitor can retry other failures', async () => {
     server.use(
       pendingSignup(),
-      http.post('/api/auth/google/signup', () =>
+      http.post('/api/v1/auth/google/signup', () =>
         HttpResponse.json({ message: 'Internal server error' }, { status: 500 }),
       ),
     )

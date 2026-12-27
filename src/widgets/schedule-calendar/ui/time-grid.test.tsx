@@ -27,7 +27,7 @@ beforeEach(() => {
     toJSON: () => ({}),
   })
   HTMLElement.prototype.setPointerCapture = vi.fn()
-  server.use(http.get('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
+  server.use(http.get('*/api/v1/lessons/:lessonId', () => dataResponse(lessonResponse())))
 })
 
 afterEach(() => vi.restoreAllMocks())

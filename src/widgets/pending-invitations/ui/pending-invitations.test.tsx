@@ -24,8 +24,8 @@ function serveInvitations() {
     invitationResponse({ id: EXPIRED, email: 'expired@example.com', expired: true }),
   ]
   server.use(
-    http.get('*/api/students/invitations', () => dataResponse(pageResponse(invitations))),
-    http.delete('*/api/students/invitations/:id', ({ params }) => {
+    http.get('*/api/v1/students/invitations', () => dataResponse(pageResponse(invitations))),
+    http.delete('*/api/v1/students/invitations/:id', ({ params }) => {
       invitations = invitations.filter((invitation) => invitation.id !== params.id)
       return new HttpResponse(null, { status: 204 })
     }),
@@ -66,7 +66,7 @@ describe('PendingInvitations', () => {
   it('keeps asking until a fresh invitation is sent', async () => {
     let calls = 0
     server.use(
-      http.get('*/api/students/invitations', () => {
+      http.get('*/api/v1/students/invitations', () => {
         calls += 1
         const sent = calls > 1 ? {} : { lastSentAt: null }
         return dataResponse(pageResponse([invitationResponse({ id: SENT, ...sent })]))
@@ -88,7 +88,7 @@ describe('PendingInvitations', () => {
       }),
     )
     server.use(
-      http.get('*/api/students/invitations', ({ request }) => {
+      http.get('*/api/v1/students/invitations', ({ request }) => {
         const query = new URL(request.url).searchParams
         const page = Number(query.get('page'))
         const size = Number(query.get('size'))
@@ -110,7 +110,7 @@ describe('PendingInvitations', () => {
   it('renders nothing when no invitation is pending', async () => {
     let asked = false
     server.use(
-      http.get('*/api/students/invitations', () => {
+      http.get('*/api/v1/students/invitations', () => {
         asked = true
         return dataResponse(pageResponse([]))
       }),
@@ -123,7 +123,7 @@ describe('PendingInvitations', () => {
 
   it('leaves an invitation on its way to the platform', async () => {
     server.use(
-      http.get('*/api/students/invitations', () =>
+      http.get('*/api/v1/students/invitations', () =>
         dataResponse(
           pageResponse([
             invitationResponse({ id: SENT, email: 'sent@example.com' }),
@@ -148,7 +148,7 @@ describe('PendingInvitations', () => {
     const invitations = serveInvitations()
     const sent: unknown[] = []
     server.use(
-      http.post('*/api/students/invitations', async ({ request }) => {
+      http.post('*/api/v1/students/invitations', async ({ request }) => {
         sent.push(await request.json())
         const next = invitationResponse({ id, email, lastSentAt: null })
         invitations.replace(id, next)

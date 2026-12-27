@@ -21,11 +21,11 @@ function renderPanel() {
 }
 
 function serveIntegrations(...integrations: ReturnType<typeof integrationResponse>[]) {
-  server.use(http.get('*/api/integrations', () => dataResponse(integrations)))
+  server.use(http.get('*/api/v1/integrations', () => dataResponse(integrations)))
 }
 
 function allowRefresh() {
-  server.use(http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 204 })))
+  server.use(http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 204 })))
 }
 
 const meetOff = [{ permission: 'MEET' as const, enabled: false }]
@@ -58,7 +58,7 @@ describe('IntegrationsPanel', () => {
 
       await waitFor(() => expect(leaveFor).toHaveBeenCalledOnce())
       const url = new URL(vi.mocked(leaveFor).mock.calls[0]![0])
-      expect(url.pathname).toBe('/api/integrations/GOOGLE/connect')
+      expect(url.pathname).toBe('/api/v1/integrations/GOOGLE/connect')
       expect(url.searchParams.getAll('permission')).toEqual([])
     })
   })
@@ -101,7 +101,7 @@ describe('IntegrationsPanel', () => {
     it('turns Meet off', async () => {
       let disabled: unknown
       server.use(
-        http.delete('*/api/integrations/:provider/permissions/:permission', ({ params }) => {
+        http.delete('*/api/v1/integrations/:provider/permissions/:permission', ({ params }) => {
           disabled = params
           serveIntegrations(integrationResponse({ permissions: meetOff }))
           return new HttpResponse(null, { status: 204 })
@@ -120,7 +120,7 @@ describe('IntegrationsPanel', () => {
 
     it('puts the switch back when turning Meet off fails', async () => {
       server.use(
-        http.delete('*/api/integrations/:provider/permissions/:permission', () =>
+        http.delete('*/api/v1/integrations/:provider/permissions/:permission', () =>
           HttpResponse.json({ message: 'Google is unavailable' }, { status: 502 }),
         ),
       )
@@ -134,7 +134,7 @@ describe('IntegrationsPanel', () => {
   })
 
   it('offers a retry when the integrations do not load', async () => {
-    server.use(http.get('*/api/integrations', () => new HttpResponse(null, { status: 500 })))
+    server.use(http.get('*/api/v1/integrations', () => new HttpResponse(null, { status: 500 })))
     renderPanel()
 
     expect(await screen.findByText('Integrations did not load')).toBeInTheDocument()

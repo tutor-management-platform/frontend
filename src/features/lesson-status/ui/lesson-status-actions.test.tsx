@@ -28,7 +28,7 @@ function renderActions(overrides: Partial<LessonResponse> = {}) {
 function captureStatusChange() {
   const bodies: unknown[] = []
   server.use(
-    http.patch('*/api/lessons/:lessonId/status', async ({ request }) => {
+    http.patch('*/api/v1/lessons/:lessonId/status', async ({ request }) => {
       const body = (await request.json()) as Partial<LessonResponse>
       bodies.push(body)
       return dataResponse(lessonResponse(body))

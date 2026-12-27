@@ -22,7 +22,7 @@ import {
   useSidebar,
 } from '@/shared/ui'
 
-// Sidebar footer: the signed-in user (GET /api/users/me) with a dropdown menu.
+// Sidebar footer: the signed-in user (GET /api/v1/users/me) with a dropdown menu.
 // Settings lives here rather than in the nav, so the button stays lit while
 // any settings section is open.
 export function SidebarUser() {

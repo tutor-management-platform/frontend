@@ -47,10 +47,10 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-20T10:00:00Z') })
   Element.prototype.scrollIntoView = vi.fn()
   server.use(
-    http.get('*/api/users/me', () =>
+    http.get('*/api/v1/users/me', () =>
       dataResponse(userResponse({ timezone: 'Europe/Warsaw', locale: 'en-GB' })),
     ),
-    http.get('*/api/workspaces', () => dataResponse(pageResponse([]))),
+    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([]))),
   )
 })
 
@@ -85,11 +85,11 @@ function Calendar({ seed }: { seed: LessonDraft }) {
 function renderNew(answer: (skipConflicts: boolean) => Response | Promise<Response> = created) {
   const sent: Sent[] = []
   server.use(
-    http.post('*/api/lessons', async ({ request }) => {
+    http.post('*/api/v1/lessons', async ({ request }) => {
       sent.push(await sentBy(request))
       return dataResponse(lessonResponse(), { status: 201 })
     }),
-    http.post('*/api/lessons/series', async ({ request }) => {
+    http.post('*/api/v1/lessons/series', async ({ request }) => {
       const { query, ...rest } = await sentBy(request)
       sent.push({ query, ...rest })
       return answer(query.skipConflicts === 'true')
@@ -102,8 +102,8 @@ function renderNew(answer: (skipConflicts: boolean) => Response | Promise<Respon
 async function renderSaved(overrides: Partial<LessonResponse> = seriesLesson) {
   const sent: Sent[] = []
   server.use(
-    http.get('*/api/lessons/:lessonId', () => dataResponse(lessonResponse(overrides))),
-    http.patch('*/api/lessons/:lessonId', async ({ request }) => {
+    http.get('*/api/v1/lessons/:lessonId', () => dataResponse(lessonResponse(overrides))),
+    http.patch('*/api/v1/lessons/:lessonId', async ({ request }) => {
       sent.push(await sentBy(request))
       return dataResponse(lessonResponse(overrides))
     }),
@@ -158,7 +158,7 @@ describe('QuickLesson, a new lesson', () => {
     await expectClosed()
     expect(sent).toEqual([
       {
-        path: '/api/lessons',
+        path: '/api/v1/lessons',
         query: {},
         body: {
           title: 'Past simple',
@@ -185,7 +185,7 @@ describe('QuickLesson, a new lesson', () => {
     await expectClosed()
     expect(sent).toEqual([
       {
-        path: '/api/lessons/series',
+        path: '/api/v1/lessons/series',
         query: { skipConflicts: 'false' },
         body: {
           durationMinutes: 60,
@@ -342,7 +342,7 @@ describe('QuickLesson, a saved lesson', () => {
 
     await expectClosed()
     expect(sent).toEqual([
-      { path: `/api/lessons/${UUID.lesson}`, query: {}, body: { title: 'Past simple tense' } },
+      { path: `/api/v1/lessons/${UUID.lesson}`, query: {}, body: { title: 'Past simple tense' } },
     ])
   })
 
@@ -361,7 +361,7 @@ describe('QuickLesson, a saved lesson', () => {
     expect(screen.queryByRole('alertdialog')).toBeNull()
     expect(sent).toEqual([
       {
-        path: `/api/lessons/${UUID.lesson}`,
+        path: `/api/v1/lessons/${UUID.lesson}`,
         query: { scope, skipConflicts: 'false' },
         body: { title: 'Past simple tense' },
       },
