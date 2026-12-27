@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import type { UpdateLessonRequest } from '@/shared/api'
@@ -10,6 +10,7 @@ import {
   lessonResponse,
   meetingResponse,
   pageResponse,
+  UUID,
   workspaceSummaryResponse,
 } from '@/test/fixtures'
 import { EditLessonDialog } from './edit-lesson-dialog'
@@ -190,5 +191,79 @@ describe('EditLessonDialog — Generate a meeting', () => {
     release()
     await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET))
     await waitFor(() => expect(saved).toEqual([expect.objectContaining({ meetingUrl: MEET })]))
+  })
+})
+
+describe('EditLessonDialog — a lesson of a series', () => {
+  const inSeries = { ...unlinked, seriesId: UUID.series }
+
+  it('asks which lessons to change and closes once they are saved', async () => {
+    const sent = capturePatch()
+    renderDialog(inSeries)
+    await openDialog()
+
+    await userEvent.type(screen.getByLabelText('Title'), '!')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    const question = await screen.findByRole('alertdialog')
+    expect(sent.calls).toBe(0)
+    await userEvent.click(within(question).getByRole('radio', { name: /^This and following/ }))
+    await userEvent.click(within(question).getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(sent).toMatchObject({ calls: 1, body: { title: 'Past simple!' } })
+  })
+
+  it('returns to the form with its values when the tutor cancels the question', async () => {
+    const sent = capturePatch()
+    renderDialog(inSeries)
+    await openDialog()
+
+    await userEvent.type(screen.getByLabelText('Title'), '!')
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    const question = await screen.findByRole('alertdialog')
+    await userEvent.click(within(question).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByLabelText('Title')).toHaveValue('Past simple!')
+    expect(sent.calls).toBe(0)
+  })
+
+  it('closes without a question when nothing changed', async () => {
+    const sent = capturePatch()
+    renderDialog(inSeries)
+    await openDialog()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(sent.calls).toBe(0)
+  })
+
+  it('saves a generated link only with the rest of the changes', async () => {
+    const user = userEvent.setup()
+    const sent = capturePatch()
+    renderDialog(inSeries)
+    await openDialog()
+
+    await chooseGoogleMeet(user)
+    await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled())
+    expect(sent.calls).toBe(0)
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    const question = await screen.findByRole('alertdialog')
+    await user.click(within(question).getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() =>
+      expect(sent).toEqual({
+        calls: 1,
+        body: {
+          meetingUrl: MEET,
+          meetingPlatform: 'GOOGLE_MEET',
+          meetingId: 'spaces/jQCFfuBOdN5z',
+        },
+      }),
+    )
   })
 })
