@@ -47,17 +47,17 @@ function renderFinances({
   let failures = figureFailures
 
   server.use(
-    http.get('*/api/users/me', () =>
+    http.get('*/api/v1/users/me', () =>
       dataResponse(userResponse({ timezone: 'Europe/Warsaw', locale: 'en' })),
     ),
-    http.get('*/api/students', () =>
+    http.get('*/api/v1/students', () =>
       dataResponse(pageResponse([studentResponse({ fullName: 'Marta Lis' })])),
     ),
-    http.get('*/api/balances', () => dataResponse(balances)),
-    http.get('*/api/finance/monthly', () =>
+    http.get('*/api/v1/balances', () => dataResponse(balances)),
+    http.get('*/api/v1/finance/monthly', () =>
       failures-- > 0 ? new HttpResponse(null, { status: 500 }) : dataResponse(figures),
     ),
-    http.get('*/api/payments', ({ request }) => {
+    http.get('*/api/v1/payments', ({ request }) => {
       const query = new URL(request.url).searchParams
       requests.push(query)
       const size = pageSize ?? Number(query.get('size'))
@@ -76,14 +76,14 @@ function renderFinances({
         totalPages: Math.ceil(inMonth.length / size),
       })
     }),
-    http.post('*/api/payments', async ({ request }) => {
+    http.post('*/api/v1/payments', async ({ request }) => {
       const body = await request.json()
       recorded.push(body)
       return dataResponse(paymentResponse({ id: UUID.otherStudent, ...(body as object) }), {
         status: 201,
       })
     }),
-    http.delete('*/api/payments/:paymentId', ({ params }) => {
+    http.delete('*/api/v1/payments/:paymentId', ({ params }) => {
       deleted.push(String(params.paymentId))
       return new HttpResponse(null, { status: 204 })
     }),

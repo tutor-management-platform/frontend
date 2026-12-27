@@ -14,7 +14,7 @@ import { server } from '@/test/mocks/server'
 import { AppSidebar } from './app-sidebar'
 
 it('announces the logo as Lumen', async () => {
-  server.use(http.get('*/api/users/me', () => dataResponse(userResponse())))
+  server.use(http.get('*/api/v1/users/me', () => dataResponse(userResponse())))
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (

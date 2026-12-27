@@ -19,17 +19,17 @@ import { InvitationPage } from './index'
 import { testQueryClient } from '@/test/query-client'
 
 const signedOut = [
-  http.get('*/api/users/me', () => new HttpResponse(null, { status: 401 })),
-  http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })),
+  http.get('*/api/v1/users/me', () => new HttpResponse(null, { status: 401 })),
+  http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
 ]
 
 function signedInAs(email: string, role: 'TUTOR' | 'STUDENT' = 'STUDENT') {
-  return http.get('*/api/users/me', () => dataResponse(userResponse({ email, role })))
+  return http.get('*/api/v1/users/me', () => dataResponse(userResponse({ email, role })))
 }
 
 function servePreview(overrides: Parameters<typeof invitationPreviewResponse>[0] = {}) {
   server.use(
-    http.get('*/api/invitations/:token', () => dataResponse(invitationPreviewResponse(overrides))),
+    http.get('*/api/v1/invitations/:token', () => dataResponse(invitationPreviewResponse(overrides))),
   )
 }
 
@@ -126,7 +126,7 @@ describe('InvitationPage', () => {
     const accepted: string[] = []
     server.use(
       signedInAs('john@example.com'),
-      http.post('*/api/invitations/:token/accept', ({ params }) => {
+      http.post('*/api/v1/invitations/:token/accept', ({ params }) => {
         accepted.push(String(params.token))
         return dataResponse(studentResponse(), { status: 201 })
       }),
@@ -159,7 +159,7 @@ describe('InvitationPage', () => {
     let loggedOut = false
     server.use(
       signedInAs('ann@example.com'),
-      http.post('*/api/auth/logout', () => {
+      http.post('*/api/v1/auth/logout', () => {
         loggedOut = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -202,7 +202,7 @@ describe('InvitationPage', () => {
   it('shows the invalid-link state on 404', async () => {
     server.use(
       ...signedOut,
-      http.get('*/api/invitations/:token', () =>
+      http.get('*/api/v1/invitations/:token', () =>
         HttpResponse.json({ message: 'StudentInvitation not found' }, { status: 404 }),
       ),
     )
@@ -216,7 +216,7 @@ describe('InvitationPage', () => {
     const declined: string[] = []
     server.use(
       ...signedOut,
-      http.post('*/api/invitations/:token/decline', ({ params }) => {
+      http.post('*/api/v1/invitations/:token/decline', ({ params }) => {
         declined.push(String(params.token))
         return new HttpResponse(null, { status: 204 })
       }),

@@ -11,7 +11,7 @@ import { server } from '@/test/mocks/server'
 import { testQueryClient } from '@/test/query-client'
 
 function renderSettings(path: string, user: Partial<UserResponse> = {}) {
-  server.use(http.get('*/api/users/me', () => dataResponse(userResponse(user))))
+  server.use(http.get('*/api/v1/users/me', () => dataResponse(userResponse(user))))
   const queryClient = testQueryClient()
   const router = createRouter({
     routeTree,

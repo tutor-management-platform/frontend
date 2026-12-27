@@ -32,13 +32,13 @@ function renderWorkspaces() {
   const created: unknown[] = []
 
   server.use(
-    http.get('*/api/workspaces', ({ request }) => {
+    http.get('*/api/v1/workspaces', ({ request }) => {
       const status = new URL(request.url).searchParams.get('status')
       requests.push({ status })
       const items = status ? summaries.filter((s) => s.status === status) : summaries
       return dataResponse(pageResponse(items))
     }),
-    http.post('*/api/workspaces', async ({ request }) => {
+    http.post('*/api/v1/workspaces', async ({ request }) => {
       const body = await request.json()
       created.push(body)
       const { name } = body as { name: string }

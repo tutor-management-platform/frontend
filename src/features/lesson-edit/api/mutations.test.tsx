@@ -36,7 +36,7 @@ describe('useUpdateLesson', () => {
   it('patches the lesson with the body as given', async () => {
     let sent: unknown
     server.use(
-      http.patch('*/api/lessons/:lessonId', async ({ request, params }) => {
+      http.patch('*/api/v1/lessons/:lessonId', async ({ request, params }) => {
         expect(params.lessonId).toBe(UUID.lesson)
         sent = await request.json()
         return dataResponse(lessonResponse({ title: 'Past perfect' }))
@@ -50,7 +50,7 @@ describe('useUpdateLesson', () => {
   })
 
   it('refreshes the calendar, the lesson details and the finances', async () => {
-    server.use(http.patch('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
+    server.use(http.patch('*/api/v1/lessons/:lessonId', () => dataResponse(lessonResponse())))
     const { result, queryClient } = renderUpdateLesson()
 
     await result.current.mutateAsync({ price: 150 })
@@ -64,7 +64,7 @@ describe('useUpdateLesson', () => {
 
   it('refreshes the details of a lesson that is gone so they show it', async () => {
     server.use(
-      http.patch('*/api/lessons/:lessonId', () =>
+      http.patch('*/api/v1/lessons/:lessonId', () =>
         HttpResponse.json({ message: 'Lesson not found' }, { status: 404 }),
       ),
     )
@@ -78,7 +78,7 @@ describe('useUpdateLesson', () => {
 
   it('keeps the cache on other failures', async () => {
     server.use(
-      http.patch('*/api/lessons/:lessonId', () =>
+      http.patch('*/api/v1/lessons/:lessonId', () =>
         HttpResponse.json({ message: 'Server is down' }, { status: 500 }),
       ),
     )
@@ -91,7 +91,7 @@ describe('useUpdateLesson', () => {
   })
 
   it('leaves the taken dates of a series to the dialog', async () => {
-    server.use(http.patch('*/api/lessons/:lessonId', () => datesTaken('2026-09-08T16:00:00Z')))
+    server.use(http.patch('*/api/v1/lessons/:lessonId', () => datesTaken('2026-09-08T16:00:00Z')))
     const { result } = renderUpdateLesson()
 
     await expect(

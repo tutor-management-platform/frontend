@@ -62,7 +62,7 @@ function renderCallback(path: string) {
 describe('AuthCallbackPage', () => {
   it('resolves the session and forwards to the app on success', async () => {
     server.use(
-      http.get('/api/users/me', () => dataResponse(userResponse({ email: 'tutor@example.com' }))),
+      http.get('/api/v1/users/me', () => dataResponse(userResponse({ email: 'tutor@example.com' }))),
     )
 
     renderCallback('/auth/callback')
@@ -70,7 +70,7 @@ describe('AuthCallbackPage', () => {
   })
 
   it('goes back to a remembered invitation instead of the app', async () => {
-    server.use(http.get('/api/users/me', () => dataResponse(userResponse())))
+    server.use(http.get('/api/v1/users/me', () => dataResponse(userResponse())))
     pendingInvitation.remember('abc')
 
     renderCallback('/auth/callback')
@@ -86,8 +86,8 @@ describe('AuthCallbackPage', () => {
 
   it('sends the user to /login when the session cannot be resolved', async () => {
     server.use(
-      http.get('/api/users/me', () => new HttpResponse(null, { status: 401 })),
-      http.post('/api/auth/refresh', () => new HttpResponse(null, { status: 401 })),
+      http.get('/api/v1/users/me', () => new HttpResponse(null, { status: 401 })),
+      http.post('/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
     )
 
     renderCallback('/auth/callback')

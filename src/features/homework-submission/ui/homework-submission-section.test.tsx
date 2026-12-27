@@ -27,8 +27,8 @@ function renderSection(
   }
 
   server.use(
-    http.get('*/api/homeworks/:id/submission', () => dataResponse(state.submission)),
-    http.post('*/api/homeworks/:id/submission/attachments/uploads', () => {
+    http.get('*/api/v1/homeworks/:id/submission', () => dataResponse(state.submission)),
+    http.post('*/api/v1/homeworks/:id/submission/attachments/uploads', () => {
       state.reserved += 1
       return dataResponse(
         {
@@ -40,7 +40,7 @@ function renderSection(
         { status: 201 },
       )
     }),
-    http.post('*/api/homeworks/:id/submission/attachments', async ({ request }) => {
+    http.post('*/api/v1/homeworks/:id/submission/attachments', async ({ request }) => {
       const body = (await request.json()) as { kind: string; url?: string; name?: string }
       if (body.kind === 'LINK') state.links.push(body)
       const attachment =
@@ -59,12 +59,12 @@ function renderSection(
       })
       return dataResponse(attachment, { status: 201 })
     }),
-    http.delete('*/api/homeworks/:id/submission/attachments/:attachmentId', ({ params }) => {
+    http.delete('*/api/v1/homeworks/:id/submission/attachments/:attachmentId', ({ params }) => {
       state.removed.push(String(params.attachmentId))
       state.submission = submissionResponse({ ...state.submission, attachments: [] })
       return new HttpResponse(null, { status: 204 })
     }),
-    http.post('*/api/homeworks/:id/submission/submit', async ({ request }) => {
+    http.post('*/api/v1/homeworks/:id/submission/submit', async ({ request }) => {
       const body = (await request.json()) as { answer?: string }
       state.submitted.push(body)
       state.submission = submissionResponse({
@@ -183,7 +183,7 @@ describe('HomeworkSubmissionSection', () => {
     renderSection(
       null,
       http.post(
-        '*/api/homeworks/:id/submission/submit',
+        '*/api/v1/homeworks/:id/submission/submit',
         () => new HttpResponse(null, { status: 500 }),
       ),
     )
@@ -265,7 +265,7 @@ describe('HomeworkSubmissionSection', () => {
     let fails = true
     renderSection(
       null,
-      http.get('*/api/homeworks/:id/submission', () =>
+      http.get('*/api/v1/homeworks/:id/submission', () =>
         fails ? new HttpResponse(null, { status: 500 }) : dataResponse(null),
       ),
     )

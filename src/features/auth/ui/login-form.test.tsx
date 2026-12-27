@@ -68,11 +68,11 @@ describe('LoginForm', () => {
   it('valid submit → login mutation → navigates to /', async () => {
     let loggedIn = false
     server.use(
-      http.get('*/api/users/me', () =>
+      http.get('*/api/v1/users/me', () =>
         loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
-      http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })),
-      http.post('*/api/auth/login', () => {
+      http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
+      http.post('*/api/v1/auth/login', () => {
         loggedIn = true
         return new HttpResponse(null, { status: 200 })
       }),
@@ -88,9 +88,9 @@ describe('LoginForm', () => {
 
   it('invalid credentials → error toast, stays on page', async () => {
     server.use(
-      http.get('*/api/users/me', () => new HttpResponse(null, { status: 401 })),
-      http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })),
-      http.post('*/api/auth/login', () =>
+      http.get('*/api/v1/users/me', () => new HttpResponse(null, { status: 401 })),
+      http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })),
+      http.post('*/api/v1/auth/login', () =>
         HttpResponse.json({ status: 401, message: 'Invalid credentials' }, { status: 401 }),
       ),
     )

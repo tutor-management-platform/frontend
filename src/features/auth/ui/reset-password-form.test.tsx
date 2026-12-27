@@ -90,7 +90,7 @@ describe('ResetPasswordForm', () => {
   it('sends the token with the new password and goes to sign in', async () => {
     let body: unknown
     server.use(
-      http.post('*/api/auth/password-reset/confirm', async ({ request }) => {
+      http.post('*/api/v1/auth/password-reset/confirm', async ({ request }) => {
         body = await request.json()
         return new HttpResponse(null, { status: 204 })
       }),
@@ -107,7 +107,7 @@ describe('ResetPasswordForm', () => {
 
   it('explains a rejected link and offers a new one', async () => {
     server.use(
-      http.post('*/api/auth/password-reset/confirm', () =>
+      http.post('*/api/v1/auth/password-reset/confirm', () =>
         HttpResponse.json(
           { status: 400, message: 'The reset link is invalid or has expired' },
           { status: 400 },
@@ -130,7 +130,7 @@ describe('ResetPasswordForm', () => {
 
   it('shows a problem with the new password on the field and keeps the link', async () => {
     server.use(
-      http.post('*/api/auth/password-reset/confirm', () =>
+      http.post('*/api/v1/auth/password-reset/confirm', () =>
         validationFailed({ field: 'newPassword', message: 'The password is too common' }),
       ),
     )
@@ -147,7 +147,7 @@ describe('ResetPasswordForm', () => {
 
   it('toasts any other failure and keeps the form', async () => {
     server.use(
-      http.post('*/api/auth/password-reset/confirm', () =>
+      http.post('*/api/v1/auth/password-reset/confirm', () =>
         HttpResponse.json({ status: 500, message: 'Something broke' }, { status: 500 }),
       ),
     )

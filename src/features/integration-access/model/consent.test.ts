@@ -14,7 +14,7 @@ describe('integrationConnectUrl', () => {
   it('asks for every permission when none is chosen', () => {
     const url = new URL(integrationConnectUrl('GOOGLE'))
 
-    expect(url.pathname).toBe('/api/integrations/GOOGLE/connect')
+    expect(url.pathname).toBe('/api/v1/integrations/GOOGLE/connect')
     expect(url.searchParams.getAll('permission')).toEqual([])
   })
 
@@ -29,7 +29,7 @@ describe('startConsent', () => {
   it('renews the session before leaving for the consent', async () => {
     const calls: string[] = []
     server.use(
-      http.post('*/api/auth/refresh', () => {
+      http.post('*/api/v1/auth/refresh', () => {
         calls.push('refresh')
         return new HttpResponse(null, { status: 204 })
       }),
@@ -42,13 +42,13 @@ describe('startConsent', () => {
 
     await vi.waitFor(() => expect(calls).toEqual(['refresh', 'leave']))
     expect(vi.mocked(leaveFor).mock.calls[0]?.[0]).toContain(
-      '/api/integrations/GOOGLE/connect?permission=MEET',
+      '/api/v1/integrations/GOOGLE/connect?permission=MEET',
     )
     window.dispatchEvent(new Event('pageshow'))
   })
 
   it('stays pending until the browser restores the page', async () => {
-    server.use(http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 204 })))
+    server.use(http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 204 })))
     let settled = false
 
     void startConsent('GOOGLE').then(() => {
@@ -62,7 +62,7 @@ describe('startConsent', () => {
   })
 
   it('ends the session instead of leaving when it cannot be renewed', async () => {
-    server.use(http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 })))
+    server.use(http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 })))
     const expired = vi.fn()
     sessionEvents.addEventListener(SESSION_EXPIRED, expired)
 

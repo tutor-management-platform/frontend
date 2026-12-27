@@ -13,7 +13,7 @@ function renderPanel() {
 }
 
 function serveMembers(response: HttpResponse<string> | ReturnType<typeof HttpResponse.json>) {
-  server.use(http.get('*/api/workspaces/:workspaceId/students', () => response))
+  server.use(http.get('*/api/v1/workspaces/:workspaceId/students', () => response))
 }
 
 describe('WorkspaceMembersPanel', () => {

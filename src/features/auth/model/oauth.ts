@@ -8,7 +8,7 @@ import type { UserRole } from '@/entities/user'
 // as a student.
 export function googleAuthUrl(role?: UserRole): string {
   const base = import.meta.env.VITE_API_URL || window.location.origin
-  const url = new URL('/api/auth/google', base)
+  const url = new URL('/api/v1/auth/google', base)
   if (role) url.searchParams.set('role', role)
   return url.toString()
 }

@@ -17,8 +17,8 @@ vi.mock('@tanstack/react-router', async (importOriginal) => {
 
 const user = userResponse({ fullName: 'Ann' })
 
-const unauthMe = http.get('*/api/users/me', () => new HttpResponse(null, { status: 401 }))
-const refreshFails = http.post('*/api/auth/refresh', () => new HttpResponse(null, { status: 401 }))
+const unauthMe = http.get('*/api/v1/users/me', () => new HttpResponse(null, { status: 401 }))
+const refreshFails = http.post('*/api/v1/auth/refresh', () => new HttpResponse(null, { status: 401 }))
 
 function setup() {
   const queryClient = testQueryClient()
@@ -33,7 +33,7 @@ beforeEach(() => {
 
 describe('useAuth', () => {
   it('reflects an authenticated session from me()', async () => {
-    server.use(http.get('*/api/users/me', () => dataResponse(user)))
+    server.use(http.get('*/api/v1/users/me', () => dataResponse(user)))
     const { wrapper } = setup()
     const { result } = renderHook(() => useAuth(), { wrapper })
 
@@ -54,11 +54,11 @@ describe('useAuth', () => {
   it('login → invalidates session, authenticates, and navigates to /', async () => {
     let loggedIn = false
     server.use(
-      http.get('*/api/users/me', () =>
+      http.get('*/api/v1/users/me', () =>
         loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
       refreshFails,
-      http.post('*/api/auth/login', () => {
+      http.post('*/api/v1/auth/login', () => {
         loggedIn = true
         return new HttpResponse(null, { status: 200 })
       }),
@@ -75,8 +75,8 @@ describe('useAuth', () => {
 
   it('login goes back to a remembered invitation', async () => {
     server.use(
-      http.get('*/api/users/me', () => dataResponse(user)),
-      http.post('*/api/auth/login', () => new HttpResponse(null, { status: 200 })),
+      http.get('*/api/v1/users/me', () => dataResponse(user)),
+      http.post('*/api/v1/auth/login', () => new HttpResponse(null, { status: 200 })),
     )
     pendingInvitation.remember('abc')
     const { wrapper } = setup()
@@ -96,11 +96,11 @@ describe('useAuth', () => {
   it('logout → clears cache and navigates to /login', async () => {
     let loggedIn = true
     server.use(
-      http.get('*/api/users/me', () =>
+      http.get('*/api/v1/users/me', () =>
         loggedIn ? dataResponse(user) : new HttpResponse(null, { status: 401 }),
       ),
       refreshFails,
-      http.post('*/api/auth/logout', () => {
+      http.post('*/api/v1/auth/logout', () => {
         loggedIn = false
         return new HttpResponse(null, { status: 200 })
       }),
@@ -119,7 +119,7 @@ describe('useAuth', () => {
 
 describe('useSessionExpiry', () => {
   it('settles the session to unauthenticated and redirects on SESSION_EXPIRED', async () => {
-    server.use(http.get('*/api/users/me', () => dataResponse(user)))
+    server.use(http.get('*/api/v1/users/me', () => dataResponse(user)))
     const { wrapper } = setup()
     const { result } = renderHook(
       () => {

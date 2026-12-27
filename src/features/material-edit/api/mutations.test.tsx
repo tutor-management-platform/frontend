@@ -36,7 +36,7 @@ describe('useEditMaterial', () => {
     let sent: Record<string, unknown> | undefined
 
     server.use(
-      http.patch('*/api/materials/:id', async ({ request }) => {
+      http.patch('*/api/v1/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
         return dataResponse(materialResponse({ title: 'Past perfect' }))
       }),
@@ -56,7 +56,7 @@ describe('useEditMaterial', () => {
     ['forbidden', 403],
     ['backend failure', 500],
   ])('tells the user the save failed — %s', async (_case, status) => {
-    server.use(http.patch('*/api/materials/:id', () => new HttpResponse(null, { status })))
+    server.use(http.patch('*/api/v1/materials/:id', () => new HttpResponse(null, { status })))
 
     const { result } = renderMutationHook(useEditMaterial)
     await expect(result.current.mutateAsync(edit)).rejects.toThrow()
@@ -76,7 +76,7 @@ describe('useAssignMaterialCategory', () => {
     let sent: Record<string, unknown> | undefined
 
     server.use(
-      http.patch('*/api/materials/:id', async ({ request }) => {
+      http.patch('*/api/v1/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
         return dataResponse(materialResponse({ categoryId: UUID.materialCategory }))
       }),
@@ -99,7 +99,7 @@ describe('useAssignMaterialCategory', () => {
     let sent: Record<string, unknown> | undefined
 
     server.use(
-      http.patch('*/api/materials/:id', async ({ request }) => {
+      http.patch('*/api/v1/materials/:id', async ({ request }) => {
         sent = (await request.json()) as Record<string, unknown>
         return dataResponse(materialResponse({ categoryId: null }))
       }),

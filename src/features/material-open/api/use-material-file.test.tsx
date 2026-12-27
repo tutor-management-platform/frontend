@@ -38,7 +38,7 @@ afterEach(() => {
 describe('useMaterialFile.open', () => {
   it('shows the file in its real MIME type in a tab opened straight from the click', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
+      http.get('*/api/v1/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
       http.get(SIGNED_URL, () => HttpResponse.text('%PDF%')),
     )
     const tab = stubTab()
@@ -55,7 +55,7 @@ describe('useMaterialFile.open', () => {
 
   it('closes the blank tab when the file cannot be fetched', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => new HttpResponse(null, { status: 500 })),
+      http.get('*/api/v1/materials/:id/download-url', () => new HttpResponse(null, { status: 500 })),
     )
     const tab = stubTab()
 
@@ -72,7 +72,7 @@ describe('useMaterialFile.open', () => {
       release = resolve
     })
     server.use(
-      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
+      http.get('*/api/v1/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
       http.get(SIGNED_URL, async () => {
         await gate
         return HttpResponse.text('%PDF%')
@@ -98,7 +98,7 @@ describe('useMaterialFile.open', () => {
 describe('useMaterialFile.download', () => {
   it('hands the signed link to the browser', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
+      http.get('*/api/v1/materials/:id/download-url', () => dataResponse({ url: SIGNED_URL })),
     )
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
@@ -115,7 +115,7 @@ describe('useMaterialFile.download', () => {
 
   it('does not navigate when the link cannot be signed', async () => {
     server.use(
-      http.get('*/api/materials/:id/download-url', () => new HttpResponse(null, { status: 500 })),
+      http.get('*/api/v1/materials/:id/download-url', () => new HttpResponse(null, { status: 500 })),
     )
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
 

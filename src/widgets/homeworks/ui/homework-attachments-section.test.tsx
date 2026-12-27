@@ -51,12 +51,12 @@ function renderSection(
   }
 
   server.use(
-    http.get('*/api/homeworks/:id/attachments', () => dataResponse(backend.attachments)),
-    http.post('*/api/homeworks/:id/attachments/uploads', async ({ request }) => {
+    http.get('*/api/v1/homeworks/:id/attachments', () => dataResponse(backend.attachments)),
+    http.post('*/api/v1/homeworks/:id/attachments/uploads', async ({ request }) => {
       await record(request)
       return dataResponse({ key: UPLOAD_KEY, ...UPLOAD }, { status: 201 })
     }),
-    http.post('*/api/homeworks/:id/attachments', async ({ request }) => {
+    http.post('*/api/v1/homeworks/:id/attachments', async ({ request }) => {
       await record(request)
       const body = (await request.json()) as Record<string, string>
       if (body.kind === 'FILE') backend.confirmedAfterUpload.push(backend.uploads.length > 0)
@@ -67,20 +67,20 @@ function renderSection(
       backend.attachments = [...backend.attachments, attachment]
       return dataResponse(attachment, { status: 201 })
     }),
-    http.post('*/api/homeworks/:id/materials', async ({ request }) => {
+    http.post('*/api/v1/homeworks/:id/materials', async ({ request }) => {
       await record(request)
       backend.attachments = [...backend.attachments, LIBRARY_ITEM]
       return dataResponse(LIBRARY_ITEM, { status: 201 })
     }),
-    http.delete('*/api/homeworks/:id/attachments/:attachmentId', async ({ request, params }) => {
+    http.delete('*/api/v1/homeworks/:id/attachments/:attachmentId', async ({ request, params }) => {
       await record(request)
       backend.attachments = backend.attachments.filter((item) => item.id !== params.attachmentId)
       return new HttpResponse(null, { status: 204 })
     }),
-    http.get('*/api/materials', () =>
+    http.get('*/api/v1/materials', () =>
       dataResponse(materialsPageResponse([materialSummaryResponse()])),
     ),
-    http.post('*/api/materials', async ({ request }) => {
+    http.post('*/api/v1/materials', async ({ request }) => {
       await record(request)
       return dataResponse({ material: materialResponse(), upload: UPLOAD }, { status: 201 })
     }),
@@ -162,7 +162,7 @@ describe('HomeworkAttachmentsSection', () => {
     await waitFor(() =>
       expect(backend.requests).toContainEqual({
         method: 'POST',
-        path: `/api/homeworks/${UUID.homework}/attachments`,
+        path: `/api/v1/homeworks/${UUID.homework}/attachments`,
         body: { kind: 'LINK', url: 'https://example.com/reading', name: 'Reading' },
       }),
     )
@@ -197,8 +197,8 @@ describe('HomeworkAttachmentsSection', () => {
 
     await waitFor(() =>
       expect(backend.requests.map((request) => request.path)).toEqual([
-        `/api/homeworks/${UUID.homework}/attachments/uploads`,
-        `/api/homeworks/${UUID.homework}/attachments`,
+        `/api/v1/homeworks/${UUID.homework}/attachments/uploads`,
+        `/api/v1/homeworks/${UUID.homework}/attachments`,
       ]),
     )
     expect(backend.requests[0].body).toEqual({
@@ -229,8 +229,8 @@ describe('HomeworkAttachmentsSection', () => {
 
     await waitFor(() =>
       expect(backend.requests.map((request) => request.path)).toEqual([
-        '/api/materials',
-        `/api/homeworks/${UUID.homework}/materials`,
+        '/api/v1/materials',
+        `/api/v1/homeworks/${UUID.homework}/materials`,
       ]),
     )
     expect(backend.requests[0].body).toMatchObject({
@@ -246,7 +246,7 @@ describe('HomeworkAttachmentsSection', () => {
     const backend = renderSection()
     const attachAttempts: unknown[] = []
     server.use(
-      http.post('*/api/homeworks/:id/materials', async ({ request }) => {
+      http.post('*/api/v1/homeworks/:id/materials', async ({ request }) => {
         attachAttempts.push(await request.json())
         if (attachAttempts.length === 1) return new HttpResponse(null, { status: 500 })
         backend.attachments = [...backend.attachments, LIBRARY_ITEM]
@@ -269,7 +269,7 @@ describe('HomeworkAttachmentsSection', () => {
 
     await waitFor(() => expect(dialog).not.toBeInTheDocument())
     expect(attachAttempts).toEqual([{ materialId: UUID.material }, { materialId: UUID.material }])
-    expect(backend.requests.filter((request) => request.path === '/api/materials')).toHaveLength(1)
+    expect(backend.requests.filter((request) => request.path === '/api/v1/materials')).toHaveLength(1)
     expect(backend.uploads).toEqual([UPLOAD.url])
   })
 
@@ -278,7 +278,7 @@ describe('HomeworkAttachmentsSection', () => {
     const backend = renderSection()
     let attachAttempts = 0
     server.use(
-      http.post('*/api/homeworks/:id/materials', () => {
+      http.post('*/api/v1/homeworks/:id/materials', () => {
         attachAttempts += 1
         if (attachAttempts === 1) {
           // Attached on the server, but the response never made it back.
@@ -317,7 +317,7 @@ describe('HomeworkAttachmentsSection', () => {
     await waitFor(() => expect(backend.uploads).toEqual([UPLOAD.url]))
     expect(await screen.findByRole('button', { name: 'Upload' })).toBeEnabled()
     expect(backend.requests.map((request) => request.path)).toEqual([
-      `/api/homeworks/${UUID.homework}/attachments/uploads`,
+      `/api/v1/homeworks/${UUID.homework}/attachments/uploads`,
     ])
     expect(screen.getByRole('dialog', { name: 'Upload a file' })).toBeInTheDocument()
   })
@@ -375,7 +375,7 @@ describe('HomeworkAttachmentsSection', () => {
     await waitFor(() =>
       expect(backend.requests).toContainEqual({
         method: 'POST',
-        path: `/api/homeworks/${UUID.homework}/materials`,
+        path: `/api/v1/homeworks/${UUID.homework}/materials`,
         body: { materialId: UUID.material },
       }),
     )
@@ -389,7 +389,7 @@ describe('HomeworkAttachmentsSection', () => {
     const backend = renderSection()
     // The attachments never come back with the new material, as if the
     // refetch were still on its way.
-    server.use(http.get('*/api/homeworks/:id/attachments', () => dataResponse([])))
+    server.use(http.get('*/api/v1/homeworks/:id/attachments', () => dataResponse([])))
     await screen.findByText(/No attachments yet/)
 
     await openMenuItem(user, 'From library')
@@ -417,7 +417,7 @@ describe('HomeworkAttachmentsSection', () => {
     await waitFor(() =>
       expect(backend.requests).toContainEqual({
         method: 'DELETE',
-        path: `/api/homeworks/${UUID.homework}/attachments/${UUID.material}`,
+        path: `/api/v1/homeworks/${UUID.homework}/attachments/${UUID.material}`,
         body: undefined,
       }),
     )
@@ -440,7 +440,7 @@ describe('HomeworkAttachmentsSection', () => {
     const signedUrl = `https://storage.test/${UUID.homeworkFile}.pdf?signature=download`
     renderSection([homeworkFileResponse()])
     server.use(
-      http.get('*/api/homeworks/:id/attachments/:attachmentId/download-url', ({ params }) =>
+      http.get('*/api/v1/homeworks/:id/attachments/:attachmentId/download-url', ({ params }) =>
         params.attachmentId === UUID.homeworkFile
           ? dataResponse({ url: signedUrl })
           : new HttpResponse(null, { status: 404 }),
@@ -466,7 +466,7 @@ describe('HomeworkAttachmentsSection', () => {
     renderSection([homeworkFileResponse()])
     server.use(
       http.get(
-        '*/api/homeworks/:id/attachments/:attachmentId/download-url',
+        '*/api/v1/homeworks/:id/attachments/:attachmentId/download-url',
         () => new HttpResponse(null, { status: 500 }),
       ),
     )

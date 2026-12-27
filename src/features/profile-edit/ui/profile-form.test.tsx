@@ -27,7 +27,7 @@ function renderForm(profile = user) {
 function acceptUpdates() {
   const sent: UserUpdateRequest[] = []
   server.use(
-    http.put('*/api/users/me', async ({ request }) => {
+    http.put('*/api/v1/users/me', async ({ request }) => {
       const body = (await request.json()) as UserUpdateRequest
       sent.push(body)
       return dataResponse(
@@ -106,7 +106,7 @@ describe('ProfileForm', () => {
 
   it('shows a number the backend could not read on the phone field', async () => {
     server.use(
-      http.put('*/api/users/me', () =>
+      http.put('*/api/v1/users/me', () =>
         validationFailed({
           field: 'phoneNumber',
           message: 'value is not a valid phone number',
@@ -129,7 +129,7 @@ describe('ProfileForm', () => {
 
   it('shows each problem on its own field until the field is edited', async () => {
     server.use(
-      http.put('*/api/users/me', () =>
+      http.put('*/api/v1/users/me', () =>
         validationFailed(
           { field: 'fullName', message: 'The name is not allowed' },
           { field: 'bio', message: 'The text is not allowed' },
@@ -157,7 +157,7 @@ describe('ProfileForm', () => {
 
   it('toasts a refusal that names no field', async () => {
     server.use(
-      http.put('*/api/users/me', () =>
+      http.put('*/api/v1/users/me', () =>
         HttpResponse.json(
           { status: 400, message: 'A field value is out of the allowed range' },
           { status: 400 },

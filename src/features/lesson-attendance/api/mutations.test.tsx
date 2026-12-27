@@ -33,7 +33,7 @@ function invalidated(queryClient: QueryClient) {
 describe('lesson attendance', () => {
   it('refreshes finances after an absence: an uncharged one comes off the bill', async () => {
     server.use(
-      http.put('*/api/lessons/:lessonId/attendance/:tutorStudentId', () =>
+      http.put('*/api/v1/lessons/:lessonId/attendance/:tutorStudentId', () =>
         dataResponse(
           lessonParticipantResponse({ status: 'ABSENT', chargeable: false, notified: true }),
         ),
@@ -52,7 +52,7 @@ describe('lesson attendance', () => {
   it('refreshes finances after marking the student present again', async () => {
     server.use(
       http.delete(
-        '*/api/lessons/:lessonId/attendance/:tutorStudentId',
+        '*/api/v1/lessons/:lessonId/attendance/:tutorStudentId',
         () => new HttpResponse(null, { status: 204 }),
       ),
     )

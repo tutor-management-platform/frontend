@@ -62,7 +62,7 @@ describe('RegisterForm', () => {
   it('enables Create account once the form is valid, registers and goes to /login', async () => {
     let body: unknown
     server.use(
-      http.post('*/api/auth/register', async ({ request }) => {
+      http.post('*/api/v1/auth/register', async ({ request }) => {
         body = await request.json()
         return new HttpResponse(null, { status: 201 })
       }),
@@ -81,7 +81,7 @@ describe('RegisterForm', () => {
 
   it('duplicate email (409) → error toast, stays on page', async () => {
     server.use(
-      http.post('*/api/auth/register', () =>
+      http.post('*/api/v1/auth/register', () =>
         HttpResponse.json({ status: 409, message: 'Email already registered' }, { status: 409 }),
       ),
     )

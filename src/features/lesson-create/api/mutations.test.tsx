@@ -28,7 +28,7 @@ function renderCreateLesson() {
 
 describe('useCreateLesson', () => {
   it('refreshes the calendar and finances: a past lesson is already earned', async () => {
-    server.use(http.post('*/api/lessons', () => dataResponse(lessonResponse(), { status: 201 })))
+    server.use(http.post('*/api/v1/lessons', () => dataResponse(lessonResponse(), { status: 201 })))
     const { result, queryClient } = renderCreateLesson()
 
     await result.current.mutateAsync({
@@ -79,7 +79,7 @@ describe('useCreateLessonSeries', () => {
 
   it('refreshes the calendar, every series and finances', async () => {
     server.use(
-      http.post('*/api/lessons/series', () =>
+      http.post('*/api/v1/lessons/series', () =>
         dataResponse(lessonSeriesResponse(), { status: 201 }),
       ),
     )
@@ -92,8 +92,8 @@ describe('useCreateLessonSeries', () => {
 
   it('leaves taken dates to the form and toasts any other error', async () => {
     server.use(
-      http.post('*/api/lessons/series', () => datesTaken('2026-09-08T16:00:00Z'), { once: true }),
-      http.post('*/api/lessons/series', () =>
+      http.post('*/api/v1/lessons/series', () => datesTaken('2026-09-08T16:00:00Z'), { once: true }),
+      http.post('*/api/v1/lessons/series', () =>
         HttpResponse.json(
           { status: 400, message: 'No such weekday', timestamp: '2026-09-01T10:00:00Z' },
           { status: 400 },

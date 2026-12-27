@@ -53,7 +53,7 @@ function renderDialog(props: Partial<Parameters<typeof CreateLessonDialog>[0]> =
 
 beforeEach(() => {
   vi.clearAllMocks()
-  server.use(http.get('/api/workspaces', () => dataResponse(pageResponse([]))))
+  server.use(http.get('/api/v1/workspaces', () => dataResponse(pageResponse([]))))
 })
 
 const MEET = 'https://meet.google.com/abc-mnop-xyz'
@@ -62,9 +62,9 @@ describe('CreateLessonDialog', () => {
   it('locks the workspace it was opened from and sends it', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
-      http.get('/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-      http.get('/api/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
-      http.post('/api/lessons', async ({ request }) => {
+      http.get('/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+      http.get('/api/v1/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
+      http.post('/api/v1/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
         return dataResponse(lessonResponse(), { status: 201 })
       }),
@@ -81,7 +81,7 @@ describe('CreateLessonDialog', () => {
   it('submits 19:00 Warsaw as 17:00Z for an hour, without a price, and closes', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
-      http.post('/api/lessons', async ({ request }) => {
+      http.post('/api/v1/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
         return dataResponse(lessonResponse(), { status: 201 })
       }),
@@ -100,7 +100,7 @@ describe('CreateLessonDialog', () => {
   it('sends price and currency together when a price is entered', async () => {
     let body: CreateLessonRequest | undefined
     server.use(
-      http.post('/api/lessons', async ({ request }) => {
+      http.post('/api/v1/lessons', async ({ request }) => {
         body = (await request.json()) as CreateLessonRequest
         return dataResponse(lessonResponse(), { status: 201 })
       }),
@@ -126,7 +126,7 @@ const ZOOM = 'https://us05web.zoom.us/j/85746065432?pwd=abc'
 
 function zoomConnected(enabled = true) {
   server.use(
-    http.get('*/api/integrations', () =>
+    http.get('*/api/v1/integrations', () =>
       dataResponse([
         integrationResponse(),
         integrationResponse({
@@ -150,7 +150,7 @@ async function choose(user: ReturnType<typeof userEvent.setup>, provider: RegExp
 function captureCreates() {
   const bodies: CreateLessonRequest[] = []
   server.use(
-    http.post('/api/lessons', async ({ request }) => {
+    http.post('/api/v1/lessons', async ({ request }) => {
       bodies.push((await request.json()) as CreateLessonRequest)
       return dataResponse(lessonResponse(), { status: 201 })
     }),
@@ -205,7 +205,7 @@ describe('CreateLessonDialog — generated meetings', () => {
       provider: /Google Meet/,
       setup: () =>
         server.use(
-          http.get('*/api/integrations', () =>
+          http.get('*/api/v1/integrations', () =>
             dataResponse([
               integrationResponse({ permissions: [{ permission: 'MEET', enabled: false }] }),
             ]),
@@ -220,7 +220,7 @@ describe('CreateLessonDialog — generated meetings', () => {
       let requested = 0
       setup()
       server.use(
-        http.post('*/api/lessons/meetings', () => {
+        http.post('*/api/v1/lessons/meetings', () => {
           requested += 1
           return dataResponse(meetingResponse())
         }),
@@ -240,7 +240,7 @@ describe('CreateLessonDialog — generated meetings', () => {
   it('keeps every entered value when Google Meet fails', async () => {
     const user = userEvent.setup()
     server.use(
-      http.post('*/api/lessons/meetings', () =>
+      http.post('*/api/v1/lessons/meetings', () =>
         HttpResponse.json(
           {
             status: 502,
@@ -286,7 +286,7 @@ describe('CreateLessonDialog — generated meetings', () => {
     })
     const served = { count: 0 }
     server.use(
-      http.post('*/api/lessons/meetings', async () => {
+      http.post('*/api/v1/lessons/meetings', async () => {
         await gate
         served.count += 1
         return dataResponse(meetingResponse())
@@ -332,7 +332,7 @@ type SeriesRequest = { skipConflicts: string | null; body: CreateLessonSeriesReq
 function captureSeries(...answers: (() => Response | Promise<Response>)[]) {
   const requests: SeriesRequest[] = []
   server.use(
-    http.post('/api/lessons/series', async ({ request }) => {
+    http.post('/api/v1/lessons/series', async ({ request }) => {
       requests.push({
         skipConflicts: new URL(request.url).searchParams.get('skipConflicts'),
         body: (await request.json()) as CreateLessonSeriesRequest,
@@ -354,9 +354,9 @@ describe('CreateLessonDialog — a series', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-20T10:00:00Z') })
     Element.prototype.scrollIntoView = vi.fn()
     server.use(
-      http.get('*/api/users/me', () => dataResponse(userResponse({ locale: 'en-GB' }))),
-      http.get('/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-      http.get('/api/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
+      http.get('*/api/v1/users/me', () => dataResponse(userResponse({ locale: 'en-GB' }))),
+      http.get('/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+      http.get('/api/v1/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
     )
   })
 

@@ -15,13 +15,13 @@ const ann = studentResponse({
 })
 
 function serveRoster() {
-  server.use(http.get('*/api/students', () => dataResponse(pageResponse([studentResponse(), ann]))))
+  server.use(http.get('*/api/v1/students', () => dataResponse(pageResponse([studentResponse(), ann]))))
 }
 
 function captureMemberships() {
   const added: unknown[] = []
   server.use(
-    http.post('*/api/workspaces/:workspaceId/students', async ({ request }) => {
+    http.post('*/api/v1/workspaces/:workspaceId/students', async ({ request }) => {
       const body = (await request.json()) as { tutorStudentId: string }
       added.push(body.tutorStudentId)
       return dataResponse(workspaceMemberResponse({ tutorStudentId: body.tutorStudentId }), {
@@ -73,7 +73,7 @@ describe('AddMemberDialog', () => {
   })
 
   it('points to the invitations when the roster is empty', async () => {
-    server.use(http.get('*/api/students', () => dataResponse(pageResponse([]))))
+    server.use(http.get('*/api/v1/students', () => dataResponse(pageResponse([]))))
     await openDialog()
 
     expect(

@@ -25,7 +25,7 @@ beforeEach(() => {
 
 describe('useDeleteMaterial', () => {
   it('confirms the removal once the row is gone', async () => {
-    server.use(http.delete('*/api/materials/:id', () => new HttpResponse(null, { status: 204 })))
+    server.use(http.delete('*/api/v1/materials/:id', () => new HttpResponse(null, { status: 204 })))
 
     const { result } = renderDeleteHook()
     await result.current.mutateAsync(UUID.material)
@@ -39,7 +39,7 @@ describe('useDeleteMaterial', () => {
     ['no longer permitted', 403],
     ['backend failure', 500],
   ])('tells the user the delete failed — %s', async (_case, status) => {
-    server.use(http.delete('*/api/materials/:id', () => new HttpResponse(null, { status })))
+    server.use(http.delete('*/api/v1/materials/:id', () => new HttpResponse(null, { status })))
 
     const { result } = renderDeleteHook()
     await expect(result.current.mutateAsync(UUID.material)).rejects.toThrow()

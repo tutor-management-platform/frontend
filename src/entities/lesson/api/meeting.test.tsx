@@ -26,7 +26,7 @@ function renderMutation() {
 
 function failWith(status: number) {
   server.use(
-    http.post('*/api/lessons/meetings', () =>
+    http.post('*/api/v1/lessons/meetings', () =>
       HttpResponse.json(
         { status, message: 'nope', timestamp: '2026-10-13T10:00:00Z' },
         { status },
@@ -49,7 +49,7 @@ describe('useCreateMeeting', () => {
   it('asks the backend for the chosen platform', async () => {
     let sent: unknown
     server.use(
-      http.post('*/api/lessons/meetings', async ({ request }) => {
+      http.post('*/api/v1/lessons/meetings', async ({ request }) => {
         sent = await request.json()
         return dataResponse(zoomMeetingResponse())
       }),
@@ -119,7 +119,7 @@ describe('useMeetingLink', () => {
   it('reports which platform is being created', async () => {
     let release = () => {}
     server.use(
-      http.post('*/api/lessons/meetings', async () => {
+      http.post('*/api/v1/lessons/meetings', async () => {
         await new Promise<void>((resolve) => (release = resolve))
         return dataResponse(zoomMeetingResponse())
       }),

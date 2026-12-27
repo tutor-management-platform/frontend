@@ -19,12 +19,12 @@ describe('apiClient', () => {
 
   it('sends requests and returns data', async () => {
     server.use(
-      http.get('*/api/test', () => {
+      http.get('*/api/v1/test', () => {
         return HttpResponse.json({ ok: true })
       }),
     )
 
-    const response = await apiClient.get('/api/test')
+    const response = await apiClient.get('/api/v1/test')
     expect(response.data).toEqual({ ok: true })
   })
 
@@ -32,19 +32,19 @@ describe('apiClient', () => {
     let callCount = 0
 
     server.use(
-      http.get('*/api/protected', () => {
+      http.get('*/api/v1/protected', () => {
         callCount++
         if (callCount === 1) {
           return new HttpResponse(null, { status: 401 })
         }
         return HttpResponse.json({ data: 'secret' })
       }),
-      http.post('*/api/auth/refresh', () => {
+      http.post('*/api/v1/auth/refresh', () => {
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
-    const response = await apiClient.get('/api/protected')
+    const response = await apiClient.get('/api/v1/protected')
 
     expect(response.data).toEqual({ data: 'secret' })
     expect(callCount).toBe(2)
@@ -55,29 +55,29 @@ describe('apiClient', () => {
     const callCounts: Record<string, number> = { a: 0, b: 0 }
 
     server.use(
-      http.get('*/api/resource-a', () => {
+      http.get('*/api/v1/resource-a', () => {
         callCounts.a++
         if (callCounts.a === 1) {
           return new HttpResponse(null, { status: 401 })
         }
         return HttpResponse.json({ id: 'a' })
       }),
-      http.get('*/api/resource-b', () => {
+      http.get('*/api/v1/resource-b', () => {
         callCounts.b++
         if (callCounts.b === 1) {
           return new HttpResponse(null, { status: 401 })
         }
         return HttpResponse.json({ id: 'b' })
       }),
-      http.post('*/api/auth/refresh', () => {
+      http.post('*/api/v1/auth/refresh', () => {
         refreshCount++
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
     const [resA, resB] = await Promise.all([
-      apiClient.get('/api/resource-a'),
-      apiClient.get('/api/resource-b'),
+      apiClient.get('/api/v1/resource-a'),
+      apiClient.get('/api/v1/resource-b'),
     ])
 
     expect(resA.data).toEqual({ id: 'a' })
@@ -89,17 +89,17 @@ describe('apiClient', () => {
     let refreshCalled = false
 
     server.use(
-      http.post('*/api/auth/login', () => {
+      http.post('*/api/v1/auth/login', () => {
         return HttpResponse.json({ status: 401, message: 'Invalid credentials' }, { status: 401 })
       }),
-      http.post('*/api/auth/refresh', () => {
+      http.post('*/api/v1/auth/refresh', () => {
         refreshCalled = true
         return new HttpResponse(null, { status: 204 })
       }),
     )
 
     await expect(
-      apiClient.post('/api/auth/login', {
+      apiClient.post('/api/v1/auth/login', {
         email: 'test@test.com',
         password: 'wrong',
       }),
@@ -109,13 +109,13 @@ describe('apiClient', () => {
     expect(toast.error).toHaveBeenCalledWith('Invalid credentials')
   })
 
-  it.each(['/api/auth/register', '/api/auth/google/signup'])(
+  it.each(['/api/v1/auth/register', '/api/v1/auth/google/signup'])(
     'does not attempt refresh for %s',
     async (path) => {
       let refreshCalled = false
       server.use(
         http.post(`*${path}`, () => new HttpResponse(null, { status: 401 })),
-        http.post('*/api/auth/refresh', () => {
+        http.post('*/api/v1/auth/refresh', () => {
           refreshCalled = true
           return new HttpResponse(null, { status: 204 })
         }),
@@ -129,7 +129,7 @@ describe('apiClient', () => {
 
   it('toasts the backend message of a failed request', async () => {
     server.use(
-      http.post('*/api/test', () => {
+      http.post('*/api/v1/test', () => {
         return HttpResponse.json(
           { status: 400, message: 'email: must not be blank' },
           { status: 400 },
@@ -137,7 +137,7 @@ describe('apiClient', () => {
       }),
     )
 
-    await expect(apiClient.post('/api/test', {})).rejects.toThrow()
+    await expect(apiClient.post('/api/v1/test', {})).rejects.toThrow()
 
     expect(toast.error).toHaveBeenCalledWith('email: must not be blank')
   })
@@ -147,15 +147,15 @@ describe('apiClient', () => {
     sessionEvents.addEventListener(SESSION_EXPIRED, listener)
 
     server.use(
-      http.get('*/api/protected', () => {
+      http.get('*/api/v1/protected', () => {
         return new HttpResponse(null, { status: 401 })
       }),
-      http.post('*/api/auth/refresh', () => {
+      http.post('*/api/v1/auth/refresh', () => {
         return HttpResponse.json({ status: 401, message: 'Refresh token expired' }, { status: 401 })
       }),
     )
 
-    await expect(apiClient.get('/api/protected')).rejects.toThrow()
+    await expect(apiClient.get('/api/v1/protected')).rejects.toThrow()
 
     expect(toast.error).not.toHaveBeenCalled()
     expect(listener).toHaveBeenCalledOnce()

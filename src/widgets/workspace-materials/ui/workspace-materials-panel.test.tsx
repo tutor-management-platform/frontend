@@ -23,10 +23,10 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
   const detached: string[] = []
 
   server.use(
-    http.get('*/api/workspaces/:workspaceId/materials', () =>
+    http.get('*/api/v1/workspaces/:workspaceId/materials', () =>
       dataResponse(workspaceMaterialsPageResponse(state.attached)),
     ),
-    http.post('*/api/workspaces/:workspaceId/materials', async ({ request }) => {
+    http.post('*/api/v1/workspaces/:workspaceId/materials', async ({ request }) => {
       const body = (await request.json()) as { materialId: string }
       attachedBodies.push(body)
 
@@ -38,12 +38,12 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
       state.attached = [material, ...state.attached]
       return dataResponse(material, { status: 201 })
     }),
-    http.delete('*/api/workspaces/:workspaceId/materials/:materialId', ({ params }) => {
+    http.delete('*/api/v1/workspaces/:workspaceId/materials/:materialId', ({ params }) => {
       detached.push(params.materialId as string)
       state.attached = state.attached.filter((material) => material.id !== params.materialId)
       return new HttpResponse(null, { status: 204 })
     }),
-    http.get('*/api/materials', () =>
+    http.get('*/api/v1/materials', () =>
       dataResponse(materialsPageResponse([materialSummaryResponse()])),
     ),
   )
@@ -124,7 +124,7 @@ describe('WorkspaceMaterialsPanel', () => {
     renderPanel()
     await screen.findByText('No materials in this workspace')
 
-    server.use(http.get('*/api/materials', () => new HttpResponse(null, { status: 500 })))
+    server.use(http.get('*/api/v1/materials', () => new HttpResponse(null, { status: 500 })))
 
     await user.click(screen.getAllByRole('button', { name: 'Attach material' })[0])
 
@@ -139,7 +139,7 @@ describe('WorkspaceMaterialsPanel', () => {
     await screen.findByText('No materials in this workspace')
 
     server.use(
-      http.get('*/api/materials', ({ request }) => {
+      http.get('*/api/v1/materials', ({ request }) => {
         const page = Number(new URL(request.url).searchParams.get('page') ?? 0)
         return dataResponse({
           content: [
@@ -169,7 +169,7 @@ describe('WorkspaceMaterialsPanel', () => {
   it('offers a retry when the list fails to load', async () => {
     server.use(
       http.get(
-        '*/api/workspaces/:workspaceId/materials',
+        '*/api/v1/workspaces/:workspaceId/materials',
         () => new HttpResponse(null, { status: 500 }),
       ),
     )

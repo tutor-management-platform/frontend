@@ -29,7 +29,7 @@ async function openDialog() {
 describe('ManageCategoriesDialog', () => {
   it('lists the tutor categories', async () => {
     server.use(
-      http.get('*/api/material-categories', () =>
+      http.get('*/api/v1/material-categories', () =>
         dataResponse([
           materialCategoryResponse(),
           materialCategoryResponse({
@@ -49,8 +49,8 @@ describe('ManageCategoriesDialog', () => {
   it('starts from an empty list and adds a category in the picked colour, then clears the field', async () => {
     let created: unknown
     server.use(
-      http.get('*/api/material-categories', () => dataResponse([])),
-      http.post('*/api/material-categories', async ({ request }) => {
+      http.get('*/api/v1/material-categories', () => dataResponse([])),
+      http.post('*/api/v1/material-categories', async ({ request }) => {
         created = await request.json()
         return dataResponse(materialCategoryResponse({ color: 'TEAL' }), { status: 201 })
       }),
@@ -79,10 +79,10 @@ describe('ManageCategoriesDialog', () => {
   it('opens the rename form on the current colour and saves the new name in place', async () => {
     let renamed: unknown
     server.use(
-      http.get('*/api/material-categories', () =>
+      http.get('*/api/v1/material-categories', () =>
         dataResponse([materialCategoryResponse({ color: 'VIOLET' })]),
       ),
-      http.patch(`*/api/material-categories/${CATEGORY_ID}`, async ({ request }) => {
+      http.patch(`*/api/v1/material-categories/${CATEGORY_ID}`, async ({ request }) => {
         renamed = await request.json()
         return dataResponse(materialCategoryResponse({ name: 'Vocabulary' }))
       }),
@@ -107,8 +107,8 @@ describe('ManageCategoriesDialog', () => {
   it('asks before deleting and says what happens to the materials', async () => {
     let deleted = false
     server.use(
-      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
-      http.delete(`*/api/material-categories/${CATEGORY_ID}`, () => {
+      http.get('*/api/v1/material-categories', () => dataResponse([materialCategoryResponse()])),
+      http.delete(`*/api/v1/material-categories/${CATEGORY_ID}`, () => {
         deleted = true
         return new HttpResponse(null, { status: 204 })
       }),
@@ -130,8 +130,8 @@ describe('ManageCategoriesDialog', () => {
   it('leaves the category alone when the deletion is called off', async () => {
     let deleted = false
     server.use(
-      http.get('*/api/material-categories', () => dataResponse([materialCategoryResponse()])),
-      http.delete(`*/api/material-categories/${CATEGORY_ID}`, () => {
+      http.get('*/api/v1/material-categories', () => dataResponse([materialCategoryResponse()])),
+      http.delete(`*/api/v1/material-categories/${CATEGORY_ID}`, () => {
         deleted = true
         return new HttpResponse(null, { status: 204 })
       }),

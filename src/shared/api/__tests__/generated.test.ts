@@ -6,7 +6,7 @@ describe('generated hey-api client', () => {
   it('routes SDK calls through the shared apiClient', async () => {
     let receivedBody: unknown
     server.use(
-      http.post('*/api/auth/login', async ({ request }) => {
+      http.post('*/api/v1/auth/login', async ({ request }) => {
         receivedBody = await request.json()
         return new HttpResponse(null, { status: 200 })
       }),

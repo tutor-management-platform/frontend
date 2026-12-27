@@ -32,7 +32,7 @@ describe('DeactivateAccount', () => {
   it('deactivates only after confirmation, then hands over to sign out', async () => {
     const deleted = vi.fn()
     server.use(
-      http.delete('*/api/users/me', () => {
+      http.delete('*/api/v1/users/me', () => {
         deleted()
         return new HttpResponse(null, { status: 204 })
       }),

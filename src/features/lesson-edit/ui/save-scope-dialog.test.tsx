@@ -60,7 +60,7 @@ function renderDialog(changes: UpdateLessonRequest, lesson = inSeries) {
 function capturePatches(answer: (url: URL) => Response = () => dataResponse(lessonResponse())) {
   const sent: { query: Record<string, string>; body: unknown }[] = []
   server.use(
-    http.patch('*/api/lessons/:lessonId', async ({ request }) => {
+    http.patch('*/api/v1/lessons/:lessonId', async ({ request }) => {
       const url = new URL(request.url)
       sent.push({ query: Object.fromEntries(url.searchParams), body: await request.json() })
       return answer(url)
@@ -76,7 +76,7 @@ const saveButton = () => screen.getByRole('button', { name: 'Save changes' })
 beforeEach(() => {
   vi.clearAllMocks()
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-20T10:00:00Z') })
-  server.use(http.get('*/api/users/me', () => dataResponse(userResponse({ locale: 'en' }))))
+  server.use(http.get('*/api/v1/users/me', () => dataResponse(userResponse({ locale: 'en' }))))
 })
 
 describe('SaveScopeDialog', () => {

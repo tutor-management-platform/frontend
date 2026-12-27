@@ -10,7 +10,7 @@ export function integrationConnectUrl(
   permissions: readonly IntegrationPermission[] = [],
 ): string {
   const base = import.meta.env.VITE_API_URL || window.location.origin
-  const url = new URL(`/api/integrations/${provider}/connect`, base)
+  const url = new URL(`/api/v1/integrations/${provider}/connect`, base)
   permissions.forEach((permission) => url.searchParams.append('permission', permission))
   return url.toString()
 }
