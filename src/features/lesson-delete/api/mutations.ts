@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { LessonScope } from '@/shared/api'
 import {
   deleteLesson,
   handleApiError,
@@ -13,9 +14,10 @@ import {
 export function useDeleteLesson(lessonId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (scope?: LessonScope) => {
       await deleteLesson({
         path: { lesson_id: lessonId },
+        query: { scope },
         throwOnError: true,
         ...skipErrorToast,
       })
