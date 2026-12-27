@@ -58,6 +58,7 @@ export function ScheduleCalendar() {
   const [quickOpen, setQuickOpen] = useState(false)
   const [draftEdit, setDraftEdit] = useState<Partial<LessonDraft> | null>(null)
   const [dragging, setDragging] = useState(false)
+  const [seriesPending, setSeriesPending] = useState(false)
   const pointerRef = useRef({ x: 0, y: 0 })
   const draftRef = useRef(draft)
   useEffect(() => {
@@ -180,6 +181,8 @@ export function ScheduleCalendar() {
       animate="visible"
       className="flex h-full min-h-0 flex-col gap-3 md:gap-4"
       aria-label={t('workspace.sidebar.nav.schedule')}
+      // Another draft would replace the form before it can show the taken dates.
+      inert={seriesPending}
       onPointerDownCapture={(event) => {
         pointerRef.current = { x: event.clientX, y: event.clientY }
       }}
@@ -342,6 +345,8 @@ export function ScheduleCalendar() {
         edit={draftEdit}
         onDraftChange={syncDraft}
         hidden={dragging}
+        seriesPending={seriesPending}
+        onSeriesPending={setSeriesPending}
         onOpenDetails={(lessonId) => {
           closeQuick()
           state.setLessonId(lessonId)
