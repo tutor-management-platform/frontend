@@ -1,3 +1,5 @@
 export { CreateLessonDialog, WorkspacePriceHint } from './ui/create-lesson-dialog'
 export { ScheduleLessonButton } from './ui/schedule-lesson-button'
-export { useCreateLesson } from './api/mutations'
+export { useLessonSubmit } from './api/use-lesson-submit'
+export { createLessonFormSchema } from './model/form'
+export type { CreateLessonFormValues } from './model/form'

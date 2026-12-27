@@ -68,6 +68,7 @@ export {
 } from './dropdown-menu'
 export {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -75,6 +76,7 @@ export {
   FieldLegend,
   FieldSeparator,
   FieldSet,
+  FieldTitle,
 } from './field'
 export { Input } from './input'
 export {

@@ -1,11 +1,12 @@
 import { renderHook } from '@testing-library/react'
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
 
 import { queryKeys } from '@/shared/api'
-import { dataResponse } from '@/test/mocks/responses'
+import { dataResponse, datesTaken } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { lessonResponse } from '@/test/fixtures'
-import { useCreateLesson } from './mutations'
+import { UUID, lessonResponse, lessonSeriesResponse } from '@/test/fixtures'
+import { useCreateLesson, useCreateLessonSeries } from './mutations'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
 
 vi.mock('sonner', () => ({
@@ -40,5 +41,72 @@ describe('useCreateLesson', () => {
       true,
       true,
     ])
+  })
+})
+
+describe('useCreateLessonSeries', () => {
+  const request = {
+    body: {
+      durationMinutes: 60,
+      weekdays: ['TU' as const],
+      intervalWeeks: 1,
+      startTime: '18:00',
+      firstDate: '2026-09-01',
+      lessonCount: 5,
+    },
+    skipConflicts: false,
+  }
+
+  function renderCreateSeries() {
+    const queryClient = testQueryClient()
+    const keys = [
+      rangeKey,
+      queryKeys.lessons.series,
+      queryKeys.lessons.seriesDetail(UUID.otherSeries),
+      ...financeKeys,
+    ]
+    for (const key of keys) queryClient.setQueryData(key, [])
+    const wrapper = queryWrapper(queryClient)
+    return {
+      ...renderHook(() => useCreateLessonSeries(), { wrapper }),
+      invalidated: () => keys.map((key) => queryClient.getQueryState(key)?.isInvalidated),
+    }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('refreshes the calendar, every series and finances', async () => {
+    server.use(
+      http.post('*/api/lessons/series', () =>
+        dataResponse(lessonSeriesResponse(), { status: 201 }),
+      ),
+    )
+    const { result, invalidated } = renderCreateSeries()
+
+    await result.current.mutateAsync(request)
+
+    expect(invalidated()).toEqual([true, true, true, true, true])
+  })
+
+  it('leaves taken dates to the form and toasts any other error', async () => {
+    server.use(
+      http.post('*/api/lessons/series', () => datesTaken('2026-09-08T16:00:00Z'), { once: true }),
+      http.post('*/api/lessons/series', () =>
+        HttpResponse.json(
+          { status: 400, message: 'No such weekday', timestamp: '2026-09-01T10:00:00Z' },
+          { status: 400 },
+        ),
+      ),
+    )
+    const { result, invalidated } = renderCreateSeries()
+
+    await expect(result.current.mutateAsync(request)).rejects.toThrow()
+    expect(toast.error).not.toHaveBeenCalled()
+    await expect(result.current.mutateAsync(request)).rejects.toThrow()
+
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('No such weekday')
+    expect(invalidated()).toEqual([false, false, false, false, false])
   })
 })

@@ -3,6 +3,9 @@ export type LessonStatus = 'SCHEDULED' | 'COMPLETED' | 'CANCELLED'
 export interface Lesson {
   id: string
   workspaceId?: string
+  seriesId?: string
+  /** Changed on its own, so it no longer takes the changes of its series. */
+  isSeriesException: boolean
   title?: string
   scheduledStart: string
   durationMinutes: number

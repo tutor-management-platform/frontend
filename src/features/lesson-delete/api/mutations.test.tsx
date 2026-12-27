@@ -42,7 +42,7 @@ describe('useDeleteLesson', () => {
     )
     const { result } = renderDeleteLesson()
 
-    await result.current.mutateAsync()
+    await result.current.mutateAsync(undefined)
 
     expect(deleted).toBe(UUID.lesson)
   })
@@ -53,7 +53,7 @@ describe('useDeleteLesson', () => {
     )
     const { result, queryClient } = renderDeleteLesson()
 
-    await result.current.mutateAsync()
+    await result.current.mutateAsync(undefined)
 
     await waitFor(() =>
       expect(
@@ -72,7 +72,7 @@ describe('useDeleteLesson', () => {
     )
     const { result, queryClient } = renderDeleteLesson()
 
-    await expect(result.current.mutateAsync()).rejects.toThrow()
+    await expect(result.current.mutateAsync(undefined)).rejects.toThrow()
 
     expect(toast.error).toHaveBeenCalledWith('Lesson not found')
     await waitFor(() => expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(true))

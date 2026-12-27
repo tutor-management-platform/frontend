@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 
 import { queryKeys } from '@/shared/api'
-import { dataResponse } from '@/test/mocks/responses'
+import { dataResponse, datesTaken } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { lessonResponse, UUID } from '@/test/fixtures'
 import { useUpdateLesson } from './mutations'
@@ -88,5 +88,16 @@ describe('useUpdateLesson', () => {
 
     expect(toast.error).toHaveBeenCalledWith('Server is down')
     expect(queryClient.getQueryState(detailKey)?.isInvalidated).toBe(false)
+  })
+
+  it('leaves the taken dates of a series to the dialog', async () => {
+    server.use(http.patch('*/api/lessons/:lessonId', () => datesTaken('2026-09-08T16:00:00Z')))
+    const { result } = renderUpdateLesson()
+
+    await expect(
+      result.current.mutateAsync({ title: 'Past perfect', scope: 'following' }),
+    ).rejects.toThrow()
+
+    expect(toast.error).not.toHaveBeenCalled()
   })
 })

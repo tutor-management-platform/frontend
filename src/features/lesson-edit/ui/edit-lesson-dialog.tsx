@@ -37,9 +37,10 @@ import {
 import type { LessonDetails } from '@/entities/lesson'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
 import { useMeetingPlatforms } from '@/entities/integration'
-import type { MeetingPlatform } from '@/shared/api'
+import type { MeetingPlatform, UpdateLessonRequest } from '@/shared/api'
 import { useUpdateLesson } from '../api/mutations'
 import { lessonChanges, lessonFormValues } from '../model/changes'
+import { SaveScopeDialog } from './save-scope-dialog'
 
 // Sentinel for the "No workspace" select item — Base UI Select needs a value.
 const NO_WORKSPACE = 'none'
@@ -88,6 +89,8 @@ function EditLessonForm({
   const [initial] = useState(() => lessonFormValues(lesson, timezone))
   // What the lesson holds right now; a generated link is saved before Save.
   const [saved, setSaved] = useState(initial)
+  // Changes of a series lesson, held until the tutor says which lessons they are for.
+  const [scopedChanges, setScopedChanges] = useState<UpdateLessonRequest | null>(null)
   const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
@@ -108,6 +111,10 @@ function EditLessonForm({
         onDone()
         return
       }
+      if (lesson.seriesId) {
+        setScopedChanges(changes)
+        return
+      }
       try {
         await updateLesson.mutateAsync(changes)
         toast.success(t('schedule.edit.success'))
@@ -121,11 +128,13 @@ function EditLessonForm({
   })
 
   // The lesson already exists, so a generated link is saved at once: closing
-  // the dialog without Save must not lose it.
+  // the dialog without Save must not lose it. In a series that would make the
+  // lesson an exception behind the tutor's back, so there it waits for Save.
   const generateMeeting = async (platform: MeetingPlatform) => {
     const meeting = await meetingLink.generate(platform)
     if (!meeting) return
     form.setFieldValue('meetingUrl', meeting.meetingUrl)
+    if (lesson.seriesId) return
     try {
       await updateLesson.mutateAsync({
         meetingUrl: meeting.meetingUrl,
@@ -392,6 +401,17 @@ function EditLessonForm({
           )}
         </form.Subscribe>
       </DialogFooter>
+
+      <SaveScopeDialog
+        lesson={lesson}
+        changes={scopedChanges}
+        timezone={timezone}
+        onClose={() => setScopedChanges(null)}
+        onSaved={() => {
+          setScopedChanges(null)
+          onDone()
+        }}
+      />
     </form>
   )
 }

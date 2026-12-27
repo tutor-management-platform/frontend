@@ -3,7 +3,9 @@ import { Trash2Icon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import type { LessonDetails } from '@/entities/lesson'
+import { ChoiceCards } from '@/entities/lesson-series'
 import { isNotFoundError } from '@/shared/api'
+import type { LessonScope } from '@/shared/api'
 import { formatDate, formatTime } from '@/shared/lib'
 import {
   AlertDialog,
@@ -34,7 +36,9 @@ interface DeleteLessonDialogProps {
 export function DeleteLessonDialog({ lesson, timezone, locale, onDeleted }: DeleteLessonDialogProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const [scope, setScope] = useState<LessonScope>('this')
   const deleteLesson = useDeleteLesson(lesson.id)
+  const inSeries = lesson.seriesId !== undefined
 
   const day = formatDate(lesson.scheduledStart, timezone, locale, {
     weekday: 'long',
@@ -44,7 +48,13 @@ export function DeleteLessonDialog({ lesson, timezone, locale, onDeleted }: Dele
   const date = `${day}, ${formatTime(lesson.scheduledStart, timezone, locale)}`
 
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) setScope('this')
+        setOpen(next)
+      }}
+    >
       <AlertDialogTrigger
         render={
           <Button variant="destructive">
@@ -55,23 +65,48 @@ export function DeleteLessonDialog({ lesson, timezone, locale, onDeleted }: Dele
       />
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t('schedule.delete.title')}</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t(inSeries ? 'schedule.scope.delete.title' : 'schedule.delete.title')}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            {t('schedule.delete.description', {
-              title: lesson.title ?? t('schedule.grid.noTitle'),
-              date,
-            })}
+            {inSeries
+              ? t('schedule.scope.delete.description')
+              : t('schedule.delete.description', {
+                  title: lesson.title ?? t('schedule.grid.noTitle'),
+                  date,
+                })}
           </AlertDialogDescription>
         </AlertDialogHeader>
+        {inSeries && (
+          <ChoiceCards
+            label={t('schedule.scope.label')}
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: 'this', title: t('schedule.scope.this'), hint: date },
+              {
+                value: 'following',
+                title: t('schedule.scope.following'),
+                hint: t('schedule.scope.delete.followingHint'),
+              },
+            ]}
+          />
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
           <Button
             variant="destructive"
             disabled={deleteLesson.isPending}
             onClick={() =>
-              deleteLesson.mutate(undefined, {
+              deleteLesson.mutate(inSeries ? scope : undefined, {
                 onSuccess: () => {
-                  toast.success(t('schedule.delete.success'))
+                  toast.success(
+                    t(
+                      inSeries && scope === 'following'
+                        ? 'schedule.scope.delete.success'
+                        : 'schedule.delete.success',
+                    ),
+                  )
                   setOpen(false)
                   onDeleted()
                 },
@@ -82,7 +117,7 @@ export function DeleteLessonDialog({ lesson, timezone, locale, onDeleted }: Dele
             }
           >
             {deleteLesson.isPending && <Spinner data-icon="inline-start" />}
-            {t('schedule.delete.submit')}
+            {t(inSeries ? 'schedule.scope.delete.submit' : 'schedule.delete.submit')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

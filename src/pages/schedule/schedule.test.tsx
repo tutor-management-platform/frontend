@@ -10,11 +10,12 @@ import {
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { http, HttpResponse } from 'msw'
 import { z } from 'zod'
-import { dataResponse } from '@/test/mocks/responses'
+import { dataResponse, datesTaken } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import userEvent from '@testing-library/user-event'
 import {
   lessonResponse,
+  lessonSeriesResponse,
   lessonSummaryResponse,
   pageResponse,
   userResponse,
@@ -208,6 +209,115 @@ describe('SchedulePage', () => {
         }),
       ]),
     )
+  })
+
+  it('creates a weekly series from a slot, leaving out a taken date, and shows its lessons', async () => {
+    const sent: { skipConflicts: string | null; body: unknown }[] = []
+    const lessons: ReturnType<typeof lessonSummaryResponse>[] = []
+    Element.prototype.scrollIntoView = vi.fn()
+    mockBackend({ timezone: 'Europe/Warsaw', lessons })
+    server.use(
+      http.post('/api/lessons/series', async ({ request }) => {
+        const skipConflicts = new URL(request.url).searchParams.get('skipConflicts')
+        sent.push({ skipConflicts, body: await request.json() })
+        if (skipConflicts !== 'true') return datesTaken('2026-09-22T10:00:00Z')
+        lessons.push(
+          lessonSummaryResponse({
+            title: 'Past simple',
+            seriesId: UUID.series,
+            scheduledStart: '2026-09-15T10:00:00Z',
+          }),
+        )
+        return dataResponse(lessonSeriesResponse(), { status: 201 })
+      }),
+    )
+    renderSchedule('/schedule?view=day&date=2026-09-15')
+
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Add lesson' }))[0])
+    await userEvent.type(await screen.findByLabelText('Title'), 'Past simple')
+    await userEvent.click(screen.getByRole('button', { name: 'Does not repeat' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Repeat' }))
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Create lessons' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Create without them' }))
+
+    await waitFor(() => expect(screen.queryByLabelText('Title')).not.toBeInTheDocument())
+    expect(await screen.findByRole('button', { name: /Past simple/ })).toBeInTheDocument()
+    const body = {
+      title: 'Past simple',
+      durationMinutes: 60,
+      weekdays: ['TU'],
+      intervalWeeks: 1,
+      startTime: '12:00',
+      firstDate: '2026-09-15',
+      endDate: '2026-12-08',
+    }
+    expect(sent).toEqual([
+      { skipConflicts: 'false', body },
+      { skipConflicts: 'true', body },
+    ])
+  })
+
+  it('locks the calendar until the answer to a new series arrives', async () => {
+    let answer = () => {}
+    const gate = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    Element.prototype.scrollIntoView = vi.fn()
+    mockBackend({ timezone: 'Europe/Warsaw', lessons: [] })
+    server.use(
+      http.post('/api/lessons/series', async () => {
+        await gate
+        return datesTaken('2026-09-22T10:00:00Z')
+      }),
+    )
+    renderSchedule('/schedule?view=day&date=2026-09-15')
+
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Add lesson' }))[0])
+    await userEvent.click(await screen.findByRole('button', { name: 'Does not repeat' }))
+    await userEvent.click(await screen.findByRole('switch', { name: 'Repeat' }))
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(screen.getByRole('button', { name: 'Create lessons' }))
+
+    const calendar = screen.getByLabelText('Schedule', { selector: 'section' })
+    await waitFor(() => expect(calendar).toHaveAttribute('inert'))
+    answer()
+    expect(await screen.findByRole('alert')).toHaveTextContent('1 date is already taken')
+    expect(calendar).not.toHaveAttribute('inert')
+  })
+
+  it('asks which lessons to change when a lesson of a series is edited in the calendar', async () => {
+    const saved: { scope: string | null; body: unknown }[] = []
+    const lesson = {
+      title: 'Past simple',
+      seriesId: UUID.series,
+      scheduledStart: '2026-09-15T10:00:00Z',
+    }
+    mockBackend({
+      timezone: 'Europe/Warsaw',
+      lessons: [lessonSummaryResponse(lesson)],
+      lessonDetail: lessonResponse(lesson),
+    })
+    server.use(
+      http.patch('/api/lessons/:lessonId', async ({ request }) => {
+        const scope = new URL(request.url).searchParams.get('scope')
+        saved.push({ scope, body: await request.json() })
+        return dataResponse(lessonResponse(lesson))
+      }),
+    )
+    renderSchedule('/schedule?view=day&date=2026-09-15')
+
+    await userEvent.click(await screen.findByRole('button', { name: /Past simple/ }))
+    await userEvent.type(await screen.findByLabelText('Title'), ' tense')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    const question = await screen.findByRole('alertdialog')
+    await userEvent.click(
+      within(question).getByRole('radio', { name: /^This and following lessons/ }),
+    )
+    await userEvent.click(within(question).getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(screen.queryByLabelText('Title')).not.toBeInTheDocument())
+    expect(saved).toEqual([{ scope: 'following', body: { title: 'Past simple tense' } }])
   })
 
   it('shows a not-found state for a lesson that does not exist', async () => {

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ComponentProps, ReactNode, RefObject } from 'react'
 import { useForm, useStore } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { CalendarIcon, ChevronDownIcon, FolderKanbanIcon, PanelRightOpenIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -27,28 +26,38 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
-import type { CreateLessonRequest, MeetingPlatform, MeetingResponse } from '@/shared/api'
+import type {
+  CreateLessonRequest,
+  MeetingPlatform,
+  MeetingResponse,
+  UpdateLessonRequest,
+} from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 import { wallClockToInstant } from '@/shared/lib'
-import {
-  DurationInput,
-  MeetingLinkField,
-  lessonFormSchema,
-  useLesson,
-  useMeetingLink,
-} from '@/entities/lesson'
-import type { LessonDetails, LessonFormValues } from '@/entities/lesson'
+import { DurationInput, MeetingLinkField, useLesson, useMeetingLink } from '@/entities/lesson'
+import type { LessonDetails } from '@/entities/lesson'
+import { ScheduleConflicts } from '@/entities/lesson-series'
 import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
-import { WorkspacePriceHint, useCreateLesson } from '@/features/lesson-create'
-import { lessonChanges, lessonFormValues, useUpdateLesson } from '@/features/lesson-edit'
+import {
+  WorkspacePriceHint,
+  createLessonFormSchema,
+  useLessonSubmit,
+} from '@/features/lesson-create'
+import type { CreateLessonFormValues } from '@/features/lesson-create'
+import {
+  SaveScopeDialog,
+  lessonChanges,
+  lessonFormValues,
+  useUpdateLesson,
+} from '@/features/lesson-edit'
 import { LessonStatusMenu } from '@/features/lesson-status'
 import type { LessonDraft } from '../model/draft'
+import { RepeatChip } from './repeat-chip'
+import { Reveal } from './reveal'
 
 const NO_WORKSPACE = 'none'
-
-const spring = { type: 'spring', visualDuration: 0.32, bounce: 0 } as const
 
 type DraftValues = Omit<LessonDraft, 'lessonId'>
 
@@ -66,6 +75,9 @@ interface QuickLessonProps {
   onDraftChange: (draft: DraftValues) => void
   /** Out of the way while the draft is being dragged. */
   hidden: boolean
+  /** A new series is being created. */
+  seriesPending: boolean
+  onSeriesPending: (pending: boolean) => void
   onOpenDetails: (lessonId: string) => void
 }
 
@@ -79,9 +91,13 @@ export function QuickLesson({
   edit,
   onDraftChange,
   hidden,
+  seriesPending,
+  onSeriesPending,
   onOpenDetails,
 }: QuickLessonProps) {
   const titleRef = useRef<HTMLInputElement>(null)
+  // Set while the tutor is asked which lessons of the series to change.
+  const [changes, setChanges] = useState<UpdateLessonRequest | null>(null)
   const shared = {
     timezone,
     titleRef,
@@ -94,6 +110,14 @@ export function QuickLesson({
     <Popover
       open={open}
       onOpenChange={(next, details) => {
+        // Base UI does not count a dialog as a layer above this popover, so one
+        // Escape could close both. It is left to the dialog. The answer to a new
+        // series may list taken dates, and closing would hide that nothing was created.
+        if (!next && (changes || seriesPending)) {
+          details.cancel()
+          details.allowPropagation()
+          return
+        }
         // Dragging the draft in the calendar belongs to this form.
         const target = details.event?.target
         if (
@@ -116,7 +140,7 @@ export function QuickLesson({
         collisionPadding={12}
         initialFocus={titleRef}
         className={cn(
-          'w-[min(23rem,calc(100vw-1.5rem))] gap-0 rounded-2xl p-0 shadow-xl transition-opacity duration-150',
+          'max-h-(--available-height) w-[min(23rem,calc(100vw-1.5rem))] gap-0 overflow-y-auto overscroll-contain rounded-2xl p-0 shadow-xl transition-opacity duration-150',
           hidden && 'pointer-events-none opacity-0',
         )}
       >
@@ -126,10 +150,19 @@ export function QuickLesson({
             lessonId={seed.lessonId}
             seed={seed}
             onOpenDetails={() => onOpenDetails(seed.lessonId ?? '')}
+            changes={changes}
+            onChanges={setChanges}
             {...shared}
           />
         ) : (
-          seed && <CreateLesson key={formKey} seed={seed} {...shared} />
+          seed && (
+            <CreateLesson
+              key={formKey}
+              seed={seed}
+              onSeriesPending={onSeriesPending}
+              {...shared}
+            />
+          )
         )}
       </PopoverContent>
     </Popover>
@@ -145,10 +178,13 @@ interface FormHostProps {
   seed: LessonDraft
 }
 
-function CreateLesson({ seed, ...props }: FormHostProps) {
-  const { t } = useTranslation()
-  const createLesson = useCreateLesson()
-  const [initial] = useState<LessonFormValues>(() => ({
+function CreateLesson({
+  seed,
+  onSeriesPending,
+  ...props
+}: FormHostProps & { onSeriesPending: (pending: boolean) => void }) {
+  const { submit, conflicts, pending } = useLessonSubmit(props.timezone)
+  const [initial] = useState<CreateLessonFormValues>(() => ({
     date: seed.date,
     time: seed.time,
     durationMinutes: seed.durationMinutes,
@@ -158,40 +194,34 @@ function CreateLesson({ seed, ...props }: FormHostProps) {
     meetingUrl: '',
     price: '',
     currency: 'EUR',
+    repeat: null,
   }))
 
   return (
     <QuickLessonForm
       {...props}
+      isNew
       initial={initial}
-      submitLabel={t('schedule.quick.create')}
-      pending={createLesson.isPending}
-      onSubmit={async (value, meetingFor) => {
-        const start = wallClockToInstant(value.date, value.time, props.timezone)
-        if (!start) return
-        const meetingUrl = value.meetingUrl.trim()
-        await createLesson.mutateAsync({
-          workspaceId: value.workspaceId || undefined,
-          title: value.title.trim() || undefined,
-          description: value.description.trim() || undefined,
-          meetingUrl: meetingUrl || undefined,
-          ...meetingFor(meetingUrl),
-          scheduledStart: start.toISOString(),
-          durationMinutes: value.durationMinutes,
-          price: value.price ? value.price : undefined,
-          currency: value.price ? value.currency : undefined,
-        })
-        toast.success(t('schedule.create.success'))
+      pending={pending}
+      conflicts={conflicts}
+      onSubmit={async (value, meetingFor, skipConflicts) => {
+        onSeriesPending(value.repeat !== null)
+        const created = await submit(value, meetingFor, skipConflicts)
+        onSeriesPending(false)
+        return created
       }}
     />
   )
 }
 
-function EditLesson({
-  lessonId,
-  onOpenDetails,
-  ...props
-}: FormHostProps & { lessonId: string; onOpenDetails: () => void }) {
+interface EditLessonProps extends FormHostProps {
+  onOpenDetails: () => void
+  /** What waits for the choice of lessons of the series. */
+  changes: UpdateLessonRequest | null
+  onChanges: (changes: UpdateLessonRequest | null) => void
+}
+
+function EditLesson({ lessonId, ...props }: EditLessonProps & { lessonId: string }) {
   const lesson = useLesson(lessonId)
   if (!lesson.data) {
     return (
@@ -200,15 +230,17 @@ function EditLesson({
       </div>
     )
   }
-  return <EditLessonForm lesson={lesson.data} onOpenDetails={onOpenDetails} {...props} />
+  return <EditLessonForm lesson={lesson.data} {...props} />
 }
 
 function EditLessonForm({
   lesson,
   seed,
   onOpenDetails,
+  changes,
+  onChanges,
   ...props
-}: FormHostProps & { lesson: LessonDetails; onOpenDetails: () => void }) {
+}: EditLessonProps & { lesson: LessonDetails }) {
   const { t } = useTranslation()
   const updateLesson = useUpdateLesson(lesson.id)
   // What the lesson holds right now; a generated link is saved before Save.
@@ -219,53 +251,82 @@ function EditLessonForm({
     date: seed.date,
     time: seed.time,
     durationMinutes: seed.durationMinutes,
+    repeat: null,
   }))
 
+  // For a lesson of a series this would already make it an exception, so its
+  // link waits for Save and the choice of lessons.
+  const saveMeeting = async (meeting: MeetingResponse) => {
+    try {
+      await updateLesson.mutateAsync({
+        meetingUrl: meeting.meetingUrl,
+        meetingPlatform: meeting.meetingPlatform,
+        meetingId: meeting.meetingId,
+      })
+      setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
+      toast.success(t('schedule.meeting.saved'))
+    } catch {
+      // Toasted by the mutation's onError; Save still sends the link with its meeting.
+    }
+  }
+
   return (
-    <QuickLessonForm
-      {...props}
-      initial={initial}
-      currencies={
-        (CURRENCIES as readonly string[]).includes(saved.currency)
-          ? CURRENCIES
-          : [saved.currency, ...CURRENCIES]
-      }
-      submitLabel={t('schedule.quick.save')}
-      pending={updateLesson.isPending}
-      chips={<LessonStatusMenu lesson={lesson} />}
-      aside={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('schedule.quick.details')}
-          className="-mt-1 -mr-1 shrink-0 text-muted-foreground"
-          onClick={onOpenDetails}
-        >
-          <PanelRightOpenIcon />
-        </Button>
-      }
-      onMeeting={async (meeting) => {
-        try {
-          await updateLesson.mutateAsync({
-            meetingUrl: meeting.meetingUrl,
-            meetingPlatform: meeting.meetingPlatform,
-            meetingId: meeting.meetingId,
-          })
-          setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
-          toast.success(t('schedule.meeting.saved'))
-        } catch {
-          // Toasted by the mutation's onError; Save still sends the link with its meeting.
+    <>
+      <QuickLessonForm
+        {...props}
+        initial={initial}
+        currencies={
+          (CURRENCIES as readonly string[]).includes(saved.currency)
+            ? CURRENCIES
+            : [saved.currency, ...CURRENCIES]
         }
-      }}
-      onSubmit={async (value, meetingFor) => {
-        const changes = lessonChanges(saved, value, props.timezone)
-        if (changes.meetingUrl) Object.assign(changes, meetingFor(changes.meetingUrl))
-        if (Object.keys(changes).length === 0) return
-        await updateLesson.mutateAsync(changes)
-        toast.success(t('schedule.edit.success'))
-      }}
-    />
+        pending={updateLesson.isPending}
+        chips={<LessonStatusMenu lesson={lesson} />}
+        aside={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t('schedule.quick.details')}
+            className="-mt-1 -mr-1 shrink-0 text-muted-foreground"
+            onClick={onOpenDetails}
+          >
+            <PanelRightOpenIcon />
+          </Button>
+        }
+        onMeeting={lesson.seriesId ? undefined : saveMeeting}
+        onSubmit={async (value, meetingFor) => {
+          const edited = lessonChanges(saved, value, props.timezone)
+          if (edited.meetingUrl) Object.assign(edited, meetingFor(edited.meetingUrl))
+          if (Object.keys(edited).length === 0) return true
+          if (lesson.seriesId) {
+            onChanges(edited)
+            return false
+          }
+          try {
+            await updateLesson.mutateAsync(edited)
+            toast.success(t('schedule.edit.success'))
+            return true
+          } catch (error) {
+            // Toasted by the mutation's onError. A lesson deleted elsewhere is gone
+            // from the calendar too, so there is nothing left to edit.
+            return isNotFoundError(error)
+          }
+        }}
+      />
+      {lesson.seriesId && (
+        <SaveScopeDialog
+          lesson={lesson}
+          changes={changes}
+          timezone={props.timezone}
+          onClose={() => onChanges(null)}
+          onSaved={() => {
+            onChanges(null)
+            props.onDone()
+          }}
+        />
+      )}
+    </>
   )
 }
 
@@ -276,50 +337,56 @@ function QuickLessonForm({
   onDraftChange,
   onDone,
   initial,
+  isNew = false,
   currencies = CURRENCIES,
-  submitLabel,
   pending,
+  conflicts,
   aside,
   chips,
   onMeeting,
   onSubmit,
 }: Omit<FormHostProps, 'seed'> & {
-  initial: LessonFormValues
+  initial: CreateLessonFormValues
+  /** Only a new lesson can repeat; a saved one belongs to a series or does not. */
+  isNew?: boolean
   currencies?: readonly string[]
-  submitLabel: string
   pending: boolean
+  /** The dates that kept the last request from being saved. */
+  conflicts?: Pick<ComponentProps<typeof ScheduleConflicts>, 'items' | 'allTaken'>
   aside?: ReactNode
   /** Extra chips after the workspace one; they act on the saved lesson right away. */
   chips?: ReactNode
   /** Called once a generated meeting link is in the field. */
   onMeeting?: (meeting: MeetingResponse) => Promise<void>
+  /** Resolves to true when there is nothing left to do in the form. */
   onSubmit: (
-    value: LessonFormValues,
+    value: CreateLessonFormValues,
     meetingFor: (meetingUrl: string) => Pick<CreateLessonRequest, 'meetingPlatform' | 'meetingId'>,
-  ) => Promise<void>
+    skipConflicts?: boolean,
+  ) => Promise<boolean>
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const locale = useUserLocale()
-  const reducedMotion = useReducedMotion() ?? false
   const { data: workspaces } = useWorkspaces()
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [more, setMore] = useState(() => Boolean(initial.price || initial.description))
-  const schema = useMemo(() => lessonFormSchema(t, timezone), [t, timezone])
+  // What the last request was sent with: its conflicts say nothing about other values.
+  const [sent, setSent] = useState<CreateLessonFormValues | null>(null)
+  const schema = useMemo(
+    () => createLessonFormSchema(t, timezone, i18n.language),
+    [t, timezone, i18n.language],
+  )
+
+  const send = async (value: CreateLessonFormValues, skipConflicts?: boolean) => {
+    setSent(value)
+    if (await onSubmit(value, meetingLink.meetingFor, skipConflicts)) onDone()
+  }
 
   const form = useForm({
     defaultValues: initial,
     validators: { onMount: schema, onChange: schema },
-    onSubmit: async ({ value }) => {
-      try {
-        await onSubmit(value, meetingLink.meetingFor)
-        onDone()
-      } catch (error) {
-        // Toasted by the mutation's onError. A lesson deleted elsewhere is gone
-        // from the calendar too, so there is nothing left to edit.
-        if (isNotFoundError(error)) onDone()
-      }
-    },
+    onSubmit: ({ value }) => send(value),
   })
 
   const generateMeeting = async (platform: MeetingPlatform) => {
@@ -481,6 +548,18 @@ function QuickLessonForm({
             </DropdownMenu>
           )}
         </form.Field>
+        {isNew && (
+          <form.Field name="repeat">
+            {(field) => (
+              <RepeatChip
+                value={field.state.value}
+                onChange={field.handleChange}
+                date={values.date}
+                error={field.state.meta.errors[0]?.message}
+              />
+            )}
+          </form.Field>
+        )}
         {chips}
       </div>
 
@@ -517,81 +596,84 @@ function QuickLessonForm({
         }}
       </form.Field>
 
-      <AnimatePresence initial={false}>
-        {more && (
-          <motion.div
-            key="more"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={reducedMotion ? { duration: 0.15 } : spring}
-            className="-mx-1 overflow-hidden px-1"
+      <Reveal open={more}>
+        <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
+          <div className="grid grid-cols-[1fr_5.5rem] gap-2">
+            <form.Field name="price">
+              {(field) => (
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  aria-label={t('schedule.create.fields.price')}
+                  placeholder={t('schedule.create.fields.price')}
+                  value={field.state.value}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  className="bg-background"
+                />
+              )}
+            </form.Field>
+            <form.Field name="currency">
+              {(field) => (
+                <Select
+                  value={field.state.value}
+                  onValueChange={(value) => field.handleChange(String(value))}
+                >
+                  <SelectTrigger
+                    aria-label={t('schedule.create.fields.currency')}
+                    className="w-full bg-background"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {currencies.map((currency) => (
+                      <SelectItem key={currency} value={currency}>
+                        {currency}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </form.Field>
+          </div>
+          <form.Subscribe
+            selector={(state) => [state.values.workspaceId, state.values.price] as const}
           >
-            <div className="flex flex-col gap-2 rounded-xl bg-muted/50 p-2">
-              <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-                <form.Field name="price">
-                  {(field) => (
-                    <Input
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      step="0.01"
-                      aria-label={t('schedule.create.fields.price')}
-                      placeholder={t('schedule.create.fields.price')}
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                      className="bg-background"
-                    />
-                  )}
-                </form.Field>
-                <form.Field name="currency">
-                  {(field) => (
-                    <Select
-                      value={field.state.value}
-                      onValueChange={(value) => field.handleChange(String(value))}
-                    >
-                      <SelectTrigger
-                        aria-label={t('schedule.create.fields.currency')}
-                        className="w-full bg-background"
-                      >
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {currencies.map((currency) => (
-                          <SelectItem key={currency} value={currency}>
-                            {currency}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                </form.Field>
-              </div>
-              <form.Subscribe
-                selector={(state) => [state.values.workspaceId, state.values.price] as const}
-              >
-                {([workspaceId, price]) => (
-                  <WorkspacePriceHint workspaceId={workspaceId} price={price} locale={locale} />
-                )}
-              </form.Subscribe>
-              <form.Field name="description">
-                {(field) => (
-                  <Textarea
-                    rows={3}
-                    aria-label={t('schedule.create.fields.description')}
-                    placeholder={t('schedule.create.fields.descriptionPlaceholder')}
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(event) => field.handleChange(event.target.value)}
-                    className="resize-none bg-background"
-                  />
-                )}
-              </form.Field>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            {([workspaceId, price]) => (
+              <WorkspacePriceHint workspaceId={workspaceId} price={price} locale={locale} />
+            )}
+          </form.Subscribe>
+          <form.Field name="description">
+            {(field) => (
+              <Textarea
+                rows={3}
+                aria-label={t('schedule.create.fields.description')}
+                placeholder={t('schedule.create.fields.descriptionPlaceholder')}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(event) => field.handleChange(event.target.value)}
+                className="resize-none bg-background"
+              />
+            )}
+          </form.Field>
+        </div>
+      </Reveal>
+
+      {conflicts && conflicts.items.length > 0 && sent === values && (
+        <div ref={scrollToView} className="scroll-mb-4">
+          <ScheduleConflicts
+            items={conflicts.items}
+            allTaken={conflicts.allTaken}
+            action="create"
+            timezone={timezone}
+            locale={locale}
+            pending={pending || meetingLink.pending !== null}
+            onSkip={() => void send(values, true)}
+          />
+        </div>
+      )}
 
       <div className="flex items-center justify-between">
         <Button
@@ -616,13 +698,20 @@ function QuickLessonForm({
               disabled={!canSubmit || pending || meetingLink.pending !== null}
             >
               {pending && <Spinner data-icon="inline-start" />}
-              {submitLabel}
+              {isNew
+                ? t(values.repeat ? 'schedule.repeat.submit' : 'schedule.quick.create')
+                : t('schedule.quick.save')}
             </Button>
           )}
         </form.Subscribe>
       </div>
     </form>
   )
+}
+
+// The popover may be scrolled on a small screen, with the new block out of sight.
+function scrollToView(element: HTMLElement | null) {
+  element?.scrollIntoView({ block: 'nearest' })
 }
 
 function whenLabel(

@@ -6,6 +6,8 @@ export function toLesson(dto: LessonSummaryResponse): Lesson {
   return {
     id: dto.id,
     workspaceId: dto.workspaceId ?? undefined,
+    seriesId: dto.seriesId ?? undefined,
+    isSeriesException: dto.isSeriesException,
     title: dto.title ?? undefined,
     scheduledStart: dto.scheduledStart,
     durationMinutes: dto.durationMinutes,

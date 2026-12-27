@@ -28,4 +28,28 @@ describe('Polish plurals', () => {
       '5 uczniów',
     ])
   })
+
+  it.each([
+    ['schedule.repeat.intervalOption', ['Co tydzień', 'Co 3 tygodnie', 'Co 5 tygodni']],
+    ['schedule.repeat.success', ['Utworzono 1 lekcję', 'Utworzono 3 lekcje', 'Utworzono 5 lekcji']],
+    [
+      'schedule.conflicts.title',
+      ['1 termin jest już zajęty', '3 terminy są już zajęte', '5 terminów jest już zajętych'],
+    ],
+    ['schedule.series.remaining', ['Została 1 lekcja', 'Zostały 3 lekcje', 'Zostało 5 lekcji']],
+    [
+      'schedule.series.started',
+      ['Odbyła się 1 lekcja', 'Odbyły się 3 lekcje', 'Odbyło się 5 lekcji'],
+    ],
+    [
+      'schedule.series.delete.deleteHint',
+      [
+        '1 lekcja zostanie usunięta.',
+        '3 lekcje zostaną usunięte.',
+        '5 lekcji zostanie usuniętych.',
+      ],
+    ],
+  ] as const)('counts %s', (key, expected) => {
+    expect([1, 3, 5].map((count) => t(key, { count }))).toEqual(expected)
+  })
 })

@@ -8,6 +8,7 @@ export {
   isConflictError,
   isNotFoundError,
   isUnauthorizedError,
+  scheduleConflicts,
   validationErrors,
 } from './error-handler'
 export { queryKeys } from './query-keys'
