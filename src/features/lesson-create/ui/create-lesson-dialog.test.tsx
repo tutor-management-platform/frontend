@@ -3,15 +3,17 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
-import type { CreateLessonRequest } from '@/shared/api'
-import { dataResponse } from '@/test/mocks/responses'
+import type { CreateLessonRequest, CreateLessonSeriesRequest } from '@/shared/api'
+import { dataResponse, datesTaken } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   UUID,
   integrationResponse,
   lessonResponse,
+  lessonSeriesResponse,
   meetingResponse,
   pageResponse,
+  userResponse,
   workspaceResponse,
   workspaceSummaryResponse,
 } from '@/test/fixtures'
@@ -319,5 +321,238 @@ describe('CreateLessonDialog — generated meetings', () => {
 
     expect(screen.getByLabelText('Meeting link')).toHaveValue('')
     expect(screen.queryByText('abc-mnop-xyz')).not.toBeInTheDocument()
+  })
+})
+
+const SKIP = 'Create without them'
+
+type SeriesRequest = { skipConflicts: string | null; body: CreateLessonSeriesRequest }
+
+// Answers the requests for a series one by one; the last answer repeats.
+function captureSeries(...answers: (() => Response | Promise<Response>)[]) {
+  const requests: SeriesRequest[] = []
+  server.use(
+    http.post('/api/lessons/series', async ({ request }) => {
+      requests.push({
+        skipConflicts: new URL(request.url).searchParams.get('skipConflicts'),
+        body: (await request.json()) as CreateLessonSeriesRequest,
+      })
+      return answers[Math.min(requests.length, answers.length) - 1]()
+    }),
+  )
+  return requests
+}
+
+const created = () => dataResponse(lessonSeriesResponse({ remainingLessons: 11 }), { status: 201 })
+const taken = () => datesTaken('2026-09-08T17:00:00Z', '2026-09-15T17:00:00Z')
+
+const repeatSwitch = () => screen.getByRole('switch', { name: 'Repeat' })
+const createLessons = () => screen.getByRole('button', { name: /Create lessons$/ })
+
+describe('CreateLessonDialog — a series', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-08-20T10:00:00Z') })
+    Element.prototype.scrollIntoView = vi.fn()
+    server.use(
+      http.get('*/api/users/me', () => dataResponse(userResponse({ locale: 'en-GB' }))),
+      http.get('/api/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
+      http.get('/api/workspaces/:workspaceId', () => dataResponse(workspaceResponse())),
+    )
+  })
+
+  it('sends every field of a series that ends on a date, with the locked workspace', async () => {
+    const user = userEvent.setup()
+    const requests = captureSeries(created)
+    const { onOpenChange } = renderDialog({ workspaceId: UUID.workspace })
+
+    await user.click(repeatSwitch())
+    await user.click(screen.getByRole('button', { name: 'Thursday' }))
+    await user.click(screen.getByRole('combobox', { name: 'How often' }))
+    await user.click(await screen.findByRole('option', { name: 'Every 2 weeks' }))
+    await user.type(screen.getByLabelText('Title'), 'Past simple')
+    await user.type(screen.getByLabelText('Description'), 'Bring the workbook')
+    await user.type(screen.getByLabelText('Meeting link'), 'https://zoom.us/j/1')
+    await user.type(screen.getByLabelText('Price'), '150')
+    await user.click(createLessons())
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(requests).toEqual([
+      {
+        skipConflicts: 'false',
+        body: {
+          workspaceId: UUID.workspace,
+          title: 'Past simple',
+          description: 'Bring the workbook',
+          meetingUrl: 'https://zoom.us/j/1',
+          durationMinutes: 60,
+          price: '150',
+          currency: 'EUR',
+          weekdays: ['TU', 'TH'],
+          intervalWeeks: 2,
+          startTime: '19:00',
+          firstDate: '2026-09-01',
+          endDate: '2026-11-24',
+        },
+      },
+    ])
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('11 lessons created')
+  })
+
+  it('sends the number of lessons instead of the last day', async () => {
+    const user = userEvent.setup()
+    const requests = captureSeries(created)
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.click(screen.getByRole('button', { name: 'After some lessons' }))
+    await user.clear(screen.getByLabelText('Number of lessons'))
+    await user.type(screen.getByLabelText('Number of lessons'), '5')
+    await user.click(createLessons())
+
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0].body).toEqual({
+      durationMinutes: 60,
+      weekdays: ['TU'],
+      intervalWeeks: 1,
+      startTime: '19:00',
+      firstDate: '2026-09-01',
+      lessonCount: 5,
+    })
+  })
+
+  it('sends only the link of a generated meeting', async () => {
+    const user = userEvent.setup()
+    const requests = captureSeries(created)
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await choose(user, /Google Meet/)
+    await screen.findByText('abc-mnop-xyz')
+    await user.click(createLessons())
+
+    await waitFor(() => expect(requests).toHaveLength(1))
+    expect(requests[0].body.meetingUrl).toBe(MEET)
+    expect(requests[0].body).not.toHaveProperty('meetingPlatform')
+    expect(requests[0].body).not.toHaveProperty('meetingId')
+  })
+
+  it('creates a single lesson once the switch is off again', async () => {
+    const user = userEvent.setup()
+    const lessons = captureCreates()
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.click(repeatSwitch())
+    expect(screen.queryByRole('group', { name: 'On these days' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Create lesson' }))
+
+    await waitFor(() => expect(lessons).toHaveLength(1))
+    expect(lessons[0].scheduledStart).toBe('2026-09-01T17:00:00.000Z')
+  })
+
+  it('blocks submitting a first date after the last day', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.clear(screen.getByLabelText('Date'))
+    await user.type(screen.getByLabelText('Date'), '2026-12-01')
+
+    expect(await screen.findByText('Pick December 1 or a later day.')).toBeInTheDocument()
+    expect(createLessons()).toBeDisabled()
+  })
+
+  it('lists the taken dates, keeps the values and creates the rest only when asked', async () => {
+    const user = userEvent.setup()
+    const requests = captureSeries(taken, created)
+    const { onOpenChange } = renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.type(screen.getByLabelText('Title'), 'Past simple')
+    await user.click(createLessons())
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('2 dates are already taken')
+    expect(alert).toHaveTextContent('Tue 8 September, 19:00')
+    expect(alert).toHaveTextContent('Tue 15 September, 19:00')
+    expect(screen.getByLabelText('Title')).toHaveValue('Past simple')
+    expect(requests).toHaveLength(1)
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: SKIP }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false))
+    expect(requests[1]).toEqual({ skipConflicts: 'true', body: requests[0].body })
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith('11 lessons created')
+  })
+
+  it('drops the taken dates once a value changes', async () => {
+    const user = userEvent.setup()
+    captureSeries(taken)
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.click(createLessons())
+    await screen.findByRole('button', { name: SKIP })
+    await user.click(screen.getByRole('button', { name: 'Thursday' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('offers nothing to skip when no date is free', async () => {
+    const user = userEvent.setup()
+    const requests = captureSeries(taken)
+    const { onOpenChange } = renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.click(createLessons())
+    await user.click(await screen.findByRole('button', { name: SKIP }))
+
+    expect(
+      await screen.findByText('No date is free. Change the days or the time.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: SKIP })).not.toBeInTheDocument()
+    expect(requests).toHaveLength(2)
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('starts over after it was closed', async () => {
+    const user = userEvent.setup()
+    captureSeries(taken)
+    renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.type(screen.getByLabelText('Title'), 'Past simple')
+    await user.click(createLessons())
+    await screen.findByRole('alert')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(repeatSwitch()).not.toBeChecked()
+    expect(screen.getByLabelText('Title')).toHaveValue('')
+  })
+
+  it('waits for the answer before it closes', async () => {
+    const user = userEvent.setup()
+    let answer = () => {}
+    const gate = new Promise<void>((resolve) => {
+      answer = resolve
+    })
+    captureSeries(async () => {
+      await gate
+      return taken()
+    })
+    const { onOpenChange } = renderDialog()
+
+    await user.click(repeatSwitch())
+    await user.click(createLessons())
+    await waitFor(() => expect(createLessons()).toBeDisabled())
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    answer()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('2 dates are already taken')
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 })
