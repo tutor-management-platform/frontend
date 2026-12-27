@@ -3549,6 +3549,526 @@
         }
       }
     },
+    "/api/lessons/series": {
+      "post": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Create Lesson Series",
+        "operationId": "createLessonSeries",
+        "parameters": [
+          {
+            "name": "skipConflicts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Skipconflicts"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLessonSeriesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonSeriesResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "List Lesson Series",
+        "operationId": "listLessonSeries",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LessonSeriesResponse"
+                      },
+                      "title": "Response Listlessonseries"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
+    "/api/lessons/series/{series_id}": {
+      "get": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Get Lesson Series",
+        "operationId": "getLessonSeries",
+        "parameters": [
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Series Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonSeriesResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Update Lesson Series",
+        "operationId": "updateLessonSeries",
+        "parameters": [
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Series Id"
+            }
+          },
+          {
+            "name": "skipConflicts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Skipconflicts"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLessonSeriesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LessonSeriesResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "lessons"
+        ],
+        "summary": "Delete Lesson Series",
+        "operationId": "deleteLessonSeries",
+        "parameters": [
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Series Id"
+            }
+          },
+          {
+            "name": "lessons",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/UpcomingLessonsAction"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
     "/api/lessons/{lesson_id}": {
       "get": {
         "tags": [
@@ -3670,6 +4190,25 @@
             }
           },
           {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LessonScope",
+              "default": "this"
+            }
+          },
+          {
+            "name": "skipConflicts",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Skipconflicts"
+            }
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -3779,6 +4318,15 @@
               "type": "string",
               "format": "uuid",
               "title": "Lesson Id"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/LessonScope",
+              "default": "this"
             }
           },
           {
@@ -9225,33 +9773,6 @@
             ],
             "title": "Meetingurl"
           },
-          "meetingPlatform": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MeetingPlatform"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meetingId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meetingid"
-          },
-          "scheduledStart": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Scheduledstart"
-          },
           "durationMinutes": {
             "type": "integer",
             "exclusiveMinimum": 0.0,
@@ -9285,14 +9806,186 @@
               }
             ],
             "title": "Currency"
+          },
+          "meetingPlatform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingPlatform"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingid"
+          },
+          "scheduledStart": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduledstart"
           }
         },
         "type": "object",
         "required": [
-          "scheduledStart",
-          "durationMinutes"
+          "durationMinutes",
+          "scheduledStart"
         ],
         "title": "CreateLessonRequest"
+      },
+      "CreateLessonSeriesRequest": {
+        "properties": {
+          "workspaceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaceid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "meetingUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingurl"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "maximum": 1380.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Durationminutes"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 9999999999.99,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "weekdays": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays"
+          },
+          "intervalWeeks": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Intervalweeks"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "title": "Starttime"
+          },
+          "firstDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstdate"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "lessonCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessoncount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "durationMinutes",
+          "weekdays",
+          "intervalWeeks",
+          "startTime",
+          "firstDate"
+        ],
+        "title": "CreateLessonSeriesRequest"
       },
       "CreateMaterialCategoryRequest": {
         "properties": {
@@ -9477,6 +10170,20 @@
               }
             ],
             "title": "Errors"
+          },
+          "conflicts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScheduleConflictItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflicts"
           }
         },
         "type": "object",
@@ -10174,6 +10881,22 @@
             ],
             "title": "Workspaceid"
           },
+          "seriesId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriesid"
+          },
+          "isSeriesException": {
+            "type": "boolean",
+            "title": "Isseriesexception"
+          },
           "title": {
             "anyOf": [
               {
@@ -10258,6 +10981,8 @@
           "id",
           "tutorId",
           "workspaceId",
+          "seriesId",
+          "isSeriesException",
           "title",
           "description",
           "meetingUrl",
@@ -10271,6 +10996,175 @@
           "updatedAt"
         ],
         "title": "LessonResponse"
+      },
+      "LessonScope": {
+        "type": "string",
+        "enum": [
+          "this",
+          "following"
+        ],
+        "title": "LessonScope"
+      },
+      "LessonSeriesResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "workspaceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaceid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "meetingUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingurl"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "title": "Durationminutes"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "weekdays": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "type": "array",
+            "title": "Weekdays"
+          },
+          "intervalWeeks": {
+            "type": "integer",
+            "title": "Intervalweeks"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "title": "Starttime"
+          },
+          "timezone": {
+            "type": "string",
+            "format": "zoneinfo",
+            "title": "Timezone"
+          },
+          "firstDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "nextLessonStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextlessonstart"
+          },
+          "startedLessons": {
+            "type": "integer",
+            "title": "Startedlessons"
+          },
+          "remainingLessons": {
+            "type": "integer",
+            "title": "Remaininglessons"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          },
+          "updatedAt": {
+            "type": "string",
+            "title": "Updatedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "workspaceId",
+          "title",
+          "description",
+          "meetingUrl",
+          "durationMinutes",
+          "price",
+          "currency",
+          "weekdays",
+          "intervalWeeks",
+          "startTime",
+          "timezone",
+          "firstDate",
+          "endDate",
+          "nextLessonStart",
+          "startedLessons",
+          "remainingLessons",
+          "createdAt",
+          "updatedAt"
+        ],
+        "title": "LessonSeriesResponse"
       },
       "LessonStatus": {
         "type": "string",
@@ -10299,6 +11193,22 @@
               }
             ],
             "title": "Workspaceid"
+          },
+          "seriesId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriesid"
+          },
+          "isSeriesException": {
+            "type": "boolean",
+            "title": "Isseriesexception"
           },
           "title": {
             "anyOf": [
@@ -10331,6 +11241,8 @@
         "required": [
           "id",
           "workspaceId",
+          "seriesId",
+          "isSeriesException",
           "title",
           "scheduledStart",
           "durationMinutes",
@@ -11120,6 +12032,25 @@
         ],
         "title": "Role"
       },
+      "ScheduleConflictItem": {
+        "properties": {
+          "scheduledStart": {
+            "type": "string",
+            "title": "Scheduledstart"
+          },
+          "conflictingId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Conflictingid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scheduledStart",
+          "conflictingId"
+        ],
+        "title": "ScheduleConflictItem"
+      },
       "SetLessonAttendanceRequest": {
         "properties": {
           "status": {
@@ -11430,6 +12361,14 @@
         "type": "object",
         "title": "SubmitHomeworkRequest"
       },
+      "UpcomingLessonsAction": {
+        "type": "string",
+        "enum": [
+          "delete",
+          "keep"
+        ],
+        "title": "UpcomingLessonsAction"
+      },
       "UpdateHomeworkRequest": {
         "properties": {
           "title": {
@@ -11511,33 +12450,6 @@
             ],
             "title": "Meetingurl"
           },
-          "meetingPlatform": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MeetingPlatform"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meetingId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meetingid"
-          },
-          "scheduledStart": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Scheduledstart"
-          },
           "durationMinutes": {
             "type": "integer",
             "exclusiveMinimum": 0.0,
@@ -11571,10 +12483,150 @@
               }
             ],
             "title": "Currency"
+          },
+          "meetingPlatform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeetingPlatform"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meetingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingid"
+          },
+          "scheduledStart": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Scheduledstart"
           }
         },
         "type": "object",
         "title": "UpdateLessonRequest"
+      },
+      "UpdateLessonSeriesRequest": {
+        "properties": {
+          "workspaceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaceid"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "meetingUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingurl"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "maximum": 1380.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Durationminutes"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 9999999999.99,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 3,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "weekdays": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays"
+          },
+          "intervalWeeks": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Intervalweeks"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "time",
+            "title": "Starttime"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          }
+        },
+        "type": "object",
+        "title": "UpdateLessonSeriesRequest"
       },
       "UpdateMaterialCategoryRequest": {
         "properties": {
@@ -11889,6 +12941,19 @@
         },
         "type": "object",
         "title": "UserUpdateRequest"
+      },
+      "Weekday": {
+        "type": "string",
+        "enum": [
+          "MO",
+          "TU",
+          "WE",
+          "TH",
+          "FR",
+          "SA",
+          "SU"
+        ],
+        "title": "Weekday"
       },
       "WorkspaceCoMemberResponse": {
         "properties": {

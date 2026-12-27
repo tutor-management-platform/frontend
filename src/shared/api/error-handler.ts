@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import { toast } from 'sonner'
-import type { ErrorResponse, FieldError } from './generated'
+import type { ErrorResponse, FieldError, ScheduleConflictItem } from './generated'
 
 const FALLBACK_MESSAGE = 'An unexpected error occurred'
 
@@ -41,6 +41,11 @@ function errorResponse(error: unknown): Partial<ErrorResponse> | undefined {
 // One entry per problem of a request that failed validation; empty for any other error.
 export function validationErrors(error: unknown): FieldError[] {
   return errorResponse(error)?.errors ?? []
+}
+
+// The dates of a series that other lessons already take; empty for any other error.
+export function scheduleConflicts(error: unknown): ScheduleConflictItem[] {
+  return errorResponse(error)?.conflicts ?? []
 }
 
 // The backend's own message. A failed validation has a general one, so its

@@ -9,6 +9,7 @@ import type {
   InvitationResponse,
   LessonParticipantResponse,
   LessonResponse,
+  LessonSeriesResponse,
   LessonSummaryResponse,
   MaterialCategoryResponse,
   MaterialResponse,
@@ -55,6 +56,8 @@ export const UUID = {
   invitation: '1d1d1d1d-1d1d-41d1-81d1-1d1d1d1d1d1d',
   submission: '1e1e1e1e-1e1e-41e1-81e1-1e1e1e1e1e1e',
   submissionFile: '1f1f1f1f-1f1f-41f1-81f1-1f1f1f1f1f1f',
+  series: '20202020-2020-4202-8202-202020202020',
+  otherSeries: '21212121-2121-4212-8212-212121212121',
 } as const
 
 export function userResponse(overrides: Partial<UserResponse> = {}): UserResponse {
@@ -142,6 +145,8 @@ export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonR
     id: UUID.lesson,
     tutorId: UUID.user,
     workspaceId: null,
+    seriesId: null,
+    isSeriesException: false,
     title: null,
     description: null,
     meetingUrl: null,
@@ -157,12 +162,41 @@ export function lessonResponse(overrides: Partial<LessonResponse> = {}): LessonR
   }
 }
 
+export function lessonSeriesResponse(
+  overrides: Partial<LessonSeriesResponse> = {},
+): LessonSeriesResponse {
+  return {
+    id: UUID.series,
+    workspaceId: null,
+    title: null,
+    description: null,
+    meetingUrl: null,
+    durationMinutes: 60,
+    price: null,
+    currency: null,
+    weekdays: ['TU', 'TH'],
+    intervalWeeks: 1,
+    startTime: '18:00:00',
+    timezone: 'Europe/Warsaw',
+    firstDate: '2026-09-01',
+    endDate: '2026-12-29',
+    nextLessonStart: '2026-09-01T16:00:00Z',
+    startedLessons: 0,
+    remainingLessons: 35,
+    createdAt: '2026-08-16T10:00:00Z',
+    updatedAt: '2026-08-16T10:00:00Z',
+    ...overrides,
+  }
+}
+
 export function lessonSummaryResponse(
   overrides: Partial<LessonSummaryResponse> = {},
 ): LessonSummaryResponse {
   return {
     id: UUID.lesson,
     workspaceId: null,
+    seriesId: null,
+    isSeriesException: false,
     title: null,
     scheduledStart: '2026-09-01T17:00:00Z',
     durationMinutes: 60,

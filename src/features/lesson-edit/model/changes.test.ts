@@ -7,6 +7,7 @@ const TIMEZONE = 'Europe/Warsaw'
 const lesson: LessonDetails = {
   id: UUID.lesson,
   workspaceId: UUID.workspace,
+  isSeriesException: false,
   title: 'Past simple',
   description: 'Bring the workbook',
   meetingUrl: 'https://meet.example.com/abc',
