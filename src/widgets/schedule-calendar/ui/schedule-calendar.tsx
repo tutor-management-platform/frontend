@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon } from 'lucide-react'
+import { CalendarDaysIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon, RefreshCwIcon, RepeatIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonsQueryOptions } from '@/entities/lesson'
 import type { Lesson } from '@/entities/lesson'
@@ -15,7 +16,8 @@ import { LessonStatusActions } from '@/features/lesson-status'
 import { ScheduleFilters } from '@/features/schedule-filter'
 import type { CalendarView } from '@/shared/lib'
 import { DataSwap, dataState, useEntranceVariants, wallClockToInstant } from '@/shared/lib'
-import { Button, Skeleton, ToggleGroup, ToggleGroupItem } from '@/shared/ui'
+import { cn } from '@/shared/lib/utils'
+import { Button, Skeleton, ToggleGroup, ToggleGroupItem, buttonVariants } from '@/shared/ui'
 import { useCalendarState, dayKeys } from '../model/use-calendar-state'
 import { draftOf } from '../model/draft'
 import type { LessonDraft } from '../model/draft'
@@ -240,7 +242,14 @@ export function ScheduleCalendar() {
           workspaceId={state.workspaceId}
           onWorkspaceChange={state.setWorkspaceId}
         />
-        <Button className="ml-auto" onClick={() => openQuick(state.dateKey)}>
+        <Link
+          to="/schedule/series"
+          className={cn(buttonVariants({ variant: 'outline' }), 'ml-auto')}
+        >
+          <RepeatIcon data-icon="inline-start" />
+          {t('schedule.series.open')}
+        </Link>
+        <Button onClick={() => openQuick(state.dateKey)}>
           <PlusIcon data-icon="inline-start" />
           {t('schedule.create.trigger')}
         </Button>

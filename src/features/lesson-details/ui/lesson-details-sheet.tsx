@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ChevronRightIcon, ExternalLinkIcon, RefreshCwIcon, SearchXIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   CopyMeetingUrlButton,
@@ -10,6 +11,7 @@ import {
   useLesson,
 } from '@/entities/lesson'
 import type { LessonDetails, LessonStatus } from '@/entities/lesson'
+import { seriesRuleText, useLessonSeries } from '@/entities/lesson-series'
 import { isNotFoundError } from '@/shared/api'
 import { formatDate, formatTime } from '@/shared/lib'
 import {
@@ -196,6 +198,11 @@ function LessonDetailsView({
               {t('schedule.create.fields.durationOption', { count: lesson.durationMinutes })}
             </span>
           </DetailRow>
+          {lesson.seriesId && (
+            <DetailRow label={t('schedule.series.field')}>
+              <SeriesLink seriesId={lesson.seriesId} timezone={timezone} />
+            </DetailRow>
+          )}
           <DetailRow label={t('schedule.details.fields.status')}>
             <div className="flex flex-col items-start gap-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -245,6 +252,29 @@ function LessonDetailsView({
         {sections}
       </div>
     </>
+  )
+}
+
+function SeriesLink({ seriesId, timezone }: { seriesId: string; timezone: string }) {
+  const { t, i18n } = useTranslation()
+  const seriesQuery = useLessonSeries(seriesId)
+  if (seriesQuery.isPending) return <Skeleton className="h-5 w-56 max-w-full" />
+
+  const series = seriesQuery.data
+  return (
+    <div className="flex flex-wrap items-center gap-x-2">
+      <Link
+        to="/schedule/series"
+        search={{ series: seriesId }}
+        className="focus-visible:ring-ring inline-flex max-w-full items-center gap-1 rounded-sm underline-offset-4 outline-none hover:underline focus-visible:ring-2"
+      >
+        {series ? seriesRuleText(t, series, i18n.language) : t('schedule.series.open')}
+        <ChevronRightIcon aria-hidden className="size-3.5 shrink-0" />
+      </Link>
+      {series && series.timezone !== timezone && (
+        <span className="text-muted-foreground">{series.timezone}</span>
+      )}
+    </div>
   )
 }
 

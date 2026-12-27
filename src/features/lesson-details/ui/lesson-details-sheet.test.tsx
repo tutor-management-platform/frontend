@@ -1,10 +1,28 @@
+import type { ComponentProps } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { lessonResponse, UUID } from '@/test/fixtures'
+import { lessonResponse, lessonSeriesResponse, UUID } from '@/test/fixtures'
 import { LessonDetailsSheet } from './lesson-details-sheet'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
+
+vi.mock('@tanstack/react-router', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@tanstack/react-router')>()
+  return {
+    ...actual,
+    Link: ({
+      to,
+      search,
+      children,
+      ...rest
+    }: { to: string; search: Record<string, string> } & ComponentProps<'a'>) => (
+      <a href={`${to}?${new URLSearchParams(search)}`} {...rest}>
+        {children}
+      </a>
+    ),
+  }
+})
 
 function renderSheet() {
   const queryClient = testQueryClient()
@@ -83,5 +101,54 @@ describe('LessonDetailsSheet', () => {
 
     expect(await screen.findByText('Cancelled')).toBeInTheDocument()
     expect(screen.getByText(note)).toBeInTheDocument()
+  })
+
+  describe('the series row', () => {
+    const SERIES_PAGE = `/schedule/series?series=${UUID.series}`
+
+    function mockSeriesLesson(series: () => Response) {
+      server.use(
+        http.get('*/api/lessons/:lessonId', () =>
+          dataResponse(lessonResponse({ seriesId: UUID.series })),
+        ),
+        http.get('*/api/lessons/series/:seriesId', series),
+      )
+    }
+
+    it('leads to the series by its rule', async () => {
+      mockSeriesLesson(() => dataResponse(lessonSeriesResponse()))
+      renderSheet()
+
+      const link = await screen.findByRole('link', {
+        name: /^Tuesday and Thursday, 6:00\sPM, until December 29/,
+      })
+      expect(link).toHaveAttribute('href', SERIES_PAGE)
+      expect(screen.queryByText(/Europe\/Warsaw/)).not.toBeInTheDocument()
+    })
+
+    it('names the time zone of a series that keeps another one', async () => {
+      mockSeriesLesson(() => dataResponse(lessonSeriesResponse({ timezone: 'Europe/London' })))
+      renderSheet()
+
+      expect(await screen.findByText(/Europe\/London/)).toBeInTheDocument()
+    })
+
+    it('still leads to the series when its rule fails to load', async () => {
+      mockSeriesLesson(() => new HttpResponse(null, { status: 500 }))
+      renderSheet()
+
+      expect(await screen.findByRole('link', { name: 'Series' })).toHaveAttribute(
+        'href',
+        SERIES_PAGE,
+      )
+    })
+
+    it('is absent for a lesson without a series', async () => {
+      server.use(http.get('*/api/lessons/:lessonId', () => dataResponse(lessonResponse())))
+      renderSheet()
+
+      expect(await screen.findByText('Status')).toBeInTheDocument()
+      expect(screen.queryByText('Series')).not.toBeInTheDocument()
+    })
   })
 })
