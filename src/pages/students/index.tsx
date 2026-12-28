@@ -167,7 +167,7 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
       <PendingInvitations />
 
       <motion.div variants={item}>
-        <Card className="relative overflow-hidden">
+        <Card className="relative overflow-hidden p-0">
           <DataSwap state={dataState(studentsQuery.status, studentsQuery.data?.totalElements === 0)}>
             {studentsQuery.isPending && <TableSkeleton />}
 
