@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { CalendarClockIcon } from 'lucide-react'
 
 import { Card } from '@/shared/ui'
+import { useTimezone } from '@/entities/user'
+import { formatDeadline } from '../model/deadline'
 import type { Homework } from '../model/types'
 import { HomeworkOpenButton } from './homework-open-button'
 import { HomeworkStatusPill } from './homework-status-pill'
@@ -19,9 +21,10 @@ interface HomeworkCardProps {
 // (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
 export function HomeworkCard({ homework, onOpen, actions, status }: HomeworkCardProps) {
   const { t, i18n } = useTranslation()
+  const timezone = useTimezone()
 
   const dueDate = homework.dueDate
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(homework.dueDate))
+    ? formatDeadline(homework.dueDate, timezone, i18n.language)
     : t('homeworks.table.noDueDate')
 
   return (

@@ -4,11 +4,19 @@ import { http } from 'msw'
 import { toast } from 'sonner'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { UUID, homeworkResponse, pageResponse, workspaceSummaryResponse } from '@/test/fixtures'
+import { queryKeys } from '@/shared/api'
+import { toUser } from '@/entities/user'
+import {
+  UUID,
+  homeworkResponse,
+  pageResponse,
+  userResponse,
+  workspaceSummaryResponse,
+} from '@/test/fixtures'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
 import { CreateHomeworkDialog } from './create-homework-dialog'
 
-function renderDialog() {
+function renderDialog(timezone = 'Europe/Warsaw') {
   const created: unknown[] = []
   server.use(
     http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
@@ -17,10 +25,20 @@ function renderDialog() {
       return dataResponse(homeworkResponse({ title: 'Past simple' }), { status: 201 })
     }),
   )
+  const queryClient = testQueryClient()
+  queryClient.setQueryData(queryKeys.session, toUser(userResponse({ timezone })))
   render(<CreateHomeworkDialog workspaceId={UUID.workspace} />, {
-    wrapper: queryWrapper(testQueryClient()),
+    wrapper: queryWrapper(queryClient),
   })
   return created
+}
+
+async function openDialog() {
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Assign homework' }))
+  const dialog = await screen.findByRole('dialog')
+  await user.type(within(dialog).getByLabelText('Title'), 'Past simple')
+  return { user, dialog }
 }
 
 beforeEach(() => {
@@ -28,15 +46,13 @@ beforeEach(() => {
 })
 
 describe('CreateHomeworkDialog', () => {
-  it('assigns homework to the workspace with its due date and closes', async () => {
-    const user = userEvent.setup()
+  it('assigns homework due at the end of the picked day in the tutor zone and closes', async () => {
     const created = renderDialog()
+    const { user, dialog } = await openDialog()
 
-    await user.click(screen.getByRole('button', { name: 'Assign homework' }))
-    const dialog = await screen.findByRole('dialog')
-    await user.type(within(dialog).getByLabelText('Title'), 'Past simple')
     await user.type(within(dialog).getByLabelText('Description'), 'Exercises 1-5')
     await user.type(within(dialog).getByLabelText('Due date'), '2026-11-20')
+    expect(within(dialog).getByLabelText('Time')).toHaveValue('23:59')
     await user.click(within(dialog).getByRole('button', { name: 'Assign' }))
 
     await waitFor(() =>
@@ -46,12 +62,59 @@ describe('CreateHomeworkDialog', () => {
           description: 'Exercises 1-5',
           workspaceId: UUID.workspace,
           status: 'TODO',
-          dueDate: '2026-11-20T00:00:00Z',
+          dueDate: '2026-11-20T22:59:00.000Z',
         },
       ]),
     )
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(toast.success).toHaveBeenCalledWith('Past simple assigned')
+  })
+
+  it('reads a changed time on the wall clock of a tutor outside UTC', async () => {
+    const created = renderDialog('America/New_York')
+    const { user, dialog } = await openDialog()
+
+    await user.type(within(dialog).getByLabelText('Due date'), '2026-11-20')
+    const time = within(dialog).getByLabelText('Time')
+    await user.clear(time)
+    await user.type(time, '17:30')
+    await user.click(within(dialog).getByRole('button', { name: 'Assign' }))
+
+    await waitFor(() =>
+      expect(created).toEqual([expect.objectContaining({ dueDate: '2026-11-20T22:30:00.000Z' })]),
+    )
+  })
+
+  it('assigns homework without a due date when none is picked or it is removed', async () => {
+    const created = renderDialog()
+    const { user, dialog } = await openDialog()
+
+    expect(within(dialog).getByLabelText('Time')).toBeDisabled()
+    await user.type(within(dialog).getByLabelText('Due date'), '2026-11-20')
+    await user.click(within(dialog).getByRole('button', { name: 'Remove the due date' }))
+    expect(within(dialog).getByLabelText('Due date')).toHaveValue('')
+    await user.click(within(dialog).getByRole('button', { name: 'Assign' }))
+
+    await waitFor(() => expect(created).toHaveLength(1))
+    expect(created[0]).not.toHaveProperty('dueDate')
+  })
+
+  it('refuses a time that the clock change skips', async () => {
+    const created = renderDialog()
+    const { user, dialog } = await openDialog()
+
+    await user.type(within(dialog).getByLabelText('Due date'), '2027-03-28')
+    const time = within(dialog).getByLabelText('Time')
+    await user.clear(time)
+    await user.type(time, '02:30')
+    await user.click(within(dialog).getByRole('button', { name: 'Assign' }))
+
+    expect(
+      await within(dialog).findByText(
+        'This time does not exist on that date (clocks jump forward).',
+      ),
+    ).toBeInTheDocument()
+    expect(created).toEqual([])
   })
 
   it('asks for a title before assigning', async () => {
