@@ -1,11 +1,12 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 import {
+  fetchAllPages,
   getStudents as getStudents,
   getStudent as getStudent,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
-import type { RosterStudent, StudentStatus } from '../model/types'
+import type { StudentStatus } from '../model/types'
 import { toRosterStudent } from '../model/mapper'
 
 export function studentsQueryOptions(page: number = 0, status?: StudentStatus) {
@@ -57,18 +58,10 @@ export function activeRosterQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.students.active,
     queryFn: async () => {
-      const students: RosterStudent[] = []
-      for (let page = 0; ; page += 1) {
-        const {
-          data: { data },
-        } = await getStudents({
-          query: { page, size: 100, status: 'ACTIVE' },
-          throwOnError: true,
-          ...skipErrorToast,
-        })
-        students.push(...(data.content ?? []).map(toRosterStudent))
-        if (page + 1 >= (data.totalPages ?? 0)) return students
-      }
+      const students = await fetchAllPages((paging) =>
+        getStudents({ query: { ...paging, status: 'ACTIVE' }, throwOnError: true, ...skipErrorToast }),
+      )
+      return students.map(toRosterStudent)
     },
   })
 }
@@ -82,18 +75,10 @@ export function rosterQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.students.roster,
     queryFn: async () => {
-      const students: RosterStudent[] = []
-      for (let page = 0; ; page += 1) {
-        const {
-          data: { data },
-        } = await getStudents({
-          query: { page, size: 100 },
-          throwOnError: true,
-          ...skipErrorToast,
-        })
-        students.push(...(data.content ?? []).map(toRosterStudent))
-        if (page + 1 >= (data.totalPages ?? 0)) return students
-      }
+      const students = await fetchAllPages((paging) =>
+        getStudents({ query: paging, throwOnError: true, ...skipErrorToast }),
+      )
+      return students.map(toRosterStudent)
     },
   })
 }

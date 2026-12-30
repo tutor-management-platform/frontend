@@ -517,11 +517,6 @@ export const uk: typeof en = {
         title: 'Завдання не завантажилися',
         description: 'Запит не вдався. Перевірте зʼєднання та спробуйте ще.',
       },
-      pagination: {
-        position: 'Сторінка {{page}} з {{total}}',
-        previous: 'Назад',
-        next: 'Далі',
-      },
     },
     materials: {
       picker: {
@@ -665,11 +660,6 @@ export const uk: typeof en = {
       error: {
         title: 'Матеріали не завантажилися',
         description: 'Запит не вдався. Перевірте зʼєднання та спробуйте ще.',
-      },
-      pagination: {
-        position: 'Сторінка {{page}} з {{total}}',
-        previous: 'Назад',
-        next: 'Далі',
       },
     },
     schedule: {

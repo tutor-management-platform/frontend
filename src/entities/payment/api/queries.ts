@@ -1,6 +1,12 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { getBalances, getMonthlyFigures, getPayments, queryKeys, skipErrorToast } from '@/shared/api'
-import type { Payment } from '../model/types'
+import {
+  fetchAllPages,
+  getBalances,
+  getMonthlyFigures,
+  getPayments,
+  queryKeys,
+  skipErrorToast,
+} from '@/shared/api'
 import { toBalance, toMonthlyFigure, toPayment } from '../model/mapper'
 import { monthRange } from '../model/month'
 
@@ -11,18 +17,10 @@ export function monthPaymentsQueryOptions(month: string) {
     queryKey: queryKeys.payments.month(month),
     queryFn: async () => {
       const { from, to } = monthRange(month)
-      const payments: Payment[] = []
-      for (let page = 0; ; page += 1) {
-        const {
-          data: { data },
-        } = await getPayments({
-          query: { from, to, page, size: 100 },
-          throwOnError: true,
-          ...skipErrorToast,
-        })
-        payments.push(...(data.content ?? []).map(toPayment))
-        if (page + 1 >= (data.totalPages ?? 0)) break
-      }
+      const answers = await fetchAllPages((paging) =>
+        getPayments({ query: { from, to, ...paging }, throwOnError: true, ...skipErrorToast }),
+      )
+      const payments = answers.map(toPayment)
       const totals = new Map<string, number>()
       for (const payment of payments) {
         totals.set(payment.currency, (totals.get(payment.currency) ?? 0) + payment.amount)

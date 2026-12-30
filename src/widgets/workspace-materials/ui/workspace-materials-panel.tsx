@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeftIcon, ChevronRightIcon, LibraryIcon, RefreshCwIcon } from 'lucide-react'
+import { LibraryIcon, RefreshCwIcon } from 'lucide-react'
 
 import { MaterialRow, MaterialRowSkeleton, useWorkspaceMaterials } from '@/entities/material'
 import { MaterialPrimaryAction } from '@/features/material-open'
@@ -17,6 +17,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Pager,
 } from '@/shared/ui'
 import { DataSwap, dataState } from '@/shared/lib'
 import { AttachedMaterialActions } from './attached-material-actions'
@@ -121,31 +122,7 @@ export function WorkspaceMaterialsPanel({
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-1">
-            <p className="text-muted-foreground text-xs">
-              {t('materials.pagination.position', { page: page + 1, total: totalPages })}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => onPageChange(page - 1)}
-              >
-                <ChevronLeftIcon data-icon="inline-start" />
-                {t('materials.pagination.previous')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages - 1}
-                onClick={() => onPageChange(page + 1)}
-              >
-                {t('materials.pagination.next')}
-                <ChevronRightIcon data-icon="inline-end" />
-              </Button>
-            </div>
-          </div>
+          <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} />
         )}
       </DataSwap>
     </div>

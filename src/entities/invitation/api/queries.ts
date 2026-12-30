@@ -1,12 +1,12 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import {
+  fetchAllPages,
   getInvitationPreview,
   getInvitations,
   isNotFoundError,
   queryKeys,
   skipErrorToast,
 } from '@/shared/api'
-import type { Invitation } from '../model/types'
 import { invitationDelivery, toInvitation, toInvitationPreview } from '../model/mapper'
 
 // Every pending invitation, page after page: a tutor must be able to invite again or
@@ -15,18 +15,14 @@ export function pendingInvitationsQueryOptions() {
   return queryOptions({
     queryKey: queryKeys.invitations.pending,
     queryFn: async () => {
-      const invitations: Invitation[] = []
-      for (let page = 0; ; page += 1) {
-        const {
-          data: { data },
-        } = await getInvitations({
-          query: { page, size: 100, status: 'PENDING' },
+      const invitations = await fetchAllPages((paging) =>
+        getInvitations({
+          query: { ...paging, status: 'PENDING' },
           throwOnError: true,
           ...skipErrorToast,
-        })
-        invitations.push(...(data.content ?? []).map(toInvitation))
-        if (page + 1 >= (data.totalPages ?? 0)) return invitations
-      }
+        }),
+      )
+      return invitations.map(toInvitation)
     },
     // The email goes out after the API answers 202; poll until every row
     // knows whether it was delivered.

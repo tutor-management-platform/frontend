@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ChevronLeftIcon, ChevronRightIcon,RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
+import { RefreshCwIcon, UsersIcon, ShieldAlertIcon } from 'lucide-react'
 import type { StudentStatus, RosterStudent } from '@/entities/student'
 import { useStudents } from '@/entities/student'
 import { apiErrorMessage } from '@/shared/api'
@@ -17,6 +17,7 @@ import {
   Badge,
   Button,
   Card,
+  Pager,
   Skeleton,
   Table,
   TableBody,
@@ -132,6 +133,10 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
         status: next === 'ALL' ? undefined : (next as StudentStatus),
       }, 
     })
+  }
+
+  const goToPage = (next: number) => {
+    void navigate({ to: '/students', search: { status, page: next } })
   }
 
   const currentFilter = status ?? 'ALL'
@@ -275,30 +280,8 @@ export function StudentsPage({ page, status }: StudentsPageProps) {
       </motion.div>
 
       {totalPages > 1 && (
-        <motion.div variants={item} className="flex items-center justify-between px-2">
-          <p className="text-xs text-muted-foreground">
-            Page {page + 1} of {totalPages}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => void navigate({ to: '/students', search: { status, page: page - 1 } })}
-            >
-              <ChevronLeftIcon data-icon="inline-start" />
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages - 1}
-              onClick={() => void navigate({ to: '/students', search: { status, page: page + 1 } })}
-            >
-              Next
-              <ChevronRightIcon data-icon="inline-end" />
-            </Button>
-          </div>
+        <motion.div variants={item}>
+          <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
         </motion.div>
       )}
     </motion.div>
