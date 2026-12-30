@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeftIcon, ChevronRightIcon, LibraryIcon, RefreshCwIcon } from 'lucide-react'
+import { LibraryIcon, RefreshCwIcon } from 'lucide-react'
 
 import { formatFileSize } from '@/shared/lib'
 import {
@@ -15,6 +15,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Pager,
 } from '@/shared/ui'
 import { useMaterials } from '../api/queries'
 import type { Material } from '../model/types'
@@ -105,31 +106,7 @@ export function MaterialPickerList({ enabled, action }: MaterialPickerListProps)
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-1">
-          <p className="text-muted-foreground text-xs">
-            {t('materials.pagination.position', { page: page + 1, total: totalPages })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => setPage(page - 1)}
-            >
-              <ChevronLeftIcon data-icon="inline-start" />
-              {t('materials.pagination.previous')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages - 1}
-              onClick={() => setPage(page + 1)}
-            >
-              {t('materials.pagination.next')}
-              <ChevronRightIcon data-icon="inline-end" />
-            </Button>
-          </div>
-        </div>
+        <Pager page={page} totalPages={totalPages} onPageChange={setPage} />
       )}
     </div>
   )

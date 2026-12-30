@@ -515,11 +515,6 @@ export const en = {
         title: 'Homework did not load',
         description: 'The request failed. Check your connection and try again.',
       },
-      pagination: {
-        position: 'Page {{page}} of {{total}}',
-        previous: 'Previous',
-        next: 'Next',
-      },
     },
     materials: {
       picker: {
@@ -663,11 +658,6 @@ export const en = {
       error: {
         title: 'Materials did not load',
         description: 'The request failed. Check your connection and try again.',
-      },
-      pagination: {
-        position: 'Page {{page}} of {{total}}',
-        previous: 'Previous',
-        next: 'Next',
       },
     },
     schedule: {

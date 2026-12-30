@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon } from 'lucide-react'
+import { BookOpenIcon, RefreshCwIcon } from 'lucide-react'
 
 import { HomeworkCard, HomeworkOpenButton, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
@@ -22,6 +22,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Pager,
   Skeleton,
   Table,
   TableBody,
@@ -254,31 +255,7 @@ export function HomeworksPanel({
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-2">
-            <p className="text-xs text-muted-foreground">
-              {t('homeworks.pagination.position', { page: page + 1, total: totalPages })}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => onPageChange(page - 1)}
-              >
-                <ChevronLeftIcon data-icon="inline-start" />
-                {t('homeworks.pagination.previous')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages - 1}
-                onClick={() => onPageChange(page + 1)}
-              >
-                {t('homeworks.pagination.next')}
-                <ChevronRightIcon data-icon="inline-end" />
-              </Button>
-            </div>
-          </div>
+          <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} />
         )}
       </DataSwap>
 

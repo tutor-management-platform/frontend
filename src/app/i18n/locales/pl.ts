@@ -520,11 +520,6 @@ export const pl: typeof en = {
         title: 'Nie udało się wczytać zadań',
         description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
       },
-      pagination: {
-        position: 'Strona {{page}} z {{total}}',
-        previous: 'Poprzednia',
-        next: 'Następna',
-      },
     },
     materials: {
       picker: {
@@ -669,11 +664,6 @@ export const pl: typeof en = {
       error: {
         title: 'Nie udało się wczytać materiałów',
         description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
-      },
-      pagination: {
-        position: 'Strona {{page}} z {{total}}',
-        previous: 'Poprzednia',
-        next: 'Następna',
       },
     },
     schedule: {
