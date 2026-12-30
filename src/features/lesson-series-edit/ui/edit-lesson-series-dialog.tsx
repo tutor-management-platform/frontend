@@ -33,7 +33,7 @@ import { useMeetingPlatforms } from '@/entities/integration'
 import { LESSON_DURATIONS, MeetingLinkField, useMeetingLink } from '@/entities/lesson'
 import { RepeatFields, ScheduleConflicts, useScheduleConflicts } from '@/entities/lesson-series'
 import type { LessonSeries } from '@/entities/lesson-series'
-import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useAllWorkspaces } from '@/entities/workspace'
 import { useUpdateLessonSeries } from '../api/mutations'
 import { seriesChanges, seriesFormSchema, seriesFormValues } from '../model/form'
 
@@ -86,7 +86,7 @@ function EditLessonSeriesForm({ series, onDone }: { series: LessonSeries; onDone
   const updateSeries = useUpdateLessonSeries(series.id)
   const conflicts = useScheduleConflicts()
   const conflictsRef = useRef<HTMLDivElement>(null)
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [saved] = useState(series)

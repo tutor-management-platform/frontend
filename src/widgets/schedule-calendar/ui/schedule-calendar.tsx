@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { lessonsQueryOptions } from '@/entities/lesson'
 import type { Lesson } from '@/entities/lesson'
 import { useSession } from '@/entities/user'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import { LessonParticipants } from '@/features/lesson-attendance'
 import { DeleteLessonDialog } from '@/features/lesson-delete'
 import { LessonDetailsSheet } from '@/features/lesson-details'
@@ -46,7 +46,7 @@ export function ScheduleCalendar() {
     }),
     enabled: !session.isPending,
   })
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const workspaceNames = useMemo(
     () => new Map((workspaces ?? []).map((workspace) => [workspace.id, workspace.name])),
     [workspaces],

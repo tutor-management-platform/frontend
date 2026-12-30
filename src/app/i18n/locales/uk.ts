@@ -9,6 +9,11 @@ export const uk: typeof en = {
       cancel: 'Скасувати',
       retry: 'Спробувати ще',
       language: 'Мова',
+      pagination: {
+        position: 'Сторінка {{page}} з {{total}}',
+        previous: 'Назад',
+        next: 'Далі',
+      },
     },
     user: {
       role: {

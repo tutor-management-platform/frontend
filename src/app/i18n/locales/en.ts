@@ -7,6 +7,11 @@ export const en = {
       cancel: 'Cancel',
       retry: 'Try again',
       language: 'Language',
+      pagination: {
+        position: 'Page {{page}} of {{total}}',
+        previous: 'Previous',
+        next: 'Next',
+      },
     },
     user: {
       role: {

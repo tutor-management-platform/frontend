@@ -16,7 +16,7 @@ export function WorkspaceStatusFilter({ status }: { status?: WorkspaceStatus }) 
   const apply = (next: Filter) => {
     void navigate({
       to: '/workspaces',
-      search: next === 'ALL' ? {} : { status: next },
+      search: { page: 0, status: next === 'ALL' ? undefined : next },
     })
   }
 

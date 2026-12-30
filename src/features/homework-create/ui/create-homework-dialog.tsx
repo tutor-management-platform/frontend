@@ -28,7 +28,7 @@ import {
   Spinner,
   Textarea,
 } from '@/shared/ui'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import type { HomeworkStatus } from '@/entities/homework'
 import { useCreateHomework } from '../api/mutations'
 
@@ -45,7 +45,7 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
   const [open, setOpen] = useState(false)
   const createMutation = useCreateHomework()
   // Only needed when the caller has not scoped us to one workspace.
-  const workspacesQuery = useWorkspaces('ACTIVE')
+  const workspacesQuery = useAllWorkspaces('ACTIVE')
 
   const form = useForm({
     defaultValues: {

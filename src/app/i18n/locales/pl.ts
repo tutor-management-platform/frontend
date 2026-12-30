@@ -9,6 +9,11 @@ export const pl: typeof en = {
       cancel: 'Anuluj',
       retry: 'Spróbuj ponownie',
       language: 'Język',
+      pagination: {
+        position: 'Strona {{page}} z {{total}}',
+        previous: 'Poprzednia',
+        next: 'Następna',
+      },
     },
     user: {
       role: {

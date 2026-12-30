@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import {
   Select,
   SelectContent,
@@ -21,7 +21,7 @@ interface ScheduleFiltersProps {
 // the value is owned by the URL via the calendar state hook.
 export function ScheduleFilters({ workspaceId, onWorkspaceChange }: ScheduleFiltersProps) {
   const { t } = useTranslation()
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
 
   return (
     <Select
