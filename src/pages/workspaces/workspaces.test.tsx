@@ -156,6 +156,31 @@ describe('WorkspacesPage', () => {
     expect((await selectOptions()).map(({ name }) => name)).toContain('Chemistry')
   })
 
+  it('does not return to the list when the tutor left it before the answer', async () => {
+    const user = userEvent.setup()
+    const { router } = renderWorkspaces()
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    server.use(
+      http.post('*/api/v1/workspaces', async () => {
+        await gate
+        return dataResponse(workspaceResponse({ id: UUID.newWorkspace }), { status: 201 })
+      }),
+    )
+    await screen.findByText('Math tutoring')
+
+    await createWorkspace('Chemistry')
+    await user.keyboard('{Escape}')
+    await user.click(await screen.findByRole('link', { name: 'Students' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/students'))
+    release()
+
+    expect(await screen.findByText('Workspace created')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/students')
+  })
+
   it('shows the empty state when there are no workspaces', async () => {
     renderWorkspaces({ workspaces: [] })
     expect(await screen.findByText('No workspaces yet')).toBeInTheDocument()

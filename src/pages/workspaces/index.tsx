@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'framer-motion'
 import { FolderKanbanIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -60,6 +60,7 @@ interface WorkspacesPageProps {
 export function WorkspacesPage({ page, status }: WorkspacesPageProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const router = useRouter()
   const { container, item } = useEntranceVariants()
   const reducedMotion = useReducedMotion() ?? false
   const workspaces = useWorkspaces(page, status)
@@ -79,6 +80,11 @@ export function WorkspacesPage({ page, status }: WorkspacesPageProps) {
     void navigate({ to: '/workspaces', search: { status, page: next } })
   }
 
+  // The answer may come after the tutor has opened another page.
+  const showCreated = () => {
+    if (router.state.location.pathname === '/workspaces') goToPage(0)
+  }
+
   return (
     <motion.div
       variants={container}
@@ -91,7 +97,7 @@ export function WorkspacesPage({ page, status }: WorkspacesPageProps) {
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <WorkspaceStatusFilter status={status} />
-        <CreateWorkspaceDialog onCreated={() => goToPage(0)} />
+        <CreateWorkspaceDialog onCreated={showCreated} />
       </motion.div>
 
       <DataSwap
