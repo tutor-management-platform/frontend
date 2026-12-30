@@ -168,6 +168,7 @@ export {
   ItemHeader,
   ItemFooter,
 } from './item'
+export { Pager } from './pager'
 export { Popover, PopoverTrigger, PopoverContent, PopoverHeader, PopoverTitle, PopoverDescription } from './popover'
 export {
   Autocomplete,
