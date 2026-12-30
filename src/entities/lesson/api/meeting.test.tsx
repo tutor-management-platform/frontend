@@ -40,7 +40,7 @@ beforeEach(() => {
 })
 
 describe('useCreateMeeting', () => {
-  it('returns the generated Meet link and its space', async () => {
+  it('returns the generated Meet link', async () => {
     const { result } = renderMutation()
 
     await expect(result.current.mutateAsync('GOOGLE_MEET')).resolves.toEqual(meetingResponse())
@@ -102,19 +102,6 @@ describe('useMeetingLink', () => {
     const { Wrapper } = wrapper()
     return renderHook(() => useMeetingLink(), { wrapper: Wrapper })
   }
-
-  it('hands back the generated meeting only for its own link', async () => {
-    const { result } = renderLink()
-    const zoom = zoomMeetingResponse()
-
-    await act(() => result.current.generate('ZOOM'))
-
-    expect(result.current.meetingFor(zoom.meetingUrl)).toEqual({
-      meetingPlatform: 'ZOOM',
-      meetingId: '85746065432',
-    })
-    expect(result.current.meetingFor('https://zoom.us/j/1')).toEqual({})
-  })
 
   it('reports which platform is being created', async () => {
     let release = () => {}

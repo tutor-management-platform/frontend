@@ -619,13 +619,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+          "302": {
+            "description": "Successful Response"
           },
           "4XX": {
             "content": {
@@ -658,13 +653,8 @@
         "summary": "Google Callback",
         "operationId": "googleCallback",
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+          "302": {
+            "description": "Successful Response"
           },
           "4XX": {
             "description": "Client Error",
@@ -1301,13 +1291,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+          "302": {
+            "description": "Successful Response"
           },
           "4XX": {
             "content": {
@@ -1350,13 +1335,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
+          "302": {
+            "description": "Successful Response"
           },
           "4XX": {
             "content": {
@@ -9807,28 +9787,6 @@
             ],
             "title": "Currency"
           },
-          "meetingPlatform": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MeetingPlatform"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meetingId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meetingid"
-          },
           "scheduledStart": {
             "type": "string",
             "format": "date-time",
@@ -11499,20 +11457,11 @@
           "meetingUrl": {
             "type": "string",
             "title": "Meetingurl"
-          },
-          "meetingPlatform": {
-            "$ref": "#/components/schemas/MeetingPlatform"
-          },
-          "meetingId": {
-            "type": "string",
-            "title": "Meetingid"
           }
         },
         "type": "object",
         "required": [
-          "meetingUrl",
-          "meetingPlatform",
-          "meetingId"
+          "meetingUrl"
         ],
         "title": "MeetingResponse"
       },
@@ -12483,28 +12432,6 @@
               }
             ],
             "title": "Currency"
-          },
-          "meetingPlatform": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/MeetingPlatform"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "meetingId": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 255
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Meetingid"
           },
           "scheduledStart": {
             "type": "string",

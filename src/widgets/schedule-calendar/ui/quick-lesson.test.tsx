@@ -450,11 +450,7 @@ describe('QuickLesson, a saved lesson', () => {
     expect(sent).toEqual([
       expect.objectContaining({
         query: { scope: 'this', skipConflicts: 'false' },
-        body: {
-          meetingUrl: MEET,
-          meetingPlatform: 'GOOGLE_MEET',
-          meetingId: 'spaces/jQCFfuBOdN5z',
-        },
+        body: { meetingUrl: MEET },
       }),
     ])
   })

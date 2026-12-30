@@ -83,8 +83,6 @@ describe('SaveScopeDialog', () => {
   const withMeeting: UpdateLessonRequest = {
     title: 'Past perfect',
     meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
-    meetingPlatform: 'GOOGLE_MEET',
-    meetingId: 'spaces/jQCFfuBOdN5z',
   }
 
   it('changes only this lesson by default', async () => {
@@ -99,7 +97,7 @@ describe('SaveScopeDialog', () => {
     expect(toast.success).toHaveBeenCalledWith('Lesson updated')
   })
 
-  it('changes the following lessons, picked with the keyboard, without the meeting', async () => {
+  it('changes the following lessons, picked with the keyboard', async () => {
     const sent = capturePatches()
     const { onSaved } = renderDialog(withMeeting)
 
@@ -112,7 +110,7 @@ describe('SaveScopeDialog', () => {
     expect(sent).toEqual([
       {
         query: { scope: 'following', skipConflicts: 'false' },
-        body: { title: 'Past perfect', meetingUrl: 'https://meet.google.com/abc-mnop-xyz' },
+        body: withMeeting,
       },
     ])
   })
