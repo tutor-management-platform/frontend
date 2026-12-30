@@ -1,4 +1,5 @@
-import { Link } from '@tanstack/react-router'
+import { useEffect } from 'react'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'framer-motion'
 import { FolderKanbanIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,7 @@ import { useWorkspaces, WorkspaceStatusPill } from '@/entities/workspace'
 import { CreateWorkspaceDialog } from '@/features/workspace-create'
 import { WorkspaceStatusFilter } from '@/features/workspace-filter'
 import { DataSwap, dataState, useEntranceVariants } from '@/shared/lib'
-import { Button, Card, CardDescription, CardHeader, CardTitle, Skeleton } from '@/shared/ui'
+import { Button, Card, CardDescription, CardHeader, CardTitle, Pager, Skeleton } from '@/shared/ui'
 
 function WorkspaceCard({ workspace }: { workspace: WorkspaceSummary }) {
   const { t } = useTranslation()
@@ -50,12 +51,33 @@ function LoadingGrid() {
 // Micro-feedback spring: critically damped (DESIGN.md §1.7).
 const cardSpring = { type: 'spring', visualDuration: 0.25, bounce: 0 } as const
 
-// `status` arrives from the route's validated search params (?status=).
-export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
+interface WorkspacesPageProps {
+  page: number
+  status?: WorkspaceStatus
+}
+
+// Both props arrive from the route's validated search params (?page=&status=).
+export function WorkspacesPage({ page, status }: WorkspacesPageProps) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const { container, item } = useEntranceVariants()
   const reducedMotion = useReducedMotion() ?? false
-  const workspaces = useWorkspaces(status)
+  const workspaces = useWorkspaces(page, status)
+  const totalPages = workspaces.data?.totalPages ?? 0
+  const lastPage = Math.max(totalPages - 1, 0)
+  // Only a fresh answer counts: while a page loads, the number of pages is of
+  // the previous one.
+  const isPastLastPage = workspaces.isSuccess && !workspaces.isFetching && page > lastPage
+
+  useEffect(() => {
+    if (isPastLastPage) {
+      void navigate({ to: '/workspaces', search: { status, page: lastPage }, replace: true })
+    }
+  }, [isPastLastPage, lastPage, status, navigate])
+
+  const goToPage = (next: number) => {
+    void navigate({ to: '/workspaces', search: { status, page: next } })
+  }
 
   return (
     <motion.div
@@ -69,11 +91,11 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <WorkspaceStatusFilter status={status} />
-        <CreateWorkspaceDialog />
+        <CreateWorkspaceDialog onCreated={() => goToPage(0)} />
       </motion.div>
 
       <DataSwap
-        state={dataState(workspaces.status, workspaces.data?.length === 0)}
+        state={dataState(workspaces.status, totalPages === 0)}
         reveal="items"
         className="flex flex-1 flex-col"
       >
@@ -96,7 +118,7 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
           </motion.div>
         )}
 
-        {workspaces.isSuccess && workspaces.data.length === 0 && (
+        {workspaces.isSuccess && totalPages === 0 && (
           <motion.div
             variants={item}
             className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
@@ -113,9 +135,9 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
           </motion.div>
         )}
 
-        {workspaces.isSuccess && workspaces.data.length > 0 && (
+        {workspaces.isSuccess && totalPages > 0 && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 md:gap-4">
-            {workspaces.data.map((workspace) => (
+            {workspaces.data.content.map((workspace) => (
               <motion.div
                 key={workspace.id}
                 variants={item}
@@ -129,6 +151,12 @@ export function WorkspacesPage({ status }: { status?: WorkspaceStatus }) {
           </div>
         )}
       </DataSwap>
+
+      {totalPages > 1 && (
+        <motion.div variants={item}>
+          <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
+        </motion.div>
+      )}
     </motion.div>
   )
 }

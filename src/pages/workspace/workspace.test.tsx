@@ -47,7 +47,7 @@ function renderWorkspace(initialPath = '/') {
   const workspacesRoute = createRoute({
     getParentRoute: () => shellRoute,
     path: '/workspaces',
-    component: WorkspacesPage,
+    component: () => <WorkspacesPage page={0} />,
   })
   const studentsRoute = createRoute({
     getParentRoute: () => shellRoute,

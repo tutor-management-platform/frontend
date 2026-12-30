@@ -118,7 +118,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
       {/* Back link */}
 
       <motion.div variants={item}>
-        <Link to="/workspaces" className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
+        <Link to="/workspaces" search={{ page: 0 }} className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }))}>
           <ArrowLeftIcon data-icon="inline-start" />
           {t('workspaces.detail.back')}
         </Link>
@@ -263,7 +263,7 @@ export function WorkspaceNotFound() {
           {t('workspaces.detail.notFound.description')}
         </p>
       </div>
-      <Link to="/workspaces" className={cn(buttonVariants({ variant: 'outline' }))}>
+      <Link to="/workspaces" search={{ page: 0 }} className={cn(buttonVariants({ variant: 'outline' }))}>
         <ArrowLeftIcon data-icon="inline-start" />
         {t('workspaces.detail.back')}
       </Link>

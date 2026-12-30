@@ -14,19 +14,18 @@ import { toWorkspace, toWorkspaceMember, toWorkspaceSummary } from '../model/map
 // they opt out of the global axios error toast via the shared `skipErrorToast`.
 
 // Exposed as `queryOptions` so route loaders can `ensureQueryData` the same query.
-export function workspacesQueryOptions(status?: WorkspaceStatus) {
+export function workspacesQueryOptions(page: number, status?: WorkspaceStatus) {
   return queryOptions({
-    queryKey: queryKeys.workspaces.list(status),
+    queryKey: queryKeys.workspaces.list(status, page),
     queryFn: async () => {
       const {
         data: { data },
       } = await getWorkspaces({
-        query: status ? { status } : undefined,
+        query: { page, size: 20, status },
         throwOnError: true,
         ...skipErrorToast,
       })
-      // The list endpoint returns a paginated wrapper, not a bare array.
-      return data.content.map(toWorkspaceSummary)
+      return { content: data.content.map(toWorkspaceSummary), totalPages: data.totalPages }
     },
   })
 }
@@ -62,9 +61,9 @@ export function workspaceQueryOptions(id: string) {
   })
 }
 
-// Keeps the current list on screen while another status filter loads.
-export function useWorkspaces(status?: WorkspaceStatus) {
-  return useQuery({ ...workspacesQueryOptions(status), placeholderData: keepPreviousData })
+// Keeps the current page on screen while the next page or filter loads.
+export function useWorkspaces(page: number, status?: WorkspaceStatus) {
+  return useQuery({ ...workspacesQueryOptions(page, status), placeholderData: keepPreviousData })
 }
 
 export function useAllWorkspaces(status?: WorkspaceStatus) {

@@ -1,23 +1,21 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { QueryClientProvider } from '@tanstack/react-query'
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from '@tanstack/react-router'
+import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router'
 import { http } from 'msw'
-import { z } from 'zod'
+import { allWorkspacesQueryOptions } from '@/entities/workspace'
+import { routeTree } from '@/routeTree.gen'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { pageResponse, UUID, workspaceResponse, workspaceSummaryResponse } from '@/test/fixtures'
-import { WorkspacesPage } from './index'
-import { testQueryClient } from '@/test/query-client'
+import {
+  manyWorkspaces,
+  requestedPage,
+  UUID,
+  workspaceResponse,
+  workspaceSummaryResponse,
+} from '@/test/fixtures'
+import { queryWrapper, testQueryClient } from '@/test/query-client'
 
-const summaries = [
+const TWO_WORKSPACES = [
   workspaceSummaryResponse(),
   workspaceSummaryResponse({
     id: UUID.otherWorkspace,
@@ -27,7 +25,8 @@ const summaries = [
   }),
 ]
 
-function renderWorkspaces() {
+function renderWorkspaces({ workspaces = TWO_WORKSPACES, path = '/workspaces' } = {}) {
+  let stored = workspaces
   const requests: { status: string | null }[] = []
   const created: unknown[] = []
 
@@ -35,14 +34,18 @@ function renderWorkspaces() {
     http.get('*/api/v1/workspaces', ({ request }) => {
       const status = new URL(request.url).searchParams.get('status')
       requests.push({ status })
-      const items = status ? summaries.filter((s) => s.status === status) : summaries
-      return dataResponse(pageResponse(items))
+      const items = status ? stored.filter((s) => s.status === status) : stored
+      return dataResponse(requestedPage(items, request))
     }),
     http.post('*/api/v1/workspaces', async ({ request }) => {
       const body = await request.json()
       created.push(body)
       const { name } = body as { name: string }
-      summaries.push(workspaceSummaryResponse({ id: UUID.newWorkspace, name, description: null }))
+      // Newest first, as the backend sorts them.
+      stored = [
+        workspaceSummaryResponse({ id: UUID.newWorkspace, name, description: null }),
+        ...stored,
+      ]
       return dataResponse(
         workspaceResponse({
           id: UUID.newWorkspace,
@@ -58,43 +61,30 @@ function renderWorkspaces() {
     }),
   )
 
-  const rootRoute = createRootRoute({ component: Outlet })
-  const workspacesRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/workspaces',
-    validateSearch: z.object({ status: z.enum(['ACTIVE', 'ARCHIVED']).optional() }),
-    component: WorkspacesRouteComponent,
-  })
-  function WorkspacesRouteComponent() {
-    const { status } = workspacesRoute.useSearch()
-    return <WorkspacesPage status={status} />
-  }
-  const detailRoute = createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/workspaces/$workspaceId',
-    component: () => <div>detail stub</div>,
-  })
-  const routeTree = rootRoute.addChildren([workspacesRoute, detailRoute])
+  const queryClient = testQueryClient()
   const router = createRouter({
     routeTree,
-    history: createMemoryHistory({ initialEntries: ['/workspaces'] }),
+    context: { queryClient },
+    history: createMemoryHistory({ initialEntries: [path] }),
   })
-  const queryClient = testQueryClient()
-
+  const Wrapper = queryWrapper(queryClient)
   render(
-    <QueryClientProvider client={queryClient}>
+    <Wrapper>
       <RouterProvider router={router} />
-    </QueryClientProvider>,
+    </Wrapper>,
   )
 
-  return { requests, created, router }
+  return { requests, created, router, queryClient }
+}
+
+async function createWorkspace(name: string) {
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'New workspace' }))
+  await user.type(await screen.findByLabelText('Name'), name)
+  await user.click(screen.getByRole('button', { name: 'Create workspace' }))
 }
 
 describe('WorkspacesPage', () => {
-  beforeEach(() => {
-    summaries.length = 2
-  })
-
   it('renders workspace cards with status pills', async () => {
     renderWorkspaces()
     expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
@@ -103,6 +93,7 @@ describe('WorkspacesPage', () => {
     expect(within(mathCard).getByText('Active')).toBeInTheDocument()
     expect(within(physicsCard).getByText('Archived')).toBeInTheDocument()
     expect(within(physicsCard).getByText('No description yet')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
   })
 
   it('filter toggle updates the URL and refetches with ?status=', async () => {
@@ -115,27 +106,58 @@ describe('WorkspacesPage', () => {
     await waitFor(() =>
       expect(requests.some((request) => request.status === 'ARCHIVED')).toBe(true),
     )
-    expect(router.state.location.search).toEqual({ status: 'ARCHIVED' })
+    expect(router.state.location.search).toEqual({ page: 0, status: 'ARCHIVED' })
     await waitFor(() => expect(screen.queryByText('Math tutoring')).not.toBeInTheDocument())
   })
 
-  it('creates a workspace through the dialog and refreshes the list', async () => {
+  it('opens the second page, and a filter returns to the first one', async () => {
     const user = userEvent.setup()
-    const { created } = renderWorkspaces()
-    await screen.findByText('Math tutoring')
+    const { router } = renderWorkspaces({ workspaces: manyWorkspaces(45) })
+    expect(await screen.findByText('Workspace 20')).toBeInTheDocument()
+    expect(screen.queryByText('Workspace 21')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'New workspace' }))
-    await user.type(await screen.findByLabelText('Name'), 'Chemistry')
-    await user.click(screen.getByRole('button', { name: 'Create workspace' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
 
-    await waitFor(() => expect(created).toHaveLength(1))
-    expect(created[0]).toMatchObject({ name: 'Chemistry' })
+    expect(await screen.findByText('Workspace 21')).toBeInTheDocument()
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ page: 1 })
+
+    await user.click(screen.getByRole('button', { name: 'Active' }))
+
+    expect(await screen.findByText('Workspace 1')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ page: 0, status: 'ACTIVE' })
+  })
+
+  it('leads from a page after the last one to the last one', async () => {
+    const { router } = renderWorkspaces({
+      workspaces: manyWorkspaces(45),
+      path: '/workspaces?page=9',
+    })
+
+    expect(await screen.findByText('Workspace 45')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({ page: 2 })
+  })
+
+  it('creates a workspace and shows it on the first page and in the select fields', async () => {
+    const { created, router, queryClient } = renderWorkspaces({
+      workspaces: manyWorkspaces(45),
+      path: '/workspaces?page=2',
+    })
+    const selectOptions = () =>
+      queryClient.fetchQuery({ ...allWorkspacesQueryOptions(), staleTime: Infinity })
+    expect(await selectOptions()).toHaveLength(45)
+    await screen.findByText('Workspace 45')
+
+    await createWorkspace('Chemistry')
+
     expect(await screen.findByText('Chemistry')).toBeInTheDocument()
+    expect(created).toEqual([expect.objectContaining({ name: 'Chemistry' })])
+    expect(router.state.location.search).toEqual({ page: 0 })
+    expect((await selectOptions()).map(({ name }) => name)).toContain('Chemistry')
   })
 
   it('shows the empty state when there are no workspaces', async () => {
-    summaries.length = 0
-    renderWorkspaces()
+    renderWorkspaces({ workspaces: [] })
     expect(await screen.findByText('No workspaces yet')).toBeInTheDocument()
   })
 })

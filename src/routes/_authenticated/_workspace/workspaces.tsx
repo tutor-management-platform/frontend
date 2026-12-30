@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { WorkspacesPage } from '@/pages/workspaces'
 
 const workspacesSearchSchema = z.object({
+  page: z.number().int().nonnegative().catch(0),
   status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
 })
 
@@ -12,6 +13,6 @@ export const Route = createFileRoute('/_authenticated/_workspace/workspaces')({
 })
 
 function WorkspacesRoute() {
-  const { status } = Route.useSearch()
-  return <WorkspacesPage status={status} />
+  const { page, status } = Route.useSearch()
+  return <WorkspacesPage page={page} status={status} />
 }
