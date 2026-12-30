@@ -109,7 +109,7 @@ export function CreateLessonDialog({
   })
 
   const create = async (value: CreateLessonFormValues, skipConflicts?: boolean) => {
-    if (await submit(value, meetingLink.meetingFor, skipConflicts)) {
+    if (await submit(value, skipConflicts)) {
       endSession()
       onOpenChange(false)
     }

@@ -106,7 +106,6 @@ function EditLessonForm({
     validators: { onMount: schema, onChange: schema },
     onSubmit: async ({ value }) => {
       const changes = lessonChanges(saved, value, timezone)
-      if (changes.meetingUrl) Object.assign(changes, meetingLink.meetingFor(changes.meetingUrl))
       if (Object.keys(changes).length === 0) {
         onDone()
         return
@@ -136,15 +135,11 @@ function EditLessonForm({
     form.setFieldValue('meetingUrl', meeting.meetingUrl)
     if (lesson.seriesId) return
     try {
-      await updateLesson.mutateAsync({
-        meetingUrl: meeting.meetingUrl,
-        meetingPlatform: meeting.meetingPlatform,
-        meetingId: meeting.meetingId,
-      })
+      await updateLesson.mutateAsync({ meetingUrl: meeting.meetingUrl })
       setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
       toast.success(t('schedule.meeting.saved'))
     } catch {
-      // Toasted by the mutation's onError; Save still sends the link with its meeting.
+      // Toasted by the mutation's onError; Save still sends the link.
     }
   }
 

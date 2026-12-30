@@ -125,8 +125,6 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
 export function meetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
   return {
     meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
-    meetingPlatform: 'GOOGLE_MEET',
-    meetingId: 'spaces/jQCFfuBOdN5z',
     ...overrides,
   }
 }
@@ -134,8 +132,6 @@ export function meetingResponse(overrides: Partial<MeetingResponse> = {}): Meeti
 export function zoomMeetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
   return {
     meetingUrl: 'https://us05web.zoom.us/j/85746065432?pwd=abc',
-    meetingPlatform: 'ZOOM',
-    meetingId: '85746065432',
     ...overrides,
   }
 }
