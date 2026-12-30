@@ -70,6 +70,12 @@ export function useAllWorkspaces(status?: WorkspaceStatus) {
   return useQuery(allWorkspacesQueryOptions(status))
 }
 
+// The choices of a form: active workspaces, and the archived one it already has.
+export function useWorkspaceOptions(currentId?: string) {
+  const { data = [] } = useAllWorkspaces()
+  return data.filter((workspace) => workspace.status === 'ACTIVE' || workspace.id === currentId)
+}
+
 export function useWorkspace(id: string) {
   return useQuery(workspaceQueryOptions(id))
 }

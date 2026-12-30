@@ -9,6 +9,7 @@ import { server } from '@/test/mocks/server'
 import {
   lessonResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   UUID,
   workspaceSummaryResponse,
@@ -86,6 +87,23 @@ describe('EditLessonDialog', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(sent.body).toEqual({ title: 'Past perfect', description: null })
+  })
+
+  it('keeps the archived workspace of the lesson and offers no other archived one', async () => {
+    server.use(http.get('*/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    renderDialog(toLessonDetails(lessonResponse({ workspaceId: UUID.otherWorkspace })))
+    await openDialog()
+
+    const field = screen.getByRole('combobox', { name: 'Workspace' })
+    await waitFor(() => expect(field).toHaveTextContent('Old physics'))
+    await userEvent.click(field)
+
+    const list = await screen.findByRole('listbox')
+    expect(
+      within(list)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['No workspace', 'Math tutoring', 'Old physics'])
   })
 
   it('closes without a request when nothing changed', async () => {

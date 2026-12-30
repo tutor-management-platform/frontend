@@ -9,6 +9,7 @@ import {
   lessonResponse,
   lessonSeriesResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   userResponse,
 } from '@/test/fixtures'
@@ -343,6 +344,20 @@ describe('QuickLesson, a saved lesson', () => {
     await expectClosed()
     expect(sent).toEqual([
       { path: `/api/v1/lessons/${UUID.lesson}`, query: {}, body: { title: 'Past simple tense' } },
+    ])
+  })
+
+  it('keeps the archived workspace of the lesson and offers no other archived one', async () => {
+    server.use(http.get('*/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    await renderSaved({ ...singleLesson, workspaceId: UUID.otherWorkspace })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Old physics' }))
+
+    const choices = await screen.findAllByRole('menuitemradio')
+    expect(choices.map((choice) => choice.textContent)).toEqual([
+      'No workspace',
+      'Math tutoring',
+      'Old physics',
     ])
   })
 
