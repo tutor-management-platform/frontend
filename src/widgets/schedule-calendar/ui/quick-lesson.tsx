@@ -37,7 +37,7 @@ import { wallClockToInstant } from '@/shared/lib'
 import { DurationInput, MeetingLinkField, useLesson, useMeetingLink } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { ScheduleConflicts } from '@/entities/lesson-series'
-import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useAllWorkspaces } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
 import {
@@ -367,7 +367,7 @@ function QuickLessonForm({
 }) {
   const { t, i18n } = useTranslation()
   const locale = useUserLocale()
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [more, setMore] = useState(() => Boolean(initial.price || initial.description))

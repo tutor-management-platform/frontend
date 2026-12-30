@@ -305,6 +305,31 @@ export function pageResponse<T>(content: T[]) {
   }
 }
 
+// The page of `items` that the request asks for; like the backend, 20 items by
+// default and 100 at most.
+export function requestedPage<T>(items: T[], request: Request) {
+  const query = new URL(request.url).searchParams
+  const page = Number(query.get('page') ?? 0)
+  const size = Math.min(Number(query.get('size') ?? 20), 100)
+  return {
+    content: items.slice(page * size, (page + 1) * size),
+    page,
+    size,
+    totalElements: items.length,
+    totalPages: Math.ceil(items.length / size),
+  }
+}
+
+// `count` workspaces named "Workspace 1", "Workspace 2" and so on.
+export function manyWorkspaces(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    workspaceSummaryResponse({
+      id: `22222222-2222-4222-8222-${String(index).padStart(12, '0')}`,
+      name: `Workspace ${index + 1}`,
+    }),
+  )
+}
+
 export function materialSummaryResponse(
   overrides: Partial<MaterialSummaryResponse> = {},
 ): MaterialSummaryResponse {

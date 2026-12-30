@@ -10,6 +10,7 @@ export const queryKeys = {
   workspaces: {
     all: ['workspaces'] as const,
     list: (status?: string) => ['workspaces', { status: status ?? null }] as const,
+    allPages: (status?: string) => ['workspaces', 'all-pages', { status: status ?? null }] as const,
     detail: (id: string) => ['workspaces', id] as const,
     members: (id: string) => ['workspaces', id, 'members'] as const,
   },

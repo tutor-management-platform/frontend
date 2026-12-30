@@ -1,5 +1,12 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import { getMembers, getWorkspace, getWorkspaces, queryKeys, skipErrorToast } from '@/shared/api'
+import {
+  fetchAllPages,
+  getMembers,
+  getWorkspace,
+  getWorkspaces,
+  queryKeys,
+  skipErrorToast,
+} from '@/shared/api'
 import type { WorkspaceStatus } from '../model/types'
 import { toWorkspace, toWorkspaceMember, toWorkspaceSummary } from '../model/mapper'
 
@@ -20,6 +27,19 @@ export function workspacesQueryOptions(status?: WorkspaceStatus) {
       })
       // The list endpoint returns a paginated wrapper, not a bare array.
       return data.content.map(toWorkspaceSummary)
+    },
+  })
+}
+
+// Every workspace, for the fields that choose one and for finding a name by id.
+export function allWorkspacesQueryOptions(status?: WorkspaceStatus) {
+  return queryOptions({
+    queryKey: queryKeys.workspaces.allPages(status),
+    queryFn: async () => {
+      const workspaces = await fetchAllPages((paging) =>
+        getWorkspaces({ query: { ...paging, status }, throwOnError: true, ...skipErrorToast }),
+      )
+      return workspaces.map(toWorkspaceSummary)
     },
   })
 }
@@ -45,6 +65,10 @@ export function workspaceQueryOptions(id: string) {
 // Keeps the current list on screen while another status filter loads.
 export function useWorkspaces(status?: WorkspaceStatus) {
   return useQuery({ ...workspacesQueryOptions(status), placeholderData: keepPreviousData })
+}
+
+export function useAllWorkspaces(status?: WorkspaceStatus) {
+  return useQuery(allWorkspacesQueryOptions(status))
 }
 
 export function useWorkspace(id: string) {

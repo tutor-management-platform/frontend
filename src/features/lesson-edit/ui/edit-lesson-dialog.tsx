@@ -35,7 +35,7 @@ import {
   useMeetingLink,
 } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
-import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useAllWorkspaces } from '@/entities/workspace'
 import { useMeetingPlatforms } from '@/entities/integration'
 import type { MeetingPlatform, UpdateLessonRequest } from '@/shared/api'
 import { useUpdateLesson } from '../api/mutations'
@@ -85,7 +85,7 @@ function EditLessonForm({
 }: EditLessonDialogProps & { onDone: () => void }) {
   const { t } = useTranslation()
   const updateLesson = useUpdateLesson(lesson.id)
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const [initial] = useState(() => lessonFormValues(lesson, timezone))
   // What the lesson holds right now; a generated link is saved before Save.
   const [saved, setSaved] = useState(initial)

@@ -32,7 +32,7 @@ import {
 import { localDateKey } from '@/shared/lib'
 import { LESSON_DURATIONS, MeetingLinkField, useMeetingLink } from '@/entities/lesson'
 import { RepeatFields, ScheduleConflicts, defaultRepeat } from '@/entities/lesson-series'
-import { CURRENCIES, useWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
+import { CURRENCIES, useAllWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
 import type { MeetingPlatform } from '@/shared/api'
@@ -76,7 +76,7 @@ export function CreateLessonDialog({
   const locale = useUserLocale()
   const reducedMotion = useReducedMotion() ?? false
   const { submit, conflicts, pending } = useLessonSubmit(timezone)
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
 
