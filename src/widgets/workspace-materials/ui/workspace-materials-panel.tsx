@@ -26,12 +26,15 @@ const PAGE_SIZE = 10
 
 interface WorkspaceMaterialsPanelProps {
   workspaceId: string
+  /** An archived workspace takes no new materials. */
+  archived: boolean
   page: number
   onPageChange: (page: number) => void
 }
 
 export function WorkspaceMaterialsPanel({
   workspaceId,
+  archived,
   page,
   onPageChange,
 }: WorkspaceMaterialsPanelProps) {
@@ -51,7 +54,7 @@ export function WorkspaceMaterialsPanel({
         <p className="text-muted-foreground text-sm">
           {t('workspaceMaterials.count', { count: totalElements })}
         </p>
-        <AttachMaterialDialog workspaceId={workspaceId} attachedIds={attachedIds} />
+        {!archived && <AttachMaterialDialog workspaceId={workspaceId} attachedIds={attachedIds} />}
       </div>
 
       <DataSwap
@@ -90,11 +93,15 @@ export function WorkspaceMaterialsPanel({
                 <LibraryIcon />
               </EmptyMedia>
               <EmptyTitle>{t('workspaceMaterials.empty.title')}</EmptyTitle>
-              <EmptyDescription>{t('workspaceMaterials.empty.description')}</EmptyDescription>
+              {!archived && (
+                <EmptyDescription>{t('workspaceMaterials.empty.description')}</EmptyDescription>
+              )}
             </EmptyHeader>
-            <EmptyContent>
-              <AttachMaterialDialog workspaceId={workspaceId} attachedIds={attachedIds} />
-            </EmptyContent>
+            {!archived && (
+              <EmptyContent>
+                <AttachMaterialDialog workspaceId={workspaceId} attachedIds={attachedIds} />
+              </EmptyContent>
+            )}
           </Empty>
         )}
 

@@ -88,6 +88,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
   const { data: workspace } = useSuspenseQuery(workspaceQueryOptions(workspaceId))
+  const archived = workspace.status === 'ARCHIVED'
 
   // Panel state
   const [materialsPage, setMaterialsPage] = useState(0)
@@ -110,10 +111,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
       variants={container}
       initial="hidden"
       animate="visible"
-      className={cn(
-        'flex flex-1 flex-col gap-6 p-4 md:p-6',
-        workspace.status === 'ARCHIVED' && 'opacity-90',
-      )}
+      className={cn('flex flex-1 flex-col gap-6 p-4 md:p-6', archived && 'opacity-90')}
     >
       {/* Back link */}
 
@@ -140,7 +138,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
         </div>
         {/* Actions */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          {workspace.status === 'ACTIVE' && <ScheduleLessonButton workspaceId={workspace.id} />}
+          {!archived && <ScheduleLessonButton workspaceId={workspace.id} />}
           <EditWorkspaceDialog workspace={workspace} />
           <WorkspaceArchiveActions workspace={workspace} />
         </div>
@@ -204,13 +202,14 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
 
           {/* Members tab */}
           <TabPanel value="members">
-            <WorkspaceMembersPanel workspaceId={workspaceId} />
+            <WorkspaceMembersPanel workspaceId={workspaceId} archived={archived} />
           </TabPanel>
 
           {/* Materials tab */}
           <TabPanel value="materials">
             <WorkspaceMaterialsPanel
               workspaceId={workspaceId}
+              archived={archived}
               page={materialsPage}
               onPageChange={setMaterialsPage}
             />
@@ -220,6 +219,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
           <TabPanel value="homework">
             <HomeworksPanel
               workspaceId={workspaceId}
+              archived={archived}
               page={homeworkPage}
               status={homeworkStatus}
               onPageChange={setHomeworkPage}

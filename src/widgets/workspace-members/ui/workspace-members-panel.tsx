@@ -23,7 +23,13 @@ import {
   Skeleton,
 } from '@/shared/ui'
 
-export function WorkspaceMembersPanel({ workspaceId }: { workspaceId: string }) {
+interface WorkspaceMembersPanelProps {
+  workspaceId: string
+  /** An archived workspace takes no new students. */
+  archived: boolean
+}
+
+export function WorkspaceMembersPanel({ workspaceId, archived }: WorkspaceMembersPanelProps) {
   const { t } = useTranslation()
   const reducedMotion = useReducedMotion() ?? false
   const membersQuery = useWorkspaceMembers(workspaceId)
@@ -37,7 +43,7 @@ export function WorkspaceMembersPanel({ workspaceId }: { workspaceId: string }) 
         <p className="text-muted-foreground text-sm">
           {t('workspaceMembers.count', { count: members.length })}
         </p>
-        <AddMemberDialog workspaceId={workspaceId} memberIds={memberIds} />
+        {!archived && <AddMemberDialog workspaceId={workspaceId} memberIds={memberIds} />}
       </div>
 
       <DataSwap
@@ -81,11 +87,15 @@ export function WorkspaceMembersPanel({ workspaceId }: { workspaceId: string }) 
                 <UsersIcon />
               </EmptyMedia>
               <EmptyTitle>{t('workspaceMembers.empty.title')}</EmptyTitle>
-              <EmptyDescription>{t('workspaceMembers.empty.description')}</EmptyDescription>
+              {!archived && (
+                <EmptyDescription>{t('workspaceMembers.empty.description')}</EmptyDescription>
+              )}
             </EmptyHeader>
-            <EmptyContent>
-              <AddMemberDialog workspaceId={workspaceId} memberIds={memberIds} />
-            </EmptyContent>
+            {!archived && (
+              <EmptyContent>
+                <AddMemberDialog workspaceId={workspaceId} memberIds={memberIds} />
+              </EmptyContent>
+            )}
           </Empty>
         )}
 
