@@ -241,10 +241,7 @@ export const uk: typeof en = {
         inWorkspace: 'Додано',
         done: 'Готово',
         success: '{{name}} додано до простору',
-        errors: {
-          duplicate: 'Цей учень уже в просторі.',
-          failed: 'Не вдалося додати учня. Спробуйте ще раз.',
-        },
+        failed: 'Не вдалося додати учня. Спробуйте ще раз.',
       },
       remove: {
         trigger: 'Видалити: {{name}}',
@@ -280,7 +277,6 @@ export const uk: typeof en = {
         attached: 'Прикріплено',
         done: 'Готово',
         success: '«{{title}}» прикріплено',
-        duplicate: 'Цей матеріал уже прикріплений до воркспейсу.',
         failed: 'Не вдалося прикріпити матеріал.',
       },
       detach: {

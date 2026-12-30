@@ -246,10 +246,7 @@ export const pl: typeof en = {
         inWorkspace: 'Dodano',
         done: 'Gotowe',
         success: '{{name}} dodany do przestrzeni',
-        errors: {
-          duplicate: 'Ten uczeń jest już w przestrzeni.',
-          failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
-        },
+        failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
       },
       remove: {
         trigger: 'Usuń: {{name}}',
@@ -285,7 +282,6 @@ export const pl: typeof en = {
         attached: 'Przypięty',
         done: 'Gotowe',
         success: 'Przypięto „{{title}}”',
-        duplicate: 'Ten materiał jest już przypięty do tej przestrzeni.',
         failed: 'Nie udało się przypiąć materiału.',
       },
       detach: {

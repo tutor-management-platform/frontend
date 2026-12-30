@@ -242,10 +242,7 @@ export const en = {
         inWorkspace: 'Added',
         done: 'Done',
         success: '{{name}} added to the workspace',
-        errors: {
-          duplicate: 'This student is already in the workspace.',
-          failed: 'The student could not be added. Try again.',
-        },
+        failed: 'The student could not be added. Try again.',
       },
       remove: {
         trigger: 'Remove {{name}}',
@@ -281,7 +278,6 @@ export const en = {
         attached: 'Attached',
         done: 'Done',
         success: '“{{title}}” attached',
-        duplicate: 'That material is already attached to this workspace.',
         failed: 'Could not attach the material.',
       },
       detach: {
