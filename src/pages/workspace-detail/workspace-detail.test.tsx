@@ -12,9 +12,11 @@ import {
 import { http, HttpResponse } from 'msw'
 import type {
   UpdateWorkspaceRequest,
+  WorkspaceDeletionResponse,
   WorkspaceMaterialResponse,
   WorkspaceResponse,
 } from '@/shared/api'
+import { queryKeys } from '@/shared/api'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
@@ -49,7 +51,12 @@ function renderDetail(
   {
     serverError = false,
     materials = [workspaceMaterialResponse()],
-  }: { serverError?: boolean; materials?: WorkspaceMaterialResponse[] } = {},
+    blockingLessons = 0,
+  }: {
+    serverError?: boolean
+    materials?: WorkspaceMaterialResponse[]
+    blockingLessons?: number
+  } = {},
 ) {
   const state = { workspace: workspaceResponse(overrides) as WorkspaceResponse | null }
   const patches: unknown[] = []
@@ -63,6 +70,19 @@ function renderDetail(
         : new HttpResponse(null, { status: 404 })
     }),
     http.get('*/api/v1/workspaces/:id/upcoming-lessons', () => dataResponse({ count: 2 })),
+    http.get('*/api/v1/workspaces/:id/deletion', () =>
+      dataResponse({
+        blockingLessons,
+        upcomingLessons: 2,
+        homeworks: 0,
+        submissions: 0,
+      } satisfies WorkspaceDeletionResponse),
+    ),
+    http.delete('*/api/v1/workspaces/:id', () => {
+      actions.push('delete')
+      state.workspace = null
+      return new HttpResponse(null, { status: 204 })
+    }),
     http.get('*/api/v1/workspaces/:id/students', () => dataResponse([])),
     http.patch('*/api/v1/workspaces/:id/archive', () => {
       actions.push('archive')
@@ -127,7 +147,7 @@ function renderDetail(
     </QueryClientProvider>,
   )
 
-  return { state, patches, actions }
+  return { state, patches, actions, queryClient, router }
 }
 
 describe('WorkspaceDetailPage', () => {
@@ -178,6 +198,41 @@ describe('WorkspaceDetailPage', () => {
     await waitFor(() => expect(actions).toEqual(['archive']))
     expect(await screen.findByText('Archived')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Activate' })).toBeInTheDocument()
+  })
+
+  it('opens the list after the workspace is deleted, and the old page is not found', async () => {
+    const user = userEvent.setup()
+    const { actions, queryClient, router } = renderDetail()
+    await user.click(await screen.findByRole('button', { name: 'Delete workspace' }))
+    await screen.findByText('2 upcoming lessons')
+
+    await user.click(screen.getByRole('button', { name: 'Delete workspace' }))
+
+    expect(await screen.findByText('list stub')).toBeInTheDocument()
+    expect(actions).toEqual(['delete'])
+    await waitFor(() =>
+      expect(
+        queryClient
+          .getQueryCache()
+          .findAll({ queryKey: queryKeys.workspaces.detail(UUID.workspace) }),
+      ).toEqual([]),
+    )
+    router.history.back()
+    expect(await screen.findByText('Workspace not found')).toBeInTheDocument()
+  })
+
+  it('leads from a workspace that cannot be deleted to its archive', async () => {
+    const user = userEvent.setup()
+    const { actions } = renderDetail(undefined, {}, { blockingLessons: 3 })
+    await user.click(await screen.findByRole('button', { name: 'Delete workspace' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Archive instead' }))
+
+    const archive = await screen.findByRole('alertdialog', { name: 'Archive this workspace?' })
+    expect(await within(archive).findByText(/^2 upcoming lessons/)).toBeInTheDocument()
+    await user.click(within(archive).getByRole('button', { name: 'Archive workspace' }))
+    expect(await screen.findByText('Archived')).toBeInTheDocument()
+    expect(actions).toEqual(['archive'])
   })
 
   it('schedules a lesson in this workspace from the page', async () => {

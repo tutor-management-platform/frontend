@@ -11,6 +11,7 @@ import { workspaceQueryOptions, WorkspaceStatusPill } from '@/entities/workspace
 import { ScheduleLessonButton } from '@/features/lesson-create'
 import { EditWorkspaceDialog } from '@/features/workspace-edit'
 import { WorkspaceArchiveActions } from '@/features/workspace-archive'
+import { DeleteWorkspaceDialog } from '@/features/workspace-delete'
 import { isNotFoundError } from '@/shared/api'
 import { useEntranceVariants } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
@@ -89,6 +90,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
   const { container, item } = useEntranceVariants()
   const { data: workspace } = useSuspenseQuery(workspaceQueryOptions(workspaceId))
   const archived = workspace.status === 'ARCHIVED'
+  const [archiveOpen, setArchiveOpen] = useState(false)
 
   // Panel state
   const [materialsPage, setMaterialsPage] = useState(0)
@@ -124,7 +126,7 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
 
       <motion.div
         variants={item}
-        className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"
       >
         {/* Title */}
         <div className="flex flex-col gap-2">
@@ -140,7 +142,12 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
         <div className="flex shrink-0 flex-wrap items-center gap-2">
           {!archived && <ScheduleLessonButton workspaceId={workspace.id} />}
           <EditWorkspaceDialog workspace={workspace} />
-          <WorkspaceArchiveActions workspace={workspace} />
+          <WorkspaceArchiveActions
+            workspace={workspace}
+            confirmOpen={archiveOpen}
+            onConfirmOpenChange={setArchiveOpen}
+          />
+          <DeleteWorkspaceDialog workspace={workspace} onArchive={() => setArchiveOpen(true)} />
         </div>
       </motion.div>
 

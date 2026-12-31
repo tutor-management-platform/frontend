@@ -194,6 +194,43 @@ export const pl: typeof en = {
         trigger: 'Aktywuj',
         success: 'Przestrzeń aktywowana',
       },
+      delete: {
+        trigger: 'Usuń przestrzeń',
+        title: 'Usunąć tę przestrzeń?',
+        description:
+          '„{{name}}” zostanie usunięta na zawsze. Uczniowie zostaną na twojej liście, a materiały w bibliotece.',
+        lost: 'Razem z nią zostaną usunięte:',
+        upcomingLessons_one: '{{count}} nadchodząca lekcja',
+        upcomingLessons_few: '{{count}} nadchodzące lekcje',
+        upcomingLessons_many: '{{count}} nadchodzących lekcji',
+        upcomingLessons_other: '{{count}} nadchodzącej lekcji',
+        homeworks_one: '{{count}} zadanie domowe',
+        homeworks_few: '{{count}} zadania domowe',
+        homeworks_many: '{{count}} zadań domowych',
+        homeworks_other: '{{count}} zadania domowego',
+        submissions_one: '{{count}} oddana praca',
+        submissions_few: '{{count}} oddane prace',
+        submissions_many: '{{count}} oddanych prac',
+        submissions_other: '{{count}} oddanej pracy',
+        nothingLost: 'Nie ma w niej nadchodzących lekcji ani zadań domowych.',
+        unknown:
+          'Nie udało się sprawdzić, co zostanie usunięte. Zamknij to okno i spróbuj ponownie.',
+        blockedTitle: 'Tej przestrzeni nie można usunąć',
+        blocked_one:
+          '{{count}} lekcja już się zaczęła lub jest płatna, a historia takich lekcji musi zostać.',
+        blocked_few:
+          '{{count}} lekcje już się zaczęły lub są płatne, a historia takich lekcji musi zostać.',
+        blocked_many:
+          '{{count}} lekcji już się zaczęło lub jest płatnych, a historia takich lekcji musi zostać.',
+        blocked_other:
+          '{{count}} lekcji już się zaczęło lub jest płatne, a historia takich lekcji musi zostać.',
+        archiveHint: 'Możesz ją zamiast tego zarchiwizować.',
+        archive: 'Zarchiwizuj',
+        close: 'Zamknij',
+        submit: 'Usuń przestrzeń',
+        success: 'Przestrzeń usunięta',
+        failed: 'Nie udało się usunąć przestrzeni',
+      },
       create: {
         trigger: 'Nowa przestrzeń',
         title: 'Utwórz przestrzeń',

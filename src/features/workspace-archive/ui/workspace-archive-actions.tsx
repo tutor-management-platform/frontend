@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { ArchiveIcon, ArchiveRestoreIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -20,11 +19,21 @@ import {
 import { useActivateWorkspace, useArchiveWorkspace } from '../api/mutations'
 import { useUpcomingLessonsCount } from '../api/queries'
 
+interface WorkspaceArchiveActionsProps {
+  workspace: Workspace
+  confirmOpen: boolean
+  onConfirmOpenChange: (open: boolean) => void
+}
+
 // Archive needs a confirm (it deletes the upcoming lessons for good); activate
-// is harmless and fires straight away.
-export function WorkspaceArchiveActions({ workspace }: { workspace: Workspace }) {
+// is harmless and fires straight away. The page owns the open state, because a
+// workspace that cannot be deleted leads here too.
+export function WorkspaceArchiveActions({
+  workspace,
+  confirmOpen,
+  onConfirmOpenChange,
+}: WorkspaceArchiveActionsProps) {
   const { t } = useTranslation()
-  const [confirmOpen, setConfirmOpen] = useState(false)
   const archive = useArchiveWorkspace(workspace.id)
   const activate = useActivateWorkspace(workspace.id)
   const upcoming = useUpcomingLessonsCount(workspace.id, confirmOpen)
@@ -51,7 +60,7 @@ export function WorkspaceArchiveActions({ workspace }: { workspace: Workspace })
   }
 
   return (
-    <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+    <AlertDialog open={confirmOpen} onOpenChange={onConfirmOpenChange}>
       <AlertDialogTrigger
         render={
           <Button variant="destructive" disabled={archive.isPending}>
@@ -85,7 +94,7 @@ export function WorkspaceArchiveActions({ workspace }: { workspace: Workspace })
           <AlertDialogAction
             disabled={upcoming.isFetching}
             onClick={() => {
-              setConfirmOpen(false)
+              onConfirmOpenChange(false)
               archive.mutate(undefined, {
                 onSuccess: () => toast.success(t('workspaces.archive.success')),
               })
