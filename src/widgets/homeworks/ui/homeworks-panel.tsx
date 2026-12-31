@@ -43,6 +43,8 @@ const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
 interface HomeworksPanelProps {
   /** Scope to one workspace; omitted means every workspace the user can see. */
   workspaceId?: string
+  /** An archived workspace takes no new homework. */
+  archived?: boolean
   page: number
   status?: HomeworkStatus
   onPageChange: (page: number) => void
@@ -66,6 +68,7 @@ function HomeworksSkeleton() {
 
 export function HomeworksPanel({
   workspaceId,
+  archived = false,
   page,
   status,
   onPageChange,
@@ -75,6 +78,7 @@ export function HomeworksPanel({
 
   const { data: session } = useSession()
   const isStudent = session?.role === 'STUDENT'
+  const canCreate = !isStudent && !archived
 
   const homeworksQuery = useHomeworks({ workspaceId, page, status, size: PAGE_SIZE })
   const totalPages = homeworksQuery.data?.totalPages ?? 0
@@ -127,7 +131,7 @@ export function HomeworksPanel({
           </ToggleGroup>
           )}
 
-          {!isStudent && <CreateHomeworkDialog workspaceId={workspaceId} />}
+          {canCreate && <CreateHomeworkDialog workspaceId={workspaceId} />}
         </div>
       </div>
 
@@ -171,13 +175,15 @@ export function HomeworksPanel({
                 <EmptyTitle>
                   {isStudent ? t('homeworks.empty.student.title') : t('homeworks.empty.tutor.title')}
                 </EmptyTitle>
-                <EmptyDescription>
-                  {isStudent
-                    ? t('homeworks.empty.student.description')
-                    : t('homeworks.empty.tutor.description')}
-                </EmptyDescription>
+                {!archived && (
+                  <EmptyDescription>
+                    {isStudent
+                      ? t('homeworks.empty.student.description')
+                      : t('homeworks.empty.tutor.description')}
+                  </EmptyDescription>
+                )}
               </EmptyHeader>
-              {!isStudent && (
+              {canCreate && (
                 <EmptyContent>
                   <CreateHomeworkDialog workspaceId={workspaceId} />
                 </EmptyContent>

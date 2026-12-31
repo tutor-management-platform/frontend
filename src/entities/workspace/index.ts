@@ -8,6 +8,7 @@ export {
   useAllWorkspaces,
   useWorkspace,
   useWorkspaceMembers,
+  useWorkspaceOptions,
   useWorkspaces,
   workspaceMembersQueryOptions,
   workspaceQueryOptions,

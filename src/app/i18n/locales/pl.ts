@@ -175,6 +175,17 @@ export const pl: typeof en = {
         confirmTitle: 'Zarchiwizować tę przestrzeń?',
         confirmDescription:
           '„{{name}}” zniknie z listy aktywnych. W każdej chwili możesz ją znowu aktywować.',
+        upcoming_zero: 'Nie ma nadchodzących lekcji do usunięcia.',
+        upcoming_one:
+          '{{count}} nadchodząca lekcja zostanie usunięta. Aktywacja przestrzeni jej nie przywróci.',
+        upcoming_few:
+          '{{count}} nadchodzące lekcje zostaną usunięte. Aktywacja przestrzeni ich nie przywróci.',
+        upcoming_many:
+          '{{count}} nadchodzących lekcji zostanie usuniętych. Aktywacja przestrzeni ich nie przywróci.',
+        upcoming_other:
+          '{{count}} nadchodzącej lekcji zostanie usunięte. Aktywacja przestrzeni ich nie przywróci.',
+        upcomingUnknown:
+          'Nadchodzące lekcje zostaną usunięte. Aktywacja przestrzeni ich nie przywróci.',
         confirm: 'Archiwizuj przestrzeń',
         cancel: 'Anuluj',
         success: 'Przestrzeń zarchiwizowana',
@@ -235,10 +246,7 @@ export const pl: typeof en = {
         inWorkspace: 'Dodano',
         done: 'Gotowe',
         success: '{{name}} dodany do przestrzeni',
-        errors: {
-          duplicate: 'Ten uczeń jest już w przestrzeni.',
-          failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
-        },
+        failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
       },
       remove: {
         trigger: 'Usuń: {{name}}',
@@ -274,7 +282,6 @@ export const pl: typeof en = {
         attached: 'Przypięty',
         done: 'Gotowe',
         success: 'Przypięto „{{title}}”',
-        duplicate: 'Ten materiał jest już przypięty do tej przestrzeni.',
         failed: 'Nie udało się przypiąć materiału.',
       },
       detach: {

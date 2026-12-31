@@ -8,6 +8,7 @@ export function useArchiveWorkspace(workspaceId: string) {
     mutationFn: () =>
       archiveWorkspace({ path: { workspace_id: workspaceId }, throwOnError: true }),
     onSuccess: async () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all })
       await queryClient.invalidateQueries({ queryKey: queryKeys.workspaces.all })
     },
   })

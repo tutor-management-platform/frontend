@@ -70,6 +70,7 @@ export const queryKeys = {
       ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
     detail: (id: string) => ['lessons', 'detail', id] as const,
     attendance: (id: string) => ['lessons', 'attendance', id] as const,
+    upcomingCount: (workspaceId: string) => ['lessons', 'upcoming-count', workspaceId] as const,
     // Under `lessons` on purpose: a change to any lesson moves the counters and
     // the next lesson of its series, so `lessons.all` has to refresh both.
     series: ['lessons', 'series'] as const,

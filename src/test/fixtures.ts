@@ -105,6 +105,23 @@ export function workspaceSummaryResponse(
   }
 }
 
+/** An active workspace and two archived ones, for the forms that choose a workspace. */
+export function mixedWorkspaces(): WorkspaceSummaryResponse[] {
+  return [
+    workspaceSummaryResponse(),
+    workspaceSummaryResponse({
+      id: UUID.otherWorkspace,
+      name: 'Old physics',
+      status: 'ARCHIVED',
+    }),
+    workspaceSummaryResponse({
+      id: UUID.newWorkspace,
+      name: 'Old chemistry',
+      status: 'ARCHIVED',
+    }),
+  ]
+}
+
 export function studentResponse(overrides: Partial<StudentResponse> = {}): StudentResponse {
   return {
     id: UUID.rosterEntry,

@@ -172,6 +172,17 @@ export const en = {
         confirmTitle: 'Archive this workspace?',
         confirmDescription:
             '“{{name}}” will be hidden from the active list. You can activate it again at any time.',
+        upcoming_zero: 'It has no upcoming lessons to delete.',
+        upcoming_one:
+          '{{count}} upcoming lesson will be deleted. Activating the workspace does not bring it back.',
+        upcoming_few:
+          '{{count}} upcoming lessons will be deleted. Activating the workspace does not bring them back.',
+        upcoming_many:
+          '{{count}} upcoming lessons will be deleted. Activating the workspace does not bring them back.',
+        upcoming_other:
+          '{{count}} upcoming lessons will be deleted. Activating the workspace does not bring them back.',
+        upcomingUnknown:
+          'Its upcoming lessons will be deleted. Activating the workspace does not bring them back.',
         confirm: 'Archive workspace',
         cancel: 'Cancel',
         success: 'Workspace archived',
@@ -231,10 +242,7 @@ export const en = {
         inWorkspace: 'Added',
         done: 'Done',
         success: '{{name}} added to the workspace',
-        errors: {
-          duplicate: 'This student is already in the workspace.',
-          failed: 'The student could not be added. Try again.',
-        },
+        failed: 'The student could not be added. Try again.',
       },
       remove: {
         trigger: 'Remove {{name}}',
@@ -270,7 +278,6 @@ export const en = {
         attached: 'Attached',
         done: 'Done',
         success: '“{{title}}” attached',
-        duplicate: 'That material is already attached to this workspace.',
         failed: 'Could not attach the material.',
       },
       detach: {

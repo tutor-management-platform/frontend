@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
 
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
@@ -16,6 +17,8 @@ import {
 import type { WorkspaceMaterialResponse } from '@/shared/api'
 import { WorkspaceMaterialsPanel } from './workspace-materials-panel'
 import { queryWrapper } from '@/test/query-client'
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
   const state = { attached: [...attached] }
@@ -52,9 +55,17 @@ function renderPanel(attached: WorkspaceMaterialResponse[] = []) {
 
   const Wrapper = queryWrapper(queryClient)
 
-  render(<WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />, {
-    wrapper: Wrapper,
-  })
+  render(
+    <WorkspaceMaterialsPanel
+      workspaceId={UUID.workspace}
+      archived={false}
+      page={0}
+      onPageChange={vi.fn()}
+    />,
+    {
+      wrapper: Wrapper,
+    },
+  )
 
   return { attachedBodies, detached }
 }
@@ -105,6 +116,26 @@ describe('WorkspaceMaterialsPanel', () => {
     expect(attached).toBeDisabled()
     expect(within(dialog).queryByRole('button', { name: 'Attach' })).not.toBeInTheDocument()
     expect(attachedBodies).toHaveLength(0)
+  })
+
+  it('says only that the material was not attached when the request is refused', async () => {
+    const user = userEvent.setup()
+    renderPanel()
+    server.use(
+      http.post(
+        '*/api/v1/workspaces/:workspaceId/materials',
+        () => new HttpResponse(null, { status: 409 }),
+      ),
+    )
+    await screen.findByText('No materials in this workspace')
+
+    await user.click(screen.getAllByRole('button', { name: 'Attach material' })[0])
+    const dialog = await screen.findByRole('dialog')
+    await user.click(await within(dialog).findByRole('button', { name: 'Attach' }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith('Could not attach the material.'),
+    )
   })
 
   it('detaches a material and leaves the list empty', async () => {
@@ -178,7 +209,12 @@ describe('WorkspaceMaterialsPanel', () => {
     })
 
     render(
-      <WorkspaceMaterialsPanel workspaceId={UUID.workspace} page={0} onPageChange={vi.fn()} />,
+      <WorkspaceMaterialsPanel
+        workspaceId={UUID.workspace}
+        archived={false}
+        page={0}
+        onPageChange={vi.fn()}
+      />,
       {
         wrapper: ({ children }: { children: ReactNode }) => (
           <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

@@ -30,7 +30,6 @@ import {
   Spinner,
 } from '@/shared/ui'
 import { useAddRosterStudent } from '../api/mutations'
-import { failureOf } from '../model/errors'
 
 interface AddMemberDialogProps {
   workspaceId: string
@@ -55,7 +54,7 @@ export function AddMemberDialog({ workspaceId, memberIds }: AddMemberDialogProps
   const addFromRoster = (student: RosterStudent) =>
     addRosterStudent.mutate(student.id, {
       onSuccess: added,
-      onError: (error) => toast.error(t(`workspaceMembers.add.errors.${failureOf(error)}`)),
+      onError: () => toast.error(t('workspaceMembers.add.failed')),
     })
 
   const query = search.trim().toLowerCase()

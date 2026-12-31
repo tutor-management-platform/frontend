@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import {
   lessonResponse,
   lessonSeriesResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   userResponse,
   workspaceResponse,
@@ -76,6 +77,17 @@ describe('CreateLessonDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create lesson' }))
 
     await waitFor(() => expect(body?.workspaceId).toBe(UUID.workspace))
+  })
+
+  it('offers only active workspaces', async () => {
+    server.use(http.get('/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    renderDialog()
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Workspace' }))
+
+    const list = await screen.findByRole('listbox')
+    expect(await within(list).findByRole('option', { name: 'Math tutoring' })).toBeInTheDocument()
+    expect(within(list).queryByRole('option', { name: /^Old/ })).not.toBeInTheDocument()
   })
 
   it('submits 19:00 Warsaw as 17:00Z for an hour, without a price, and closes', async () => {

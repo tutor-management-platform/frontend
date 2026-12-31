@@ -11,6 +11,7 @@ import { dataResponse, datesTaken } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
   lessonSeriesResponse,
+  mixedWorkspaces,
   pageResponse,
   userResponse,
   UUID,
@@ -102,6 +103,22 @@ beforeEach(() => {
 })
 
 describe('EditLessonSeriesDialog', () => {
+  it('keeps the archived workspace of the series and offers no other archived one', async () => {
+    server.use(http.get('*/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    const { user } = await openDialog({ workspaceId: UUID.otherWorkspace })
+
+    const field = screen.getByRole('combobox', { name: 'Workspace' })
+    await waitFor(() => expect(field).toHaveTextContent('Old physics'))
+    await user.click(field)
+
+    const list = await screen.findByRole('listbox')
+    expect(
+      within(list)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['No workspace', 'Math tutoring', 'Old physics'])
+  })
+
   it('opens with the values of the series and says which lessons a change is for', async () => {
     await openDialog({ workspaceId: UUID.workspace, durationMinutes: 75, intervalWeeks: 2 })
 

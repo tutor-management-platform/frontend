@@ -35,7 +35,7 @@ import {
   useMeetingLink,
 } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
-import { CURRENCIES, useAllWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useWorkspaceOptions } from '@/entities/workspace'
 import { useMeetingPlatforms } from '@/entities/integration'
 import type { MeetingPlatform, UpdateLessonRequest } from '@/shared/api'
 import { useUpdateLesson } from '../api/mutations'
@@ -85,8 +85,8 @@ function EditLessonForm({
 }: EditLessonDialogProps & { onDone: () => void }) {
   const { t } = useTranslation()
   const updateLesson = useUpdateLesson(lesson.id)
-  const { data: workspaces } = useAllWorkspaces()
   const [initial] = useState(() => lessonFormValues(lesson, timezone))
+  const workspaces = useWorkspaceOptions(initial.workspaceId)
   // What the lesson holds right now; a generated link is saved before Save.
   const [saved, setSaved] = useState(initial)
   // Changes of a series lesson, held until the tutor says which lessons they are for.
@@ -241,8 +241,7 @@ function EditLessonForm({
                       {(value: unknown) =>
                         value === NO_WORKSPACE
                           ? t('schedule.create.fields.noWorkspace')
-                          : ((workspaces ?? []).find((workspace) => workspace.id === value)?.name ??
-                            '')
+                          : (workspaces.find((workspace) => workspace.id === value)?.name ?? '')
                       }
                     </SelectValue>
                   </SelectTrigger>
@@ -250,7 +249,7 @@ function EditLessonForm({
                     <SelectItem value={NO_WORKSPACE}>
                       {t('schedule.create.fields.noWorkspace')}
                     </SelectItem>
-                    {(workspaces ?? []).map((workspace) => (
+                    {workspaces.map((workspace) => (
                       <SelectItem key={workspace.id} value={workspace.id}>
                         {workspace.name}
                       </SelectItem>

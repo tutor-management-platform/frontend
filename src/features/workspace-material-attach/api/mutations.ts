@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
 
-import { attachMaterial, isConflictError, queryKeys, skipErrorToast } from '@/shared/api'
+import { attachMaterial, queryKeys, skipErrorToast } from '@/shared/api'
 import { toAttachedMaterial } from '@/entities/material'
 
 export function useAttachMaterial(workspaceId: string) {
@@ -28,14 +28,8 @@ export function useAttachMaterial(workspaceId: string) {
         queryKey: queryKeys.workspaceMaterials.byWorkspace(workspaceId),
       })
     },
-    onError: (error) => {
-      toast.error(
-        t(
-          isConflictError(error)
-            ? 'workspaceMaterials.attach.duplicate'
-            : 'workspaceMaterials.attach.failed',
-        ),
-      )
+    onError: () => {
+      toast.error(t('workspaceMaterials.attach.failed'))
     },
   })
 }

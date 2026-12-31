@@ -32,7 +32,7 @@ import { wallClockToInstant } from '@/shared/lib'
 import { DurationInput, MeetingLinkField, useLesson, useMeetingLink } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { ScheduleConflicts } from '@/entities/lesson-series'
-import { CURRENCIES, useAllWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useWorkspaceOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
 import {
@@ -353,7 +353,7 @@ function QuickLessonForm({
 }) {
   const { t, i18n } = useTranslation()
   const locale = useUserLocale()
-  const { data: workspaces } = useAllWorkspaces()
+  const workspaces = useWorkspaceOptions(initial.workspaceId)
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [more, setMore] = useState(() => Boolean(initial.price || initial.description))
@@ -399,8 +399,7 @@ function QuickLessonForm({
     })
   }, [values.date, values.time, values.durationMinutes, values.title, onDraftChange])
 
-  const workspaceName = (id: string) =>
-    (workspaces ?? []).find((workspace) => workspace.id === id)?.name
+  const workspaceName = (id: string) => workspaces.find((workspace) => workspace.id === id)?.name
 
   return (
     <form
@@ -524,7 +523,7 @@ function QuickLessonForm({
                   <DropdownMenuRadioItem value={NO_WORKSPACE} closeOnClick>
                     {t('schedule.create.fields.noWorkspace')}
                   </DropdownMenuRadioItem>
-                  {(workspaces ?? []).map((workspace) => (
+                  {workspaces.map((workspace) => (
                     <DropdownMenuRadioItem key={workspace.id} value={workspace.id} closeOnClick>
                       {workspace.name}
                     </DropdownMenuRadioItem>
