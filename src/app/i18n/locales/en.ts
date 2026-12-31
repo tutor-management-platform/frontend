@@ -191,6 +191,42 @@ export const en = {
         trigger: 'Activate',
         success: 'Workspace activated',
       },
+      delete: {
+        trigger: 'Delete workspace',
+        title: 'Delete this workspace?',
+        description:
+          '“{{name}}” will be deleted for good. Its students stay on your list, and its materials stay in the library.',
+        lost: 'It will be deleted together with:',
+        upcomingLessons_one: '{{count}} upcoming lesson',
+        upcomingLessons_few: '{{count}} upcoming lessons',
+        upcomingLessons_many: '{{count}} upcoming lessons',
+        upcomingLessons_other: '{{count}} upcoming lessons',
+        homeworks_one: '{{count}} homework assignment',
+        homeworks_few: '{{count}} homework assignments',
+        homeworks_many: '{{count}} homework assignments',
+        homeworks_other: '{{count}} homework assignments',
+        submissions_one: '{{count}} submission of a student',
+        submissions_few: '{{count}} submissions of students',
+        submissions_many: '{{count}} submissions of students',
+        submissions_other: '{{count}} submissions of students',
+        nothingLost: 'It has no upcoming lessons and no homework.',
+        unknown: 'Could not check what will be deleted. Close this window and try again.',
+        blockedTitle: 'This workspace cannot be deleted',
+        blocked_one:
+          '{{count}} lesson has already started or is charged, and the history of such lessons has to stay.',
+        blocked_few:
+          '{{count}} lessons have already started or are charged, and the history of such lessons has to stay.',
+        blocked_many:
+          '{{count}} lessons have already started or are charged, and the history of such lessons has to stay.',
+        blocked_other:
+          '{{count}} lessons have already started or are charged, and the history of such lessons has to stay.',
+        archiveHint: 'You can archive the workspace instead.',
+        archive: 'Archive instead',
+        close: 'Close',
+        submit: 'Delete workspace',
+        success: 'Workspace deleted',
+        failed: 'Could not delete the workspace',
+      },
       create: {
         trigger: 'New workspace',
         title: 'Create workspace',

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
@@ -10,6 +11,17 @@ import { queryWrapper, testQueryClient } from '@/test/query-client'
 import { WorkspaceArchiveActions } from './workspace-archive-actions'
 
 type Answer = () => Response | Promise<Response>
+
+function Actions() {
+  const [open, setOpen] = useState(false)
+  return (
+    <WorkspaceArchiveActions
+      workspace={toWorkspace(workspaceResponse())}
+      confirmOpen={open}
+      onConfirmOpenChange={setOpen}
+    />
+  )
+}
 
 /** Answers the count requests in turn; the last answer repeats. */
 function renderActions(...answers: Answer[]) {
@@ -26,9 +38,7 @@ function renderActions(...answers: Answer[]) {
   )
   const queryClient = testQueryClient()
   queryClient.setQueryData(queryKeys.lessons.series, [])
-  render(<WorkspaceArchiveActions workspace={toWorkspace(workspaceResponse())} />, {
-    wrapper: queryWrapper(queryClient),
-  })
+  render(<Actions />, { wrapper: queryWrapper(queryClient) })
   return { archived, queryClient }
 }
 

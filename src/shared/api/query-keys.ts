@@ -14,6 +14,7 @@ export const queryKeys = {
     allPages: (status?: string) => ['workspaces', 'all-pages', { status: status ?? null }] as const,
     detail: (id: string) => ['workspaces', id] as const,
     members: (id: string) => ['workspaces', id, 'members'] as const,
+    deletion: (id: string) => ['workspaces', id, 'deletion'] as const,
   },
   students: {
     all: ['students'] as const,
