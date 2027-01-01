@@ -12,7 +12,7 @@ import {
 import { http } from 'msw'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { userResponse } from '@/test/fixtures'
+import { dashboardResponse, userResponse } from '@/test/fixtures'
 import { OverviewPage } from '@/pages/overview'
 import { StudentsPage } from '@/pages/students'
 import { WorkspacesPage } from '@/pages/workspaces'
@@ -24,6 +24,7 @@ const me = userResponse()
 function renderWorkspace(initialPath = '/') {
   server.use(
     http.get('*/api/v1/users/me', () => dataResponse(me)),
+    http.get('*/api/v1/dashboard', () => dataResponse(dashboardResponse())),
     http.get('*/api/v1/workspaces', () =>
       dataResponse({ content: [], page: 0, size: 20, totalElements: 0, totalPages: 0 }),
     ),

@@ -106,14 +106,75 @@ export const en = {
         resize: 'Resize sidebar',
         soon: 'Soon',
       },
-      welcome: {
-        title: 'Welcome to Lumen',
-        description:
-            'Your workspace is ready. Pick a section in the sidebar — lessons, students and payments will live here soon.',
-        coming: 'Coming soon',
-      },
       stub: {
         description: 'This section is under construction — it will arrive in an upcoming update.',
+      },
+    },
+    overview: {
+      free: 'No lessons today',
+      today_one: '{{count}} lesson today',
+      today_few: '{{count}} lessons today',
+      today_many: '{{count}} lessons today',
+      today_other: '{{count}} lessons today',
+      todayUntil_one: '{{count}} lesson today, until {{end}}',
+      todayUntil_few: '{{count}} lessons today, until {{end}}',
+      todayUntil_many: '{{count}} lessons today, until {{end}}',
+      todayUntil_other: '{{count}} lessons today, until {{end}}',
+      duration: {
+        minutes: '{{minutes}} min',
+        hours: '{{hours}} h',
+        both: '{{hours}} h {{minutes}} min',
+      },
+      lesson: {
+        now: 'Now',
+        next: 'Next',
+        left: '{{duration}} left',
+        in: 'in {{duration}}',
+        join: 'Join the call',
+      },
+      nothingAhead: {
+        title: 'No lessons in the next two weeks',
+        description: 'Lessons you add show up here hour by hour.',
+      },
+      week: {
+        title: 'This week',
+        empty: 'No lessons this week',
+        free: 'Free',
+        lessons_one: '{{count}} lesson, {{duration}}',
+        lessons_few: '{{count}} lessons, {{duration}}',
+        lessons_many: '{{count}} lessons, {{duration}}',
+        lessons_other: '{{count}} lessons, {{duration}}',
+      },
+      money: {
+        received: '{{received}} of {{earned}}',
+      },
+      homework: {
+        title: 'To review',
+        showAll: 'Show all',
+        showLess: 'Show less',
+        empty: {
+          title: 'Nothing to review',
+          description: 'Homework your students hand in is listed here by deadline.',
+        },
+      },
+      start: {
+        title: 'Welcome to Lumen',
+        description: 'Three steps and your first lesson is on the calendar.',
+        done: 'Done',
+        workspace: {
+          title: 'Create a workspace',
+          description:
+            'It keeps one subject or group together: its students, price, materials and homework.',
+        },
+        student: {
+          title: 'Invite a student',
+          description: 'They get an email and join your list as soon as they accept.',
+        },
+        lesson: {
+          title: 'Add a lesson',
+          description:
+            'Pick a day and time, and add a Google Meet or Zoom link if you teach online.',
+        },
       },
     },
     workspaces: {

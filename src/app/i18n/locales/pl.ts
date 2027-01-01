@@ -108,14 +108,76 @@ export const pl: typeof en = {
         resize: 'Zmień szerokość panelu bocznego',
         soon: 'Wkrótce',
       },
-      welcome: {
-        title: 'Witaj w Lumen',
-        description:
-          'Twoja przestrzeń jest gotowa. Wybierz sekcję w panelu bocznym — wkrótce pojawią się tu lekcje, uczniowie i płatności.',
-        coming: 'Wkrótce',
-      },
       stub: {
         description: 'Ta sekcja jest w przygotowaniu — pojawi się w jednej z kolejnych aktualizacji.',
+      },
+    },
+    overview: {
+      free: 'Dzisiaj bez lekcji',
+      today_one: '{{count}} lekcja dzisiaj',
+      today_few: '{{count}} lekcje dzisiaj',
+      today_many: '{{count}} lekcji dzisiaj',
+      today_other: '{{count}} lekcji dzisiaj',
+      todayUntil_one: '{{count}} lekcja dzisiaj, do {{end}}',
+      todayUntil_few: '{{count}} lekcje dzisiaj, do {{end}}',
+      todayUntil_many: '{{count}} lekcji dzisiaj, do {{end}}',
+      todayUntil_other: '{{count}} lekcji dzisiaj, do {{end}}',
+      duration: {
+        minutes: '{{minutes}} min',
+        hours: '{{hours}} godz.',
+        both: '{{hours}} godz. {{minutes}} min',
+      },
+      lesson: {
+        now: 'Teraz',
+        next: 'Następna',
+        left: 'jeszcze {{duration}}',
+        in: 'za {{duration}}',
+        join: 'Dołącz do rozmowy',
+      },
+      nothingAhead: {
+        title: 'Brak lekcji w najbliższych dwóch tygodniach',
+        description: 'Dodane lekcje pojawią się tu godzina po godzinie.',
+      },
+      week: {
+        title: 'Ten tydzień',
+        empty: 'Brak lekcji w tym tygodniu',
+        free: 'Wolne',
+        lessons_one: '{{count}} lekcja, {{duration}}',
+        lessons_few: '{{count}} lekcje, {{duration}}',
+        lessons_many: '{{count}} lekcji, {{duration}}',
+        lessons_other: '{{count}} lekcji, {{duration}}',
+      },
+      money: {
+        received: '{{received}} z {{earned}}',
+      },
+      homework: {
+        title: 'Do sprawdzenia',
+        showAll: 'Pokaż wszystkie',
+        showLess: 'Pokaż mniej',
+        empty: {
+          title: 'Nic do sprawdzenia',
+          description: 'Prace oddane przez uczniów pojawią się tu według terminu.',
+        },
+      },
+      start: {
+        title: 'Witaj w Lumen',
+        description: 'Trzy kroki i pierwsza lekcja jest w kalendarzu.',
+        done: 'Gotowe',
+        workspace: {
+          title: 'Utwórz przestrzeń',
+          description:
+            'Trzyma razem jeden przedmiot lub grupę: uczniów, cenę, materiały i zadania domowe.',
+        },
+        student: {
+          title: 'Zaproś ucznia',
+          description:
+            'Uczeń dostanie e-mail i pojawi się na liście, gdy tylko przyjmie zaproszenie.',
+        },
+        lesson: {
+          title: 'Dodaj lekcję',
+          description:
+            'Wybierz dzień i godzinę, a jeśli uczysz online, dodaj link do Google Meet lub Zoom.',
+        },
       },
     },
     workspaces: {

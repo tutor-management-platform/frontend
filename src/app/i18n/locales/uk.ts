@@ -108,14 +108,75 @@ export const uk: typeof en = {
         resize: 'Змінити ширину бічної панелі',
         soon: 'Скоро',
       },
-      welcome: {
-        title: 'Вітаємо в Lumen',
-        description:
-          'Ваш робочий простір готовий. Оберіть розділ у бічній панелі — незабаром тут з’являться уроки, учні та оплати.',
-        coming: 'Незабаром',
-      },
       stub: {
         description: 'Розділ у розробці — з’явиться в одному з наступних оновлень.',
+      },
+    },
+    overview: {
+      free: 'Сьогодні уроків немає',
+      today_one: '{{count}} урок сьогодні',
+      today_few: '{{count}} уроки сьогодні',
+      today_many: '{{count}} уроків сьогодні',
+      today_other: '{{count}} уроку сьогодні',
+      todayUntil_one: '{{count}} урок сьогодні, до {{end}}',
+      todayUntil_few: '{{count}} уроки сьогодні, до {{end}}',
+      todayUntil_many: '{{count}} уроків сьогодні, до {{end}}',
+      todayUntil_other: '{{count}} уроку сьогодні, до {{end}}',
+      duration: {
+        minutes: '{{minutes}} хв',
+        hours: '{{hours}} год',
+        both: '{{hours}} год {{minutes}} хв',
+      },
+      lesson: {
+        now: 'Зараз',
+        next: 'Далі',
+        left: 'ще {{duration}}',
+        in: 'через {{duration}}',
+        join: 'До дзвінка',
+      },
+      nothingAhead: {
+        title: 'Найближчі два тижні без уроків',
+        description: 'Додані уроки з’являться тут по годинах.',
+      },
+      week: {
+        title: 'Цей тиждень',
+        empty: 'Цього тижня уроків немає',
+        free: 'Вільно',
+        lessons_one: '{{count}} урок, {{duration}}',
+        lessons_few: '{{count}} уроки, {{duration}}',
+        lessons_many: '{{count}} уроків, {{duration}}',
+        lessons_other: '{{count}} уроку, {{duration}}',
+      },
+      money: {
+        received: '{{received}} з {{earned}}',
+      },
+      homework: {
+        title: 'На перевірку',
+        showAll: 'Показати всі',
+        showLess: 'Показати менше',
+        empty: {
+          title: 'Перевіряти нічого',
+          description: 'Здані учнями домашні з’являться тут за дедлайном.',
+        },
+      },
+      start: {
+        title: 'Вітаємо в Lumen',
+        description: 'Три кроки, і перший урок уже в розкладі.',
+        done: 'Готово',
+        workspace: {
+          title: 'Створіть простір',
+          description:
+            'Він тримає разом один предмет або групу: учнів, ціну, матеріали й домашні завдання.',
+        },
+        student: {
+          title: 'Запросіть учня',
+          description: 'Учень отримає лист і з’явиться у списку, щойно прийме запрошення.',
+        },
+        lesson: {
+          title: 'Додайте урок',
+          description:
+            'Оберіть день і час та додайте посилання на Google Meet або Zoom, якщо урок онлайн.',
+        },
       },
     },
     workspaces: {

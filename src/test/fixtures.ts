@@ -1,5 +1,8 @@
 import type {
   BalanceResponse,
+  DashboardHomeworkResponse,
+  DashboardLessonResponse,
+  DashboardResponse,
   HomeworkAttachmentResponse,
   HomeworkResponse,
   HomeworkSubmissionResponse,
@@ -308,6 +311,42 @@ export function submissionResponse(
   }
 }
 
+export function dashboardLessonResponse(
+  overrides: Partial<DashboardLessonResponse> = {},
+): DashboardLessonResponse {
+  return {
+    id: UUID.lesson,
+    title: 'Algebra',
+    description: null,
+    workspaceId: UUID.workspace,
+    workspaceName: 'Math tutoring',
+    scheduledStart: '2026-09-01T17:00:00Z',
+    durationMinutes: 60,
+    status: 'SCHEDULED',
+    meetingUrl: null,
+    ...overrides,
+  }
+}
+
+export function dashboardHomeworkResponse(
+  overrides: Partial<DashboardHomeworkResponse> = {},
+): DashboardHomeworkResponse {
+  return {
+    id: UUID.homework,
+    title: 'Grammar exercises',
+    workspaceId: UUID.workspace,
+    workspaceName: 'Math tutoring',
+    dueDate: null,
+    students: [{ fullName: 'Ivan Student', photoUrl: null }],
+    toReview: 1,
+    ...overrides,
+  }
+}
+
+export function dashboardResponse(overrides: Partial<DashboardResponse> = {}): DashboardResponse {
+  return { lessons: [], homeworks: [], debts: [], month: [], ...overrides }
+}
+
 export function pageResponse<T>(content: T[]) {
   return {
     content,
@@ -476,7 +515,9 @@ export function balanceResponse(overrides: Partial<BalanceResponse> = {}): Balan
   }
 }
 
-export function monthlyFigureResponse(overrides: Partial<MonthlyFigureResponse> = {}): MonthlyFigureResponse {
+export function monthlyFigureResponse(
+  overrides: Partial<MonthlyFigureResponse> = {},
+): MonthlyFigureResponse {
   return {
     month: '2026-11-01',
     currency: 'PLN',
@@ -486,7 +527,9 @@ export function monthlyFigureResponse(overrides: Partial<MonthlyFigureResponse> 
   }
 }
 
-export function invitationResponse(overrides: Partial<InvitationResponse> = {}): InvitationResponse {
+export function invitationResponse(
+  overrides: Partial<InvitationResponse> = {},
+): InvitationResponse {
   return {
     id: UUID.invitation,
     email: 'john@example.com',

@@ -15,11 +15,12 @@ vi.mock('sonner', () => ({
 
 const rangeKey = queryKeys.lessons.range('2026-08-31T22:00:00Z', '2026-09-07T22:00:00Z')
 const financeKeys = [queryKeys.finance.balances, queryKeys.finance.monthly]
+const dependentKeys = [...financeKeys, queryKeys.dashboard]
 
 function renderCreateLesson() {
   const queryClient = testQueryClient()
   queryClient.setQueryData(rangeKey, [])
-  for (const key of financeKeys) queryClient.setQueryData(key, [])
+  for (const key of dependentKeys) queryClient.setQueryData(key, [])
 
   const Wrapper = queryWrapper(queryClient)
 
@@ -27,7 +28,7 @@ function renderCreateLesson() {
 }
 
 describe('useCreateLesson', () => {
-  it('refreshes the calendar and finances: a past lesson is already earned', async () => {
+  it('refreshes the calendar, finances and the dashboard: a past lesson is already earned', async () => {
     server.use(http.post('*/api/v1/lessons', () => dataResponse(lessonResponse(), { status: 201 })))
     const { result, queryClient } = renderCreateLesson()
 
@@ -37,10 +38,9 @@ describe('useCreateLesson', () => {
     })
 
     expect(queryClient.getQueryState(rangeKey)?.isInvalidated).toBe(true)
-    expect(financeKeys.map((key) => queryClient.getQueryState(key)?.isInvalidated)).toEqual([
-      true,
-      true,
-    ])
+    for (const key of dependentKeys) {
+      expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true)
+    }
   })
 })
 
@@ -63,7 +63,7 @@ describe('useCreateLessonSeries', () => {
       rangeKey,
       queryKeys.lessons.series,
       queryKeys.lessons.seriesDetail(UUID.otherSeries),
-      ...financeKeys,
+      ...dependentKeys,
     ]
     for (const key of keys) queryClient.setQueryData(key, [])
     const wrapper = queryWrapper(queryClient)
@@ -87,12 +87,14 @@ describe('useCreateLessonSeries', () => {
 
     await result.current.mutateAsync(request)
 
-    expect(invalidated()).toEqual([true, true, true, true, true])
+    expect(new Set(invalidated())).toEqual(new Set([true]))
   })
 
   it('leaves taken dates to the form and toasts any other error', async () => {
     server.use(
-      http.post('*/api/v1/lessons/series', () => datesTaken('2026-09-08T16:00:00Z'), { once: true }),
+      http.post('*/api/v1/lessons/series', () => datesTaken('2026-09-08T16:00:00Z'), {
+        once: true,
+      }),
       http.post('*/api/v1/lessons/series', () =>
         HttpResponse.json(
           { status: 400, message: 'No such weekday', timestamp: '2026-09-01T10:00:00Z' },
@@ -107,6 +109,6 @@ describe('useCreateLessonSeries', () => {
     await expect(result.current.mutateAsync(request)).rejects.toThrow()
 
     expect(toast.error).toHaveBeenCalledExactlyOnceWith('No such weekday')
-    expect(invalidated()).toEqual([false, false, false, false, false])
+    expect(new Set(invalidated())).toEqual(new Set([false]))
   })
 })

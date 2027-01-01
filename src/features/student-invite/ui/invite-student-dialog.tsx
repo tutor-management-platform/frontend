@@ -25,7 +25,7 @@ import {
 } from '@/shared/ui'
 import { useInviteStudent } from '../api/mutations'
 
-export function InviteStudentDialog() {
+export function InviteStudentDialog({ variant }: { variant?: 'default' | 'outline' }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [conflict, setConflict] = useState<string>()
@@ -70,7 +70,7 @@ export function InviteStudentDialog() {
     >
       <DialogTrigger
         render={
-          <Button>
+          <Button variant={variant}>
             <MailPlusIcon data-icon="inline-start" />
             {t('students.invite.trigger')}
           </Button>
