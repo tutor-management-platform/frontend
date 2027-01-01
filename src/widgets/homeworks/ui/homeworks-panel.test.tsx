@@ -1,6 +1,4 @@
-import { useState } from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen, within } from '@testing-library/react'
 import { QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -10,170 +8,98 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router'
-import { http, HttpResponse } from 'msw'
-import type {
-  HomeworkResponse,
-  HomeworkSubmissionResponse,
-  UpdateHomeworkRequest,
-} from '@/shared/api'
-import type { HomeworkStatus } from '@/entities/homework'
+import { http } from 'msw'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
-  homeworkResponse,
+  UUID,
+  homeworkSummaryResponse,
   pageResponse,
   userResponse,
   workspaceSummaryResponse,
 } from '@/test/fixtures'
-import { HomeworksPanel } from './homeworks-panel'
 import { testQueryClient } from '@/test/query-client'
+import { HomeworksPanel } from './homeworks-panel'
 
 const TITLE = 'Grammar exercises'
 
-function renderPanel({ role = 'TUTOR' }: { role?: 'TUTOR' | 'STUDENT' } = {}) {
-  const state = {
-    homeworks: [homeworkResponse()] as HomeworkResponse[],
-    patches: [] as unknown[],
-    submission: null as HomeworkSubmissionResponse | null,
-  }
-
+function renderPanel({
+  role = 'TUTOR',
+  workspaceId,
+}: { role?: 'TUTOR' | 'STUDENT'; workspaceId?: string } = {}) {
+  const requested: string[] = []
   server.use(
     http.get('*/api/v1/users/me', () => dataResponse(userResponse({ role }))),
-    http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([workspaceSummaryResponse()]))),
-    http.get('*/api/v1/homeworks', () => dataResponse(pageResponse(state.homeworks))),
-    http.get('*/api/v1/homeworks/:id/attachments', () => dataResponse([])),
-    http.get('*/api/v1/homeworks/:id/submission', () => dataResponse(state.submission)),
-    http.patch('*/api/v1/homeworks/:id', async ({ request, params }) => {
-      const body = (await request.json()) as UpdateHomeworkRequest
-      state.patches.push(body)
-      state.homeworks = state.homeworks.map((homework) =>
-        homework.id === params.id ? ({ ...homework, ...body } as HomeworkResponse) : homework,
-      )
-      return new HttpResponse(null, { status: 204 })
+    http.get('*/api/v1/workspaces', ({ request }) => {
+      // The assign dialog asks for the active workspaces on its own.
+      if (!new URL(request.url).searchParams.has('status')) requested.push(request.url)
+      return dataResponse(pageResponse([workspaceSummaryResponse()]))
     }),
-    http.delete('*/api/v1/homeworks/:id', ({ params }) => {
-      state.homeworks = state.homeworks.filter((homework) => homework.id !== params.id)
-      return new HttpResponse(null, { status: 204 })
-    }),
+    http.get('*/api/v1/homeworks', () => dataResponse(pageResponse([homeworkSummaryResponse()]))),
+    http.get('*/api/v1/homeworks/:id/submission', () => dataResponse(null)),
   )
 
   const rootRoute = createRootRoute({ component: Outlet })
   const homeworksRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/homeworks',
-    component: function Homeworks() {
-      const [page, setPage] = useState(0)
-      const [status, setStatus] = useState<HomeworkStatus>()
-      return (
-        <HomeworksPanel
-          page={page}
-          status={status}
-          onPageChange={setPage}
-          onStatusChange={setStatus}
-        />
-      )
-    },
+    component: () => (
+      <HomeworksPanel
+        workspaceId={workspaceId}
+        page={0}
+        onPageChange={() => {}}
+        onStatusChange={() => {}}
+      />
+    ),
   })
   const router = createRouter({
     routeTree: rootRoute.addChildren([homeworksRoute]),
     history: createMemoryHistory({ initialEntries: ['/homeworks'] }),
   })
-  const queryClient = testQueryClient()
 
   render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={testQueryClient()}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-
-  return { state, router }
+  return { requested }
 }
 
 // jsdom applies no media queries, so the card list and the table both render:
 // the card comes first in the DOM, the table row second.
-async function openers() {
-  const [card, row] = await screen.findAllByRole('button', { name: TITLE })
-  return { card, row }
+async function rows() {
+  const [card, row] = await screen.findAllByRole('link', { name: TITLE })
+  return { card: card.closest('[data-slot="card"]') as HTMLElement, row: row.closest('tr')! }
 }
 
-describe('HomeworksPanel full-screen view', () => {
-  it('opens a homework from its row, loading workspaces only then, and Back returns to the list', async () => {
-    const user = userEvent.setup()
-    const requested: string[] = []
-    server.events.on('request:start', ({ request }) => {
-      const url = new URL(request.url)
-      if (url.pathname === '/api/v1/workspaces' && !url.searchParams.has('status')) {
-        requested.push(request.url)
-      }
-    })
-    renderPanel()
+describe('HomeworksPanel', () => {
+  it.each(['TUTOR', 'STUDENT'] as const)(
+    'names the workspace under the title of a row and a card for a %s, in one request',
+    async (role) => {
+      const { requested } = renderPanel({ role })
 
-    const { row } = await openers()
+      const { card, row } = await rows()
+      expect(await within(row).findByText('Math tutoring')).toBeInTheDocument()
+      expect(within(card).getByText('Math tutoring')).toBeInTheDocument()
+      expect(within(card).queryByText(/Exercises 1-5/)).not.toBeInTheDocument()
+      expect(requested).toHaveLength(1)
+    },
+  )
+
+  it('leaves out the workspace on the page of the workspace', async () => {
+    const { requested } = renderPanel({ workspaceId: UUID.workspace })
+
+    const { card, row } = await rows()
+    expect(within(row).queryByText('Math tutoring')).not.toBeInTheDocument()
+    expect(within(card).queryByText('Math tutoring')).not.toBeInTheDocument()
     expect(requested).toHaveLength(0)
-    await user.click(row)
-
-    const view = await screen.findByRole('dialog', { name: TITLE })
-    expect(await within(view).findByText('Math tutoring')).toBeInTheDocument()
-    expect(requested).toHaveLength(1)
-    expect(within(view).getByText(/Exercises 1-5 on page 42\./)).toBeInTheDocument()
-    expect(within(view).getByText(/Write the answers in the notebook\./)).toBeInTheDocument()
-    expect(within(view).getByText('To do')).toBeInTheDocument()
-    expect(within(view).getByText('Created')).toBeInTheDocument()
-    expect(within(view).getByText('Updated')).toBeInTheDocument()
-    expect(within(view).getByRole('heading', { name: 'Attachments' })).toBeInTheDocument()
-    await user.click(within(view).getByRole('button', { name: 'Back' }))
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(screen.getAllByRole('button', { name: TITLE })).toHaveLength(2)
   })
 
-  it('opens a homework from its card on a narrow screen', async () => {
-    const user = userEvent.setup()
+  it('links a row to the page of its homework', async () => {
     renderPanel()
 
-    await user.click((await openers()).card)
-
-    expect(await screen.findByRole('dialog', { name: TITLE })).toBeInTheDocument()
-  })
-
-  it('opens from the keyboard and returns focus to the row on close', async () => {
-    const user = userEvent.setup()
-    renderPanel()
-    const { row } = await openers()
-
-    row.focus()
-    await user.keyboard('{Enter}')
-    await screen.findByRole('dialog', { name: TITLE })
-    await user.keyboard('{Escape}')
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    await waitFor(() => expect(row).toHaveFocus())
-  })
-
-  it('closes on the browser back gesture', async () => {
-    const user = userEvent.setup()
-    const { router } = renderPanel()
-
-    await user.click((await openers()).row)
-    await screen.findByRole('dialog', { name: TITLE })
-    router.history.back()
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(router.state.location.pathname).toBe('/homeworks')
-  })
-
-  it('shows a student the homework to hand in, without the tutor actions', async () => {
-    const user = userEvent.setup()
-    renderPanel({ role: 'STUDENT' })
-
-    await user.click((await openers()).row)
-
-    const view = await screen.findByRole('dialog', { name: TITLE })
-    expect(within(view).getByText(/Exercises 1-5 on page 42\./)).toBeInTheDocument()
-    expect(within(view).queryByRole('button', { name: `Edit ${TITLE}` })).not.toBeInTheDocument()
-    expect(within(view).queryByRole('button', { name: `Delete ${TITLE}` })).not.toBeInTheDocument()
-    expect(within(view).getByRole('heading', { name: 'Attachments' })).toBeInTheDocument()
-    expect(within(view).queryByRole('button', { name: 'Add' })).not.toBeInTheDocument()
-    expect(await within(view).findByRole('heading', { name: 'Your work' })).toBeInTheDocument()
+    const [, row] = await screen.findAllByRole('link', { name: TITLE })
+    expect(row).toHaveAttribute('href', `/homeworks/${UUID.homework}`)
   })
 
   it('shows a student their progress instead of the homework status', async () => {
@@ -185,37 +111,5 @@ describe('HomeworksPanel full-screen view', () => {
     expect(
       screen.queryByRole('group', { name: 'Filter homework by status' }),
     ).not.toBeInTheDocument()
-  })
-
-  it('shows the new values after an edit from the view', async () => {
-    const user = userEvent.setup()
-    const { state } = renderPanel()
-
-    await user.click((await openers()).row)
-    const view = await screen.findByRole('dialog', { name: TITLE })
-    await user.click(within(view).getByRole('button', { name: `Edit ${TITLE}` }))
-
-    const form = await screen.findByRole('dialog', { name: 'Edit homework' })
-    const title = within(form).getByLabelText('Title')
-    await user.clear(title)
-    await user.type(title, 'Reading log')
-    await user.click(within(form).getByRole('button', { name: 'Save changes' }))
-
-    expect(await screen.findByRole('dialog', { name: 'Reading log' })).toBeInTheDocument()
-    expect(state.patches).toHaveLength(1)
-  })
-
-  it('closes after a delete and refreshes the list', async () => {
-    const user = userEvent.setup()
-    renderPanel()
-
-    await user.click((await openers()).row)
-    const view = await screen.findByRole('dialog', { name: TITLE })
-    await user.click(within(view).getByRole('button', { name: `Delete ${TITLE}` }))
-    const confirm = await screen.findByRole('dialog', { name: 'Delete homework' })
-    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(await screen.findByText('No homework yet')).toBeInTheDocument()
   })
 })

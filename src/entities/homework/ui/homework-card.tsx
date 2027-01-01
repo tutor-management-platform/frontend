@@ -4,14 +4,15 @@ import { CalendarClockIcon } from 'lucide-react'
 
 import { Card } from '@/shared/ui'
 import { formatDeadline } from '../model/deadline'
-import type { Homework } from '../model/types'
-import { HomeworkOpenButton } from './homework-open-button'
+import type { HomeworkSummary } from '../model/types'
+import { HomeworkOpenLink } from './homework-open-link'
 import { HomeworkStatusPill } from './homework-status-pill'
 
 interface HomeworkCardProps {
-  homework: Homework
+  homework: HomeworkSummary
   timezone: string
-  onOpen: () => void
+  /** The workspace of the homework; left out where every row shares it. */
+  workspaceName?: string
   actions?: ReactNode
   /** Replaces the homework status, e.g. with the student's own progress. */
   status?: ReactNode
@@ -19,7 +20,7 @@ interface HomeworkCardProps {
 
 // Mobile face of a homework row: the table collapses to these below `sm`
 // (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
-export function HomeworkCard({ homework, timezone, onOpen, actions, status }: HomeworkCardProps) {
+export function HomeworkCard({ homework, timezone, workspaceName, actions, status }: HomeworkCardProps) {
   const { t, i18n } = useTranslation()
 
   const dueDate = homework.dueDate
@@ -30,9 +31,9 @@ export function HomeworkCard({ homework, timezone, onOpen, actions, status }: Ho
     <Card className="relative flex flex-col gap-3 p-4 transition-colors hover:bg-muted/30">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <HomeworkOpenButton title={homework.title} onOpen={onOpen} />
-          {homework.description && (
-            <p className="line-clamp-2 text-sm text-muted-foreground">{homework.description}</p>
+          <HomeworkOpenLink homeworkId={homework.id} title={homework.title} />
+          {workspaceName && (
+            <p className="truncate text-sm text-muted-foreground">{workspaceName}</p>
           )}
         </div>
         {actions && <div className="relative z-10 shrink-0">{actions}</div>}

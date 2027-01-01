@@ -1,13 +1,17 @@
 import type { HomeworkStatus } from '@/shared/api'
 
-export interface Homework {
+/** A row of the homework list: the list sends no description. */
+export interface HomeworkSummary {
   id: string
   workspaceId: string
   title: string
-  description: string
   dueDate?: string
   status: HomeworkStatus
   createdAt: string
+}
+
+export interface Homework extends HomeworkSummary {
+  description: string
   updatedAt: string
 }
 

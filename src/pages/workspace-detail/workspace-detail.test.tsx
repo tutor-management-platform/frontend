@@ -34,6 +34,7 @@ import {
   WorkspaceDetailSkeleton,
   WorkspaceLoadError,
   WorkspaceNotFound,
+  workspaceDetailSearchSchema,
 } from './index'
 import { testQueryClient } from '@/test/query-client'
 
@@ -122,6 +123,7 @@ function renderDetail(
   const detailRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/workspaces/$workspaceId',
+    validateSearch: workspaceDetailSearchSchema,
     // Exercise the real loader so the route and its test share one code path.
     loader: ({ context, params }) =>
       ensureWorkspace(context.queryClient, (params as { workspaceId: string }).workspaceId),
@@ -132,7 +134,7 @@ function renderDetail(
   })
   function DetailRoute() {
     const { workspaceId } = detailRoute.useParams()
-    return <WorkspaceDetailPage workspaceId={workspaceId} />
+    return <WorkspaceDetailPage workspaceId={workspaceId} search={detailRoute.useSearch()} />
   }
   const routeTree = rootRoute.addChildren([listRoute, detailRoute])
   const router = createRouter({

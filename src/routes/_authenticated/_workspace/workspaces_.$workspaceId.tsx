@@ -5,9 +5,11 @@ import {
   WorkspaceDetailSkeleton,
   WorkspaceLoadError,
   WorkspaceNotFound,
+  workspaceDetailSearchSchema,
 } from '@/pages/workspace-detail'
 
 export const Route = createFileRoute('/_authenticated/_workspace/workspaces_/$workspaceId')({
+  validateSearch: workspaceDetailSearchSchema,
   loader: ({ context, params }) => ensureWorkspace(context.queryClient, params.workspaceId),
   pendingComponent: WorkspaceDetailSkeleton,
   notFoundComponent: WorkspaceNotFound,
@@ -17,5 +19,6 @@ export const Route = createFileRoute('/_authenticated/_workspace/workspaces_/$wo
 
 function WorkspaceDetailRoute() {
   const { workspaceId } = Route.useParams()
-  return <WorkspaceDetailPage workspaceId={workspaceId} />
+  const search = Route.useSearch()
+  return <WorkspaceDetailPage workspaceId={workspaceId} search={search} />
 }

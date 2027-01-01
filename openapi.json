@@ -7541,7 +7541,7 @@
                       "type": "string"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/PageResponse_HomeworkResponse_"
+                      "$ref": "#/components/schemas/PageResponse_HomeworkSummaryResponse_"
                     }
                   },
                   "required": [
@@ -7681,6 +7681,108 @@
       }
     },
     "/api/v1/homeworks/{homework_id}": {
+      "get": {
+        "tags": [
+          "homeworks"
+        ],
+        "summary": "Get Homework",
+        "operationId": "getHomework",
+        "parameters": [
+          {
+            "name": "homework_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Homework Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeworkResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      },
       "patch": {
         "tags": [
           "homeworks"
@@ -11176,6 +11278,52 @@
         ],
         "title": "HomeworkSubmissionResponse"
       },
+      "HomeworkSummaryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspaceid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HomeworkStatus"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duedate"
+          },
+          "createdAt": {
+            "type": "string",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "workspaceId",
+          "title",
+          "status",
+          "dueDate",
+          "createdAt"
+        ],
+        "title": "HomeworkSummaryResponse"
+      },
       "HomeworkUploadResponse": {
         "properties": {
           "key": {
@@ -12141,11 +12289,11 @@
         ],
         "title": "OAuthProvider"
       },
-      "PageResponse_HomeworkResponse_": {
+      "PageResponse_HomeworkSummaryResponse_": {
         "properties": {
           "content": {
             "items": {
-              "$ref": "#/components/schemas/HomeworkResponse"
+              "$ref": "#/components/schemas/HomeworkSummaryResponse"
             },
             "type": "array",
             "title": "Content"
@@ -12175,7 +12323,7 @@
           "totalElements",
           "totalPages"
         ],
-        "title": "PageResponse[HomeworkResponse]"
+        "title": "PageResponse[HomeworkSummaryResponse]"
       },
       "PageResponse_InvitationResponse_": {
         "properties": {

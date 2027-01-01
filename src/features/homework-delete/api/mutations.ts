@@ -16,9 +16,16 @@ export function useDeleteHomework() {
         ...skipErrorToast,
       })
     },
-    onSuccess: () => {
+    onSuccess: (_, homeworkId) => {
       toast.success(t('homeworks.delete.success'))
-      void queryClient.invalidateQueries({ queryKey: queryKeys.homework.all })
+      void queryClient.invalidateQueries({ queryKey: queryKeys.homework.lists })
+      // The page of the deleted homework may still be on screen until it
+      // navigates away, where a refetch would answer 404: its entry is only
+      // marked stale, so the next visit asks the API and finds it gone.
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.homework.detail(homeworkId),
+        refetchType: 'none',
+      })
     },
     onError: () => {
       toast.error(t('homeworks.delete.failed'))

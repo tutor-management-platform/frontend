@@ -535,6 +535,15 @@ export const en = {
         noDescription: 'No description yet.',
         created: 'Created',
         updated: 'Updated',
+        backToList: 'Back to homework',
+        notFound: {
+          title: 'Homework not found',
+          description: 'It may have been deleted, or it belongs to a workspace you are not in.',
+        },
+        error: {
+          title: 'The homework did not load',
+          description: 'The request failed. Check your connection and try again.',
+        },
       },
       attachments: {
         title: 'Attachments',

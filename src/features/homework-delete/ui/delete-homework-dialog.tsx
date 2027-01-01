@@ -15,11 +15,11 @@ import {
   DialogTrigger,
   Spinner,
 } from '@/shared/ui'
-import type { Homework } from '@/entities/homework'
+import type { HomeworkSummary } from '@/entities/homework'
 import { useDeleteHomework } from '../api/mutations'
 
 interface DeleteHomeworkDialogProps {
-  homework: Homework
+  homework: HomeworkSummary
   children?: ReactNode
   onDeleted?: () => void
 }
