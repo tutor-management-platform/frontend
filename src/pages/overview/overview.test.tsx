@@ -134,14 +134,20 @@ describe('OverviewPage', () => {
     expect(within(day).getAllByRole('listitem')).toHaveLength(2)
   })
 
-  it('offers the call only shortly before the start and asks for nobody until then', async () => {
+  it('shows everyone in the workspace for the next lesson, and the call only shortly before it', async () => {
     vi.setSystemTime(new Date('2027-01-13T14:30:00Z'))
-    const { requests } = renderOverview({ dashboard: dashboardResponse({ lessons: [running] }) })
+    renderOverview({
+      dashboard: dashboardResponse({ lessons: [running] }),
+      participants: [
+        lessonParticipantResponse({ fullName: 'Anna Ray' }),
+        lessonParticipantResponse({ fullName: 'Mark Levin', status: 'ABSENT' }),
+      ],
+    })
 
     await summary()
     expect(within(card('Geometry')).getByText('in 30 min')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Join the call' })).not.toBeInTheDocument()
-    expect(requests).not.toContain(`/lessons/${UUID.lesson}/attendance`)
+    expect(await screen.findByRole('img', { name: 'Anna Ray and Mark Levin' })).toBeInTheDocument()
   })
 
   it('moves on to the next day with a lesson once today is over', async () => {

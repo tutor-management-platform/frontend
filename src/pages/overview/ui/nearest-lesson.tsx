@@ -86,23 +86,29 @@ export function NearestLesson({ lesson, now, timezone, locale }: NearestLessonPr
             {t('overview.lesson.join')}
           </a>
         )}
-        {live && lesson.workspaceId && <Participants lessonId={lesson.id} locale={locale} />}
+        {lesson.workspaceId && <Participants lessonId={lesson.id} live={live} locale={locale} />}
       </div>
     </section>
   )
 }
 
-// Those marked absent are left out: these are the people to expect.
-function Participants({ lessonId, locale }: { lessonId: string; locale: string }) {
+interface ParticipantsProps {
+  lessonId: string
+  live: boolean
+  locale: string
+}
+
+// Everyone in the workspace; once the lesson goes on, without those marked absent.
+function Participants({ lessonId, live, locale }: ParticipantsProps) {
   const { data = [] } = useLessonAttendance(lessonId)
-  const expected = data.filter(({ status }) => status !== 'ABSENT')
-  if (expected.length === 0) return null
+  const people = live ? data.filter(({ status }) => status !== 'ABSENT') : data
+  if (people.length === 0) return null
 
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Faces people={expected} locale={locale} />
+      <Faces people={people} locale={locale} />
       <span aria-hidden className="text-muted-foreground line-clamp-2 min-w-0">
-        {new Intl.ListFormat(locale).format(expected.map(({ fullName }) => fullName))}
+        {new Intl.ListFormat(locale).format(people.map(({ fullName }) => fullName))}
       </span>
     </div>
   )
