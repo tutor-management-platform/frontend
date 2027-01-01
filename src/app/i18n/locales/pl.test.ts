@@ -52,9 +52,9 @@ describe('Polish plurals', () => {
     [
       'schedule.series.delete.deleteHint',
       [
-        '1 lekcja zostanie usunięta.',
-        '3 lekcje zostaną usunięte.',
-        '5 lekcji zostanie usuniętych.',
+        '1 lekcja zostanie usunięta, chyba że jest już naliczona.',
+        '3 lekcje zostaną usunięte, oprócz już naliczonych.',
+        '5 lekcji zostanie usuniętych, oprócz już naliczonych.',
       ],
     ],
   ] as const)('counts %s', (key, expected) => {
