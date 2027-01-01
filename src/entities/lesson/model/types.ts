@@ -32,6 +32,8 @@ export interface LessonParticipant {
   notified: boolean
 }
 
-export function lessonEnd(lesson: Lesson): Date {
+export type LessonTime = Pick<Lesson, 'scheduledStart' | 'durationMinutes'>
+
+export function lessonEnd(lesson: LessonTime): Date {
   return new Date(Date.parse(lesson.scheduledStart) + lesson.durationMinutes * 60_000)
 }
