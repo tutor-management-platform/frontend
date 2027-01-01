@@ -64,7 +64,7 @@ describe('DeleteLessonSeriesDialog', () => {
     })
     expect(dialog).toHaveTextContent('“Past simple”')
     expect(dialog).toHaveTextContent('35 lessons will stay as separate ones.')
-    expect(dialog).toHaveTextContent('35 lessons will be deleted.')
+    expect(dialog).toHaveTextContent('35 lessons will be deleted, except the ones already charged.')
     expect(dialog).toHaveTextContent('12 lessons that have started stay in any case.')
     expect(screen.getByRole('radio', { name: /^Keep its lessons/ })).toBeChecked()
 
@@ -79,7 +79,7 @@ describe('DeleteLessonSeriesDialog', () => {
   it('deletes the lessons that have not started', async () => {
     const sent = captureDelete()
     const { user, dialog } = await openDialog({ remainingLessons: 1, startedLessons: 0 })
-    expect(dialog).toHaveTextContent('1 lesson will be deleted.')
+    expect(dialog).toHaveTextContent('1 lesson will be deleted, unless it is already charged.')
     expect(dialog).not.toHaveTextContent('in any case')
 
     await user.click(screen.getByRole('radio', { name: /^Delete its lessons/ }))
