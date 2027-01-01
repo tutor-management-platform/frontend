@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { HomeworkStatusPill, formatDeadline } from '@/entities/homework'
 import type { Homework } from '@/entities/homework'
 import { useTimezone } from '@/entities/user'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import { useEntranceVariants } from '@/shared/lib'
 import {
   Badge,
@@ -78,7 +78,7 @@ function HomeworkDetailsView({
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
   // Mounted only while a homework is shown, so the list never pays for this query.
-  const { data: workspaces } = useWorkspaces()
+  const { data: workspaces } = useAllWorkspaces()
   const workspaceName = workspaces?.find((workspace) => workspace.id === homework.workspaceId)?.name
 
   const timezone = useTimezone()

@@ -1,11 +1,14 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import { UUID, pageResponse, studentResponse, workspaceMemberResponse } from '@/test/fixtures'
 import { AddMemberDialog } from './add-member-dialog'
 import { queryWrapper, testQueryClient } from '@/test/query-client'
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 const ann = studentResponse({
   id: UUID.otherRosterEntry,
@@ -59,6 +62,25 @@ describe('AddMemberDialog', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add Ann Smith' }))
 
     await waitFor(() => expect(added).toEqual([UUID.otherRosterEntry]))
+  })
+
+  it('says only that the student was not added when the request is refused', async () => {
+    serveRoster()
+    server.use(
+      http.post(
+        '*/api/v1/workspaces/:workspaceId/students',
+        () => new HttpResponse(null, { status: 409 }),
+      ),
+    )
+    await openDialog()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Ann Smith' }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+        'The student could not be added. Try again.',
+      ),
+    )
   })
 
   it('filters the roster by name or email', async () => {

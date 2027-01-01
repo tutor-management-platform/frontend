@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, RefreshCwIcon } from 'lucide-react'
+import { BookOpenIcon, RefreshCwIcon } from 'lucide-react'
 
 import {
   HomeworkCard,
@@ -28,6 +28,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Pager,
   Skeleton,
   Table,
   TableBody,
@@ -48,6 +49,8 @@ const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
 interface HomeworksPanelProps {
   /** Scope to one workspace; omitted means every workspace the user can see. */
   workspaceId?: string
+  /** An archived workspace takes no new homework. */
+  archived?: boolean
   page: number
   status?: HomeworkStatus
   onPageChange: (page: number) => void
@@ -71,6 +74,7 @@ function HomeworksSkeleton() {
 
 export function HomeworksPanel({
   workspaceId,
+  archived = false,
   page,
   status,
   onPageChange,
@@ -80,6 +84,7 @@ export function HomeworksPanel({
 
   const { data: session } = useSession()
   const isStudent = session?.role === 'STUDENT'
+  const canCreate = !isStudent && !archived
 
   const homeworksQuery = useHomeworks({ workspaceId, page, status, size: PAGE_SIZE })
   const totalPages = homeworksQuery.data?.totalPages ?? 0
@@ -133,7 +138,7 @@ export function HomeworksPanel({
           </ToggleGroup>
           )}
 
-          {!isStudent && <CreateHomeworkDialog workspaceId={workspaceId} />}
+          {canCreate && <CreateHomeworkDialog workspaceId={workspaceId} />}
         </div>
       </div>
 
@@ -177,13 +182,15 @@ export function HomeworksPanel({
                 <EmptyTitle>
                   {isStudent ? t('homeworks.empty.student.title') : t('homeworks.empty.tutor.title')}
                 </EmptyTitle>
-                <EmptyDescription>
-                  {isStudent
-                    ? t('homeworks.empty.student.description')
-                    : t('homeworks.empty.tutor.description')}
-                </EmptyDescription>
+                {!archived && (
+                  <EmptyDescription>
+                    {isStudent
+                      ? t('homeworks.empty.student.description')
+                      : t('homeworks.empty.tutor.description')}
+                  </EmptyDescription>
+                )}
               </EmptyHeader>
-              {!isStudent && (
+              {canCreate && (
                 <EmptyContent>
                   <CreateHomeworkDialog workspaceId={workspaceId} />
                 </EmptyContent>
@@ -261,31 +268,7 @@ export function HomeworksPanel({
         )}
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between px-2">
-            <p className="text-xs text-muted-foreground">
-              {t('homeworks.pagination.position', { page: page + 1, total: totalPages })}
-            </p>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page === 0}
-                onClick={() => onPageChange(page - 1)}
-              >
-                <ChevronLeftIcon data-icon="inline-start" />
-                {t('homeworks.pagination.previous')}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page >= totalPages - 1}
-                onClick={() => onPageChange(page + 1)}
-              >
-                {t('homeworks.pagination.next')}
-                <ChevronRightIcon data-icon="inline-end" />
-              </Button>
-            </div>
-          </div>
+          <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} />
         )}
       </DataSwap>
 

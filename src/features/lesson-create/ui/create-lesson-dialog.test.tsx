@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
@@ -12,6 +12,7 @@ import {
   lessonResponse,
   lessonSeriesResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   userResponse,
   workspaceResponse,
@@ -76,6 +77,17 @@ describe('CreateLessonDialog', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Create lesson' }))
 
     await waitFor(() => expect(body?.workspaceId).toBe(UUID.workspace))
+  })
+
+  it('offers only active workspaces', async () => {
+    server.use(http.get('/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    renderDialog()
+
+    await userEvent.click(screen.getByRole('combobox', { name: 'Workspace' }))
+
+    const list = await screen.findByRole('listbox')
+    expect(await within(list).findByRole('option', { name: 'Math tutoring' })).toBeInTheDocument()
+    expect(within(list).queryByRole('option', { name: /^Old/ })).not.toBeInTheDocument()
   })
 
   it('submits 19:00 Warsaw as 17:00Z for an hour, without a price, and closes', async () => {
@@ -164,21 +176,17 @@ describe('CreateLessonDialog — generated meetings', () => {
       provider: /Google Meet/,
       setup: () => {},
       shown: 'abc-mnop-xyz',
-      meeting: {
-        meetingUrl: MEET,
-        meetingPlatform: 'GOOGLE_MEET',
-        meetingId: 'spaces/jQCFfuBOdN5z',
-      },
+      meetingUrl: MEET,
     },
     {
       provider: /Zoom/,
       setup: () => zoomConnected(),
       shown: '85746065432',
-      meeting: { meetingUrl: ZOOM, meetingPlatform: 'ZOOM', meetingId: '85746065432' },
+      meetingUrl: ZOOM,
     },
   ])(
     'generates a $provider link, saves nothing before submit, sends it, and starts the next lesson clean',
-    async ({ provider, setup, shown, meeting }) => {
+    async ({ provider, setup, shown, meetingUrl }) => {
       const user = userEvent.setup()
       setup()
       const bodies = captureCreates()
@@ -187,16 +195,14 @@ describe('CreateLessonDialog — generated meetings', () => {
       await choose(user, provider)
 
       expect(await screen.findByText(shown)).toBeInTheDocument()
-      expect(screen.getByLabelText('Meeting link')).toHaveValue(meeting.meetingUrl)
+      expect(screen.getByLabelText('Meeting link')).toHaveValue(meetingUrl)
       expect(bodies).toHaveLength(0)
       await user.click(screen.getByRole('button', { name: 'Create lesson' }))
-      await waitFor(() => expect(bodies).toEqual([expect.objectContaining(meeting)]))
+      await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ meetingUrl })]))
       await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(''))
       await user.click(screen.getByRole('button', { name: 'Create lesson' }))
       await waitFor(() => expect(bodies).toHaveLength(2))
       expect(bodies[1]).not.toHaveProperty('meetingUrl')
-      expect(bodies[1]).not.toHaveProperty('meetingPlatform')
-      expect(bodies[1]).not.toHaveProperty('meetingId')
     },
   )
 
@@ -263,7 +269,7 @@ describe('CreateLessonDialog — generated meetings', () => {
     expect(screen.getByLabelText('Meeting link')).toHaveValue('')
   })
 
-  it('drops the Meet space once the tutor replaces the link', async () => {
+  it('sends the link the tutor typed instead of the generated one', async () => {
     const user = userEvent.setup()
     const bodies = captureCreates()
     renderDialog()
@@ -275,8 +281,6 @@ describe('CreateLessonDialog — generated meetings', () => {
     await user.click(screen.getByRole('button', { name: 'Create lesson' }))
 
     await waitFor(() => expect(bodies[0]?.meetingUrl).toBe('https://zoom.us/j/1'))
-    expect(bodies[0]).not.toHaveProperty('meetingPlatform')
-    expect(bodies[0]).not.toHaveProperty('meetingId')
   })
 
   function gatedMeeting() {
@@ -420,7 +424,7 @@ describe('CreateLessonDialog — a series', () => {
     })
   })
 
-  it('sends only the link of a generated meeting', async () => {
+  it('sends the link of a generated meeting', async () => {
     const user = userEvent.setup()
     const requests = captureSeries(created)
     renderDialog()
@@ -432,8 +436,6 @@ describe('CreateLessonDialog — a series', () => {
 
     await waitFor(() => expect(requests).toHaveLength(1))
     expect(requests[0].body.meetingUrl).toBe(MEET)
-    expect(requests[0].body).not.toHaveProperty('meetingPlatform')
-    expect(requests[0].body).not.toHaveProperty('meetingId')
   })
 
   it('creates a single lesson once the switch is off again', async () => {

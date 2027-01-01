@@ -9,6 +9,11 @@ export const pl: typeof en = {
       cancel: 'Anuluj',
       retry: 'Spróbuj ponownie',
       language: 'Język',
+      pagination: {
+        position: 'Strona {{page}} z {{total}}',
+        previous: 'Poprzednia',
+        next: 'Następna',
+      },
     },
     user: {
       role: {
@@ -170,6 +175,17 @@ export const pl: typeof en = {
         confirmTitle: 'Zarchiwizować tę przestrzeń?',
         confirmDescription:
           '„{{name}}” zniknie z listy aktywnych. W każdej chwili możesz ją znowu aktywować.',
+        upcoming_zero: 'Nie ma nadchodzących lekcji do usunięcia.',
+        upcoming_one:
+          '{{count}} nadchodząca lekcja zostanie usunięta. Aktywacja przestrzeni jej nie przywróci.',
+        upcoming_few:
+          '{{count}} nadchodzące lekcje zostaną usunięte. Aktywacja przestrzeni ich nie przywróci.',
+        upcoming_many:
+          '{{count}} nadchodzących lekcji zostanie usuniętych. Aktywacja przestrzeni ich nie przywróci.',
+        upcoming_other:
+          '{{count}} nadchodzącej lekcji zostanie usunięte. Aktywacja przestrzeni ich nie przywróci.',
+        upcomingUnknown:
+          'Nadchodzące lekcje zostaną usunięte. Aktywacja przestrzeni ich nie przywróci.',
         confirm: 'Archiwizuj przestrzeń',
         cancel: 'Anuluj',
         success: 'Przestrzeń zarchiwizowana',
@@ -177,6 +193,43 @@ export const pl: typeof en = {
       activate: {
         trigger: 'Aktywuj',
         success: 'Przestrzeń aktywowana',
+      },
+      delete: {
+        trigger: 'Usuń przestrzeń',
+        title: 'Usunąć tę przestrzeń?',
+        description:
+          '„{{name}}” zostanie usunięta na zawsze. Uczniowie zostaną na twojej liście, a materiały w bibliotece.',
+        lost: 'Razem z nią zostaną usunięte:',
+        upcomingLessons_one: '{{count}} nadchodząca lekcja',
+        upcomingLessons_few: '{{count}} nadchodzące lekcje',
+        upcomingLessons_many: '{{count}} nadchodzących lekcji',
+        upcomingLessons_other: '{{count}} nadchodzącej lekcji',
+        homeworks_one: '{{count}} zadanie domowe',
+        homeworks_few: '{{count}} zadania domowe',
+        homeworks_many: '{{count}} zadań domowych',
+        homeworks_other: '{{count}} zadania domowego',
+        submissions_one: '{{count}} oddana praca',
+        submissions_few: '{{count}} oddane prace',
+        submissions_many: '{{count}} oddanych prac',
+        submissions_other: '{{count}} oddanej pracy',
+        nothingLost: 'Nie ma w niej nadchodzących lekcji ani zadań domowych.',
+        unknown:
+          'Nie udało się sprawdzić, co zostanie usunięte. Zamknij to okno i spróbuj ponownie.',
+        blockedTitle: 'Tej przestrzeni nie można usunąć',
+        blocked_one:
+          '{{count}} lekcja już się zaczęła lub jest płatna, a historia takich lekcji musi zostać.',
+        blocked_few:
+          '{{count}} lekcje już się zaczęły lub są płatne, a historia takich lekcji musi zostać.',
+        blocked_many:
+          '{{count}} lekcji już się zaczęło lub jest płatnych, a historia takich lekcji musi zostać.',
+        blocked_other:
+          '{{count}} lekcji już się zaczęło lub jest płatne, a historia takich lekcji musi zostać.',
+        archiveHint: 'Możesz ją zamiast tego zarchiwizować.',
+        archive: 'Zarchiwizuj',
+        close: 'Zamknij',
+        submit: 'Usuń przestrzeń',
+        success: 'Przestrzeń usunięta',
+        failed: 'Nie udało się usunąć przestrzeni',
       },
       create: {
         trigger: 'Nowa przestrzeń',
@@ -230,10 +283,7 @@ export const pl: typeof en = {
         inWorkspace: 'Dodano',
         done: 'Gotowe',
         success: '{{name}} dodany do przestrzeni',
-        errors: {
-          duplicate: 'Ten uczeń jest już w przestrzeni.',
-          failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
-        },
+        failed: 'Nie udało się dodać ucznia. Spróbuj ponownie.',
       },
       remove: {
         trigger: 'Usuń: {{name}}',
@@ -269,7 +319,6 @@ export const pl: typeof en = {
         attached: 'Przypięty',
         done: 'Gotowe',
         success: 'Przypięto „{{title}}”',
-        duplicate: 'Ten materiał jest już przypięty do tej przestrzeni.',
         failed: 'Nie udało się przypiąć materiału.',
       },
       detach: {
@@ -518,11 +567,6 @@ export const pl: typeof en = {
         title: 'Nie udało się wczytać zadań',
         description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
       },
-      pagination: {
-        position: 'Strona {{page}} z {{total}}',
-        previous: 'Poprzednia',
-        next: 'Następna',
-      },
     },
     materials: {
       picker: {
@@ -667,11 +711,6 @@ export const pl: typeof en = {
       error: {
         title: 'Nie udało się wczytać materiałów',
         description: 'Żądanie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
-      },
-      pagination: {
-        position: 'Strona {{page}} z {{total}}',
-        previous: 'Poprzednia',
-        next: 'Następna',
       },
     },
     schedule: {

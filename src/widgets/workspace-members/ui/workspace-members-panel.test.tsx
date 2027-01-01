@@ -9,7 +9,7 @@ import { queryWrapper, testQueryClient } from '@/test/query-client'
 function renderPanel() {
   const queryClient = testQueryClient()
   const wrapper = queryWrapper(queryClient)
-  render(<WorkspaceMembersPanel workspaceId={UUID.workspace} />, { wrapper })
+  render(<WorkspaceMembersPanel workspaceId={UUID.workspace} archived={false} />, { wrapper })
 }
 
 function serveMembers(response: HttpResponse<string> | ReturnType<typeof HttpResponse.json>) {

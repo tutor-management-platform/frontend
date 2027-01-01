@@ -28,7 +28,7 @@ import {
   Spinner,
   Textarea,
 } from '@/shared/ui'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import { useTimezone } from '@/entities/user'
 import {
   HomeworkDeadlineField,
@@ -54,7 +54,7 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
   const createMutation = useCreateHomework()
   const timezone = useTimezone()
   // Only needed when the caller has not scoped us to one workspace.
-  const workspacesQuery = useWorkspaces('ACTIVE')
+  const workspacesQuery = useAllWorkspaces('ACTIVE')
 
   const form = useForm({
     defaultValues: {

@@ -32,7 +32,7 @@ import {
 import { localDateKey } from '@/shared/lib'
 import { LESSON_DURATIONS, MeetingLinkField, useMeetingLink } from '@/entities/lesson'
 import { RepeatFields, ScheduleConflicts, defaultRepeat } from '@/entities/lesson-series'
-import { CURRENCIES, useWorkspaces, workspaceQueryOptions } from '@/entities/workspace'
+import { CURRENCIES, useWorkspaceOptions, workspaceQueryOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
 import type { MeetingPlatform } from '@/shared/api'
@@ -76,7 +76,7 @@ export function CreateLessonDialog({
   const locale = useUserLocale()
   const reducedMotion = useReducedMotion() ?? false
   const { submit, conflicts, pending } = useLessonSubmit(timezone)
-  const { data: workspaces } = useWorkspaces()
+  const workspaces = useWorkspaceOptions(workspaceId)
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
 
@@ -109,7 +109,7 @@ export function CreateLessonDialog({
   })
 
   const create = async (value: CreateLessonFormValues, skipConflicts?: boolean) => {
-    if (await submit(value, meetingLink.meetingFor, skipConflicts)) {
+    if (await submit(value, skipConflicts)) {
       endSession()
       onOpenChange(false)
     }
@@ -249,8 +249,8 @@ export function CreateLessonDialog({
                             {(value: unknown) =>
                               value === NO_WORKSPACE
                                 ? t('schedule.create.fields.noWorkspace')
-                                : ((workspaces ?? []).find((workspace) => workspace.id === value)
-                                    ?.name ?? '')
+                                : (workspaces.find((workspace) => workspace.id === value)?.name ??
+                                  '')
                             }
                           </SelectValue>
                         </SelectTrigger>
@@ -258,7 +258,7 @@ export function CreateLessonDialog({
                           <SelectItem value={NO_WORKSPACE}>
                             {t('schedule.create.fields.noWorkspace')}
                           </SelectItem>
-                          {(workspaces ?? []).map((workspace) => (
+                          {workspaces.map((workspace) => (
                             <SelectItem key={workspace.id} value={workspace.id}>
                               {workspace.name}
                             </SelectItem>

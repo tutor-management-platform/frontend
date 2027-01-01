@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { seriesRuleText, useLessonSeriesList } from '@/entities/lesson-series'
 import type { LessonSeries } from '@/entities/lesson-series'
 import { useTimezone } from '@/entities/user'
-import { useWorkspaces } from '@/entities/workspace'
+import { useAllWorkspaces } from '@/entities/workspace'
 import { DeleteLessonSeriesDialog } from '@/features/lesson-series-delete'
 import { EditLessonSeriesDialog } from '@/features/lesson-series-edit'
 import { DataSwap, dataState, formatDate, formatTime, useEntranceVariants } from '@/shared/lib'
@@ -129,7 +129,7 @@ export function LessonSeriesPage({ seriesId }: { seriesId?: string }) {
   const { t } = useTranslation()
   const { container, item } = useEntranceVariants()
   const list = useLessonSeriesList()
-  const workspaces = useWorkspaces()
+  const workspaces = useAllWorkspaces()
 
   // A series without a title goes by its workspace, so the names come together.
   // A failed refresh keeps the rows, and with them a form that is open.

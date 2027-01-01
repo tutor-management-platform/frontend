@@ -9,9 +9,12 @@ export const queryKeys = {
   },
   workspaces: {
     all: ['workspaces'] as const,
-    list: (status?: string) => ['workspaces', { status: status ?? null }] as const,
+    list: (status?: string, page?: number) =>
+      ['workspaces', { status: status ?? null, page: page ?? 0 }] as const,
+    allPages: (status?: string) => ['workspaces', 'all-pages', { status: status ?? null }] as const,
     detail: (id: string) => ['workspaces', id] as const,
     members: (id: string) => ['workspaces', id, 'members'] as const,
+    deletion: (id: string) => ['workspaces', id, 'deletion'] as const,
   },
   students: {
     all: ['students'] as const,
@@ -68,6 +71,7 @@ export const queryKeys = {
       ['lessons', { from, to, status: status ?? null, workspaceId: workspaceId ?? null }] as const,
     detail: (id: string) => ['lessons', 'detail', id] as const,
     attendance: (id: string) => ['lessons', 'attendance', id] as const,
+    upcomingCount: (workspaceId: string) => ['lessons', 'upcoming-count', workspaceId] as const,
     // Under `lessons` on purpose: a change to any lesson moves the counters and
     // the next lesson of its series, so `lessons.all` has to refresh both.
     series: ['lessons', 'series'] as const,

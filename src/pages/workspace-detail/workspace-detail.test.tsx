@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -10,7 +10,13 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
-import type { UpdateWorkspaceRequest, WorkspaceResponse } from '@/shared/api'
+import type {
+  UpdateWorkspaceRequest,
+  WorkspaceDeletionResponse,
+  WorkspaceMaterialResponse,
+  WorkspaceResponse,
+} from '@/shared/api'
+import { queryKeys } from '@/shared/api'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
 import {
@@ -42,7 +48,15 @@ function toWirePrice(
 function renderDetail(
   initialPath = '/workspaces/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   overrides: Partial<WorkspaceResponse> = {},
-  { serverError = false }: { serverError?: boolean } = {},
+  {
+    serverError = false,
+    materials = [workspaceMaterialResponse()],
+    blockingLessons = 0,
+  }: {
+    serverError?: boolean
+    materials?: WorkspaceMaterialResponse[]
+    blockingLessons?: number
+  } = {},
 ) {
   const state = { workspace: workspaceResponse(overrides) as WorkspaceResponse | null }
   const patches: unknown[] = []
@@ -55,6 +69,21 @@ function renderDetail(
         ? dataResponse(state.workspace)
         : new HttpResponse(null, { status: 404 })
     }),
+    http.get('*/api/v1/workspaces/:id/upcoming-lessons', () => dataResponse({ count: 2 })),
+    http.get('*/api/v1/workspaces/:id/deletion', () =>
+      dataResponse({
+        blockingLessons,
+        upcomingLessons: 2,
+        homeworks: 0,
+        submissions: 0,
+      } satisfies WorkspaceDeletionResponse),
+    ),
+    http.delete('*/api/v1/workspaces/:id', () => {
+      actions.push('delete')
+      state.workspace = null
+      return new HttpResponse(null, { status: 204 })
+    }),
+    http.get('*/api/v1/workspaces/:id/students', () => dataResponse([])),
     http.patch('*/api/v1/workspaces/:id/archive', () => {
       actions.push('archive')
       if (state.workspace) state.workspace.status = 'ARCHIVED'
@@ -77,7 +106,7 @@ function renderDetail(
     http.get('*/api/v1/workspaces', () => dataResponse(pageResponse([]))),
     http.get('*/api/v1/homeworks', () => dataResponse(pageResponse([]))),
     http.get('*/api/v1/workspaces/:id/materials', () =>
-      dataResponse(workspaceMaterialsPageResponse([workspaceMaterialResponse()])),
+      dataResponse(workspaceMaterialsPageResponse(materials)),
     ),
   )
 
@@ -118,7 +147,7 @@ function renderDetail(
     </QueryClientProvider>,
   )
 
-  return { state, patches, actions }
+  return { state, patches, actions, queryClient, router }
 }
 
 describe('WorkspaceDetailPage', () => {
@@ -163,11 +192,47 @@ describe('WorkspaceDetailPage', () => {
     await screen.findByText('Math tutoring')
 
     await user.click(screen.getByRole('button', { name: 'Archive' }))
-    await user.click(await screen.findByRole('button', { name: 'Archive workspace' }))
+    expect(await screen.findByText(/^2 upcoming lessons will be deleted/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Archive workspace' }))
 
     await waitFor(() => expect(actions).toEqual(['archive']))
     expect(await screen.findByText('Archived')).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Activate' })).toBeInTheDocument()
+  })
+
+  it('opens the list after the workspace is deleted, and the old page is not found', async () => {
+    const user = userEvent.setup()
+    const { actions, queryClient, router } = renderDetail()
+    await user.click(await screen.findByRole('button', { name: 'Delete workspace' }))
+    await screen.findByText('2 upcoming lessons')
+
+    await user.click(screen.getByRole('button', { name: 'Delete workspace' }))
+
+    expect(await screen.findByText('list stub')).toBeInTheDocument()
+    expect(actions).toEqual(['delete'])
+    await waitFor(() =>
+      expect(
+        queryClient
+          .getQueryCache()
+          .findAll({ queryKey: queryKeys.workspaces.detail(UUID.workspace) }),
+      ).toEqual([]),
+    )
+    router.history.back()
+    expect(await screen.findByText('Workspace not found')).toBeInTheDocument()
+  })
+
+  it('leads from a workspace that cannot be deleted to its archive', async () => {
+    const user = userEvent.setup()
+    const { actions } = renderDetail(undefined, {}, { blockingLessons: 3 })
+    await user.click(await screen.findByRole('button', { name: 'Delete workspace' }))
+
+    await user.click(await screen.findByRole('button', { name: 'Archive instead' }))
+
+    const archive = await screen.findByRole('alertdialog', { name: 'Archive this workspace?' })
+    expect(await within(archive).findByText(/^2 upcoming lessons/)).toBeInTheDocument()
+    await user.click(within(archive).getByRole('button', { name: 'Archive workspace' }))
+    expect(await screen.findByText('Archived')).toBeInTheDocument()
+    expect(actions).toEqual(['archive'])
   })
 
   it('schedules a lesson in this workspace from the page', async () => {
@@ -193,6 +258,24 @@ describe('WorkspaceDetailPage', () => {
 
     expect(await screen.findByText('Math tutoring')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Schedule lesson' })).toBeNull()
+  })
+
+  it.each([
+    ['Students', 'No students yet', 'Add student'],
+    ['Materials', 'No materials in this workspace', 'Attach material'],
+    ['Homework', 'No homework yet', 'Assign homework'],
+  ])('offers to add to %s only while the workspace is active', async (tab, empty, action) => {
+    const user = userEvent.setup()
+    renderDetail(undefined, {}, { materials: [] })
+    await user.click(await screen.findByRole('tab', { name: tab }))
+    await screen.findByText(empty)
+    expect(screen.getAllByRole('button', { name: action })).toHaveLength(2)
+    cleanup()
+
+    renderDetail(undefined, { status: 'ARCHIVED' }, { materials: [] })
+    await user.click(await screen.findByRole('tab', { name: tab }))
+    await screen.findByText(empty)
+    expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument()
   })
 
   it('shows the not-found page for an unknown id', async () => {

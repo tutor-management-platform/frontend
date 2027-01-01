@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import type { MeetingPlatform, MeetingResponse } from '@/shared/api'
+import type { MeetingPlatform } from '@/shared/api'
 import { createMeeting, isConflictError, queryKeys, skipErrorToast } from '@/shared/api'
 
 export function useCreateMeeting() {
@@ -34,11 +34,9 @@ export function useCreateMeeting() {
   })
 }
 
-// The generated meeting travels with the lesson only while the field still holds
-// its link: a typed or replaced link saves without a platform or meeting id.
+// A link that arrives after `reset` belongs to a form that was closed, so it is dropped.
 export function useMeetingLink() {
   const createMeetingMutation = useCreateMeeting()
-  const [meeting, setMeeting] = useState<MeetingResponse | null>(null)
   const sessionRef = useRef(0)
 
   const generate = async (platform: MeetingPlatform) => {
@@ -46,7 +44,6 @@ export function useMeetingLink() {
     try {
       const generated = await createMeetingMutation.mutateAsync(platform)
       if (session !== sessionRef.current) return undefined
-      setMeeting(generated)
       return generated
     } catch {
       // toasted by the mutation's onError
@@ -54,18 +51,12 @@ export function useMeetingLink() {
     }
   }
 
-  const meetingFor = (meetingUrl: string) =>
-    meeting && meeting.meetingUrl === meetingUrl
-      ? { meetingPlatform: meeting.meetingPlatform, meetingId: meeting.meetingId }
-      : {}
-
   const reset = () => {
     sessionRef.current += 1
-    setMeeting(null)
     createMeetingMutation.reset()
   }
 
   const pending = (createMeetingMutation.isPending && createMeetingMutation.variables) || null
 
-  return { generate, pending, meetingFor, reset }
+  return { generate, pending, reset }
 }

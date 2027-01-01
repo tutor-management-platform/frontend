@@ -9,6 +9,7 @@ import {
   lessonResponse,
   lessonSeriesResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   userResponse,
 } from '@/test/fixtures'
@@ -346,6 +347,20 @@ describe('QuickLesson, a saved lesson', () => {
     ])
   })
 
+  it('keeps the archived workspace of the lesson and offers no other archived one', async () => {
+    server.use(http.get('*/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    await renderSaved({ ...singleLesson, workspaceId: UUID.otherWorkspace })
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Old physics' }))
+
+    const choices = await screen.findAllByRole('menuitemradio')
+    expect(choices.map((choice) => choice.textContent)).toEqual([
+      'No workspace',
+      'Math tutoring',
+      'Old physics',
+    ])
+  })
+
   it.each([
     [/^Only this lesson/, 'this'],
     [/^This and following lessons/, 'following'],
@@ -450,11 +465,7 @@ describe('QuickLesson, a saved lesson', () => {
     expect(sent).toEqual([
       expect.objectContaining({
         query: { scope: 'this', skipConflicts: 'false' },
-        body: {
-          meetingUrl: MEET,
-          meetingPlatform: 'GOOGLE_MEET',
-          meetingId: 'spaces/jQCFfuBOdN5z',
-        },
+        body: { meetingUrl: MEET },
       }),
     ])
   })

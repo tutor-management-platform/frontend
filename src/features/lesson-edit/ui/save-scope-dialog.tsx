@@ -80,13 +80,8 @@ function SaveScopeQuestion({
   const datesTaken = conflicts.items.length > 0
 
   const save = async (skipConflicts: boolean) => {
-    // The lessons of a series share only the link, not the meeting behind it.
-    const body =
-      scope === 'following'
-        ? { ...changes, meetingPlatform: undefined, meetingId: undefined }
-        : changes
     try {
-      await updateLesson.mutateAsync({ ...body, scope, skipConflicts })
+      await updateLesson.mutateAsync({ ...changes, scope, skipConflicts })
       toast.success(t('schedule.edit.success'))
       onSaved()
     } catch (error) {

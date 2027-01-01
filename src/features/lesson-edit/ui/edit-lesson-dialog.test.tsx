@@ -9,6 +9,7 @@ import { server } from '@/test/mocks/server'
 import {
   lessonResponse,
   meetingResponse,
+  mixedWorkspaces,
   pageResponse,
   UUID,
   workspaceSummaryResponse,
@@ -88,6 +89,23 @@ describe('EditLessonDialog', () => {
     expect(sent.body).toEqual({ title: 'Past perfect', description: null })
   })
 
+  it('keeps the archived workspace of the lesson and offers no other archived one', async () => {
+    server.use(http.get('*/api/v1/workspaces', () => dataResponse(pageResponse(mixedWorkspaces()))))
+    renderDialog(toLessonDetails(lessonResponse({ workspaceId: UUID.otherWorkspace })))
+    await openDialog()
+
+    const field = screen.getByRole('combobox', { name: 'Workspace' })
+    await waitFor(() => expect(field).toHaveTextContent('Old physics'))
+    await userEvent.click(field)
+
+    const list = await screen.findByRole('listbox')
+    expect(
+      within(list)
+        .getAllByRole('option')
+        .map((option) => option.textContent),
+    ).toEqual(['No workspace', 'Math tutoring', 'Old physics'])
+  })
+
   it('closes without a request when nothing changed', async () => {
     const sent = capturePatch()
     renderDialog()
@@ -144,7 +162,7 @@ describe('EditLessonDialog — Generate a meeting', () => {
     expect(screen.queryByRole('button', { name: 'Generate a meeting' })).not.toBeInTheDocument()
   })
 
-  it('saves a generated link together with its Meet space', async () => {
+  it('saves a generated link', async () => {
     const user = userEvent.setup()
     const sent = capturePatch()
     renderDialog(unlinked)
@@ -155,13 +173,19 @@ describe('EditLessonDialog — Generate a meeting', () => {
     await waitFor(() => expect(screen.getByLabelText('Meeting link')).toHaveValue(MEET))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
 
-    await waitFor(() =>
-      expect(sent.body).toEqual({
-        meetingUrl: MEET,
-        meetingPlatform: 'GOOGLE_MEET',
-        meetingId: 'spaces/jQCFfuBOdN5z',
-      }),
-    )
+    await waitFor(() => expect(sent.body).toEqual({ meetingUrl: MEET }))
+  })
+
+  it('saves a typed link', async () => {
+    const user = userEvent.setup()
+    const sent = capturePatch()
+    renderDialog(unlinked)
+    await openDialog()
+
+    await user.type(screen.getByLabelText('Meeting link'), 'https://zoom.us/j/1')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => expect(sent.body).toEqual({ meetingUrl: 'https://zoom.us/j/1' }))
   })
 
   it('blocks saving while the link is being created, then saves the link', async () => {
@@ -255,15 +279,6 @@ describe('EditLessonDialog — a lesson of a series', () => {
     const question = await screen.findByRole('alertdialog')
     await user.click(within(question).getByRole('button', { name: 'Save changes' }))
 
-    await waitFor(() =>
-      expect(sent).toEqual({
-        calls: 1,
-        body: {
-          meetingUrl: MEET,
-          meetingPlatform: 'GOOGLE_MEET',
-          meetingId: 'spaces/jQCFfuBOdN5z',
-        },
-      }),
-    )
+    await waitFor(() => expect(sent).toEqual({ calls: 1, body: { meetingUrl: MEET } }))
   })
 })

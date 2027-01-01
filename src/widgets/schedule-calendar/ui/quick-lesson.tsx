@@ -26,18 +26,13 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { isNotFoundError } from '@/shared/api'
-import type {
-  CreateLessonRequest,
-  MeetingPlatform,
-  MeetingResponse,
-  UpdateLessonRequest,
-} from '@/shared/api'
+import type { MeetingPlatform, MeetingResponse, UpdateLessonRequest } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 import { wallClockToInstant } from '@/shared/lib'
 import { DurationInput, MeetingLinkField, useLesson, useMeetingLink } from '@/entities/lesson'
 import type { LessonDetails } from '@/entities/lesson'
 import { ScheduleConflicts } from '@/entities/lesson-series'
-import { CURRENCIES, useWorkspaces } from '@/entities/workspace'
+import { CURRENCIES, useWorkspaceOptions } from '@/entities/workspace'
 import { useUserLocale } from '@/entities/user'
 import { useMeetingPlatforms } from '@/entities/integration'
 import {
@@ -204,9 +199,9 @@ function CreateLesson({
       initial={initial}
       pending={pending}
       conflicts={conflicts}
-      onSubmit={async (value, meetingFor, skipConflicts) => {
+      onSubmit={async (value, skipConflicts) => {
         onSeriesPending(value.repeat !== null)
-        const created = await submit(value, meetingFor, skipConflicts)
+        const created = await submit(value, skipConflicts)
         onSeriesPending(false)
         return created
       }}
@@ -258,15 +253,11 @@ function EditLessonForm({
   // link waits for Save and the choice of lessons.
   const saveMeeting = async (meeting: MeetingResponse) => {
     try {
-      await updateLesson.mutateAsync({
-        meetingUrl: meeting.meetingUrl,
-        meetingPlatform: meeting.meetingPlatform,
-        meetingId: meeting.meetingId,
-      })
+      await updateLesson.mutateAsync({ meetingUrl: meeting.meetingUrl })
       setSaved((current) => ({ ...current, meetingUrl: meeting.meetingUrl }))
       toast.success(t('schedule.meeting.saved'))
     } catch {
-      // Toasted by the mutation's onError; Save still sends the link with its meeting.
+      // Toasted by the mutation's onError; Save still sends the link.
     }
   }
 
@@ -295,9 +286,8 @@ function EditLessonForm({
           </Button>
         }
         onMeeting={lesson.seriesId ? undefined : saveMeeting}
-        onSubmit={async (value, meetingFor) => {
+        onSubmit={async (value) => {
           const edited = lessonChanges(saved, value, props.timezone)
-          if (edited.meetingUrl) Object.assign(edited, meetingFor(edited.meetingUrl))
           if (Object.keys(edited).length === 0) return true
           if (lesson.seriesId) {
             onChanges(edited)
@@ -359,15 +349,11 @@ function QuickLessonForm({
   /** Called once a generated meeting link is in the field. */
   onMeeting?: (meeting: MeetingResponse) => Promise<void>
   /** Resolves to true when there is nothing left to do in the form. */
-  onSubmit: (
-    value: CreateLessonFormValues,
-    meetingFor: (meetingUrl: string) => Pick<CreateLessonRequest, 'meetingPlatform' | 'meetingId'>,
-    skipConflicts?: boolean,
-  ) => Promise<boolean>
+  onSubmit: (value: CreateLessonFormValues, skipConflicts?: boolean) => Promise<boolean>
 }) {
   const { t, i18n } = useTranslation()
   const locale = useUserLocale()
-  const { data: workspaces } = useWorkspaces()
+  const workspaces = useWorkspaceOptions(initial.workspaceId)
   const meetingPlatforms = useMeetingPlatforms()
   const meetingLink = useMeetingLink()
   const [more, setMore] = useState(() => Boolean(initial.price || initial.description))
@@ -380,7 +366,7 @@ function QuickLessonForm({
 
   const send = async (value: CreateLessonFormValues, skipConflicts?: boolean) => {
     setSent(value)
-    if (await onSubmit(value, meetingLink.meetingFor, skipConflicts)) onDone()
+    if (await onSubmit(value, skipConflicts)) onDone()
   }
 
   const form = useForm({
@@ -413,8 +399,7 @@ function QuickLessonForm({
     })
   }, [values.date, values.time, values.durationMinutes, values.title, onDraftChange])
 
-  const workspaceName = (id: string) =>
-    (workspaces ?? []).find((workspace) => workspace.id === id)?.name
+  const workspaceName = (id: string) => workspaces.find((workspace) => workspace.id === id)?.name
 
   return (
     <form
@@ -538,7 +523,7 @@ function QuickLessonForm({
                   <DropdownMenuRadioItem value={NO_WORKSPACE} closeOnClick>
                     {t('schedule.create.fields.noWorkspace')}
                   </DropdownMenuRadioItem>
-                  {(workspaces ?? []).map((workspace) => (
+                  {workspaces.map((workspace) => (
                     <DropdownMenuRadioItem key={workspace.id} value={workspace.id} closeOnClick>
                       {workspace.name}
                     </DropdownMenuRadioItem>

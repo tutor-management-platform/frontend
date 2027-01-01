@@ -105,6 +105,23 @@ export function workspaceSummaryResponse(
   }
 }
 
+/** An active workspace and two archived ones, for the forms that choose a workspace. */
+export function mixedWorkspaces(): WorkspaceSummaryResponse[] {
+  return [
+    workspaceSummaryResponse(),
+    workspaceSummaryResponse({
+      id: UUID.otherWorkspace,
+      name: 'Old physics',
+      status: 'ARCHIVED',
+    }),
+    workspaceSummaryResponse({
+      id: UUID.newWorkspace,
+      name: 'Old chemistry',
+      status: 'ARCHIVED',
+    }),
+  ]
+}
+
 export function studentResponse(overrides: Partial<StudentResponse> = {}): StudentResponse {
   return {
     id: UUID.rosterEntry,
@@ -125,8 +142,6 @@ export function studentResponse(overrides: Partial<StudentResponse> = {}): Stude
 export function meetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
   return {
     meetingUrl: 'https://meet.google.com/abc-mnop-xyz',
-    meetingPlatform: 'GOOGLE_MEET',
-    meetingId: 'spaces/jQCFfuBOdN5z',
     ...overrides,
   }
 }
@@ -134,8 +149,6 @@ export function meetingResponse(overrides: Partial<MeetingResponse> = {}): Meeti
 export function zoomMeetingResponse(overrides: Partial<MeetingResponse> = {}): MeetingResponse {
   return {
     meetingUrl: 'https://us05web.zoom.us/j/85746065432?pwd=abc',
-    meetingPlatform: 'ZOOM',
-    meetingId: '85746065432',
     ...overrides,
   }
 }
@@ -303,6 +316,31 @@ export function pageResponse<T>(content: T[]) {
     totalElements: content.length,
     totalPages: content.length === 0 ? 0 : 1,
   }
+}
+
+// The page of `items` that the request asks for; like the backend, 20 items by
+// default and 100 at most.
+export function requestedPage<T>(items: T[], request: Request) {
+  const query = new URL(request.url).searchParams
+  const page = Number(query.get('page') ?? 0)
+  const size = Math.min(Number(query.get('size') ?? 20), 100)
+  return {
+    content: items.slice(page * size, (page + 1) * size),
+    page,
+    size,
+    totalElements: items.length,
+    totalPages: Math.ceil(items.length / size),
+  }
+}
+
+// `count` workspaces named "Workspace 1", "Workspace 2" and so on.
+export function manyWorkspaces(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    workspaceSummaryResponse({
+      id: `22222222-2222-4222-8222-${String(index).padStart(12, '0')}`,
+      name: `Workspace ${index + 1}`,
+    }),
+  )
 }
 
 export function materialSummaryResponse(

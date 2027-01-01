@@ -42,6 +42,14 @@ describe('Polish plurals', () => {
       ['Odbyła się 1 lekcja', 'Odbyły się 3 lekcje', 'Odbyło się 5 lekcji'],
     ],
     [
+      'workspaces.archive.upcoming',
+      [
+        '1 nadchodząca lekcja zostanie usunięta. Aktywacja przestrzeni jej nie przywróci.',
+        '3 nadchodzące lekcje zostaną usunięte. Aktywacja przestrzeni ich nie przywróci.',
+        '5 nadchodzących lekcji zostanie usuniętych. Aktywacja przestrzeni ich nie przywróci.',
+      ],
+    ],
+    [
       'schedule.series.delete.deleteHint',
       [
         '1 lekcja zostanie usunięta.',

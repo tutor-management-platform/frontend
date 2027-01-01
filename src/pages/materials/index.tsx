@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  LayoutGridIcon,
-  LibraryIcon,
-  ListIcon,
-  RefreshCwIcon,
-} from 'lucide-react'
+import { LayoutGridIcon, LibraryIcon, ListIcon, RefreshCwIcon } from 'lucide-react'
 
 import {
   MaterialCard,
@@ -37,6 +30,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  Pager,
   ToggleGroup,
   ToggleGroupItem,
 } from '@/shared/ui'
@@ -217,30 +211,8 @@ export function MaterialsPage({ page, categoryId }: MaterialsPageProps) {
       </motion.div>
 
       {totalPages > 1 && (
-        <motion.div variants={item} className="flex items-center justify-between px-2">
-          <p className="text-xs text-muted-foreground">
-            {t('materials.pagination.position', { page: page + 1, total: totalPages })}
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page === 0}
-              onClick={() => goToPage(page - 1)}
-            >
-              <ChevronLeftIcon data-icon="inline-start" />
-              {t('materials.pagination.previous')}
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={page >= totalPages - 1}
-              onClick={() => goToPage(page + 1)}
-            >
-              {t('materials.pagination.next')}
-              <ChevronRightIcon data-icon="inline-end" />
-            </Button>
-          </div>
+        <motion.div variants={item}>
+          <Pager page={page} totalPages={totalPages} onPageChange={goToPage} />
         </motion.div>
       )}
     </motion.div>
