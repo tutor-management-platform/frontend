@@ -4,8 +4,9 @@ import { motion } from 'framer-motion'
 import { ArrowLeftIcon, CalendarClockIcon, FolderIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-import { HomeworkStatusPill } from '@/entities/homework'
+import { HomeworkStatusPill, formatDeadline } from '@/entities/homework'
 import type { Homework } from '@/entities/homework'
+import { useTimezone } from '@/entities/user'
 import { useAllWorkspaces } from '@/entities/workspace'
 import { useEntranceVariants } from '@/shared/lib'
 import {
@@ -80,8 +81,7 @@ function HomeworkDetailsView({
   const { data: workspaces } = useAllWorkspaces()
   const workspaceName = workspaces?.find((workspace) => workspace.id === homework.workspaceId)?.name
 
-  const formatDay = (iso: string) =>
-    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
+  const timezone = useTimezone()
   const formatMoment = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(
       new Date(iso),
@@ -119,7 +119,9 @@ function HomeworkDetailsView({
               <Badge variant="outline" className="rounded-full tabular-nums">
                 <CalendarClockIcon aria-hidden />
                 {homework.dueDate
-                  ? t('homeworks.details.due', { date: formatDay(homework.dueDate) })
+                  ? t('homeworks.details.due', {
+                      date: formatDeadline(homework.dueDate, timezone, i18n.language),
+                    })
                   : t('homeworks.table.noDueDate')}
               </Badge>
             </DialogDescription>

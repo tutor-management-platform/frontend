@@ -506,10 +506,13 @@ export const pl: typeof en = {
           descriptionHint: 'Opcjonalnie — co uczeń ma zrobić.',
           status: 'Status',
           dueDate: 'Termin',
+          dueTime: 'Godzina',
+          removeDueDate: 'Usuń termin',
         },
         errors: {
           titleRequired: 'Nadaj zadaniu tytuł',
           workspaceRequired: 'Wybierz przestrzeń',
+          dueTimeRequired: 'Wybierz godzinę terminu',
         },
       },
       edit: {

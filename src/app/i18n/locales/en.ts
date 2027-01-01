@@ -500,10 +500,13 @@ export const en = {
           descriptionHint: 'Optional \u2014 what the student has to do.',
           status: 'Status',
           dueDate: 'Due date',
+          dueTime: 'Time',
+          removeDueDate: 'Remove the due date',
         },
         errors: {
           titleRequired: 'Give the homework a title',
           workspaceRequired: 'Pick a workspace',
+          dueTimeRequired: 'Pick the time it is due',
         },
       },
       edit: {

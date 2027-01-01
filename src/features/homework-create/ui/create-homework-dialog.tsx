@@ -29,7 +29,15 @@ import {
   Textarea,
 } from '@/shared/ui'
 import { useAllWorkspaces } from '@/entities/workspace'
-import type { HomeworkStatus } from '@/entities/homework'
+import { useTimezone } from '@/entities/user'
+import {
+  HomeworkDeadlineField,
+  NO_DEADLINE,
+  deadlineInstant,
+  deadlineMessage,
+  deadlineProblem,
+} from '@/entities/homework'
+import type { DeadlineValue, HomeworkStatus } from '@/entities/homework'
 import { useCreateHomework } from '../api/mutations'
 
 const STATUSES: readonly HomeworkStatus[] = ['TODO', 'IN_PROGRESS', 'COMPLETED']
@@ -44,6 +52,7 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const createMutation = useCreateHomework()
+  const timezone = useTimezone()
   // Only needed when the caller has not scoped us to one workspace.
   const workspacesQuery = useAllWorkspaces('ACTIVE')
 
@@ -53,7 +62,7 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
       description: '',
       workspaceId: workspaceId ?? '',
       status: 'TODO' as HomeworkStatus,
-      dueDate: '',
+      deadline: NO_DEADLINE as DeadlineValue,
     },
     onSubmit: async ({ value }) => {
       try {
@@ -62,7 +71,7 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
           description: value.description,
           workspaceId: value.workspaceId,
           status: value.status,
-          dueDate: value.dueDate ? `${value.dueDate}T00:00:00Z` : undefined,
+          dueDate: deadlineInstant(value.deadline, timezone) ?? undefined,
         })
         setOpen(false)
         form.reset()
@@ -100,6 +109,8 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
           onSubmit={(event) => {
             event.preventDefault()
             event.stopPropagation()
+            // An impossible or half-typed date reads as '' and would save "no deadline".
+            if (!event.currentTarget.reportValidity()) return
             void form.handleSubmit()
           }}
         >
@@ -204,50 +215,50 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
               )}
             </form.Field>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <form.Field name="status">
-                {(field) => (
-                  <Field>
-                    <FieldLabel htmlFor={field.name}>
-                      {t('homeworks.create.fields.status')}
-                    </FieldLabel>
-                    <Select
-                      value={field.state.value}
-                      onValueChange={(value) => field.handleChange(value as HomeworkStatus)}
-                    >
-                      <SelectTrigger id={field.name} className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {STATUSES.map((status) => (
-                          <SelectItem key={status} value={status}>
-                            {t(`homeworks.status.${status}`)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                )}
-              </form.Field>
+            <form.Field name="status">
+              {(field) => (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>
+                    {t('homeworks.create.fields.status')}
+                  </FieldLabel>
+                  <Select
+                    value={field.state.value}
+                    onValueChange={(value) => field.handleChange(value as HomeworkStatus)}
+                  >
+                    <SelectTrigger id={field.name} className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {STATUSES.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {t(`homeworks.status.${status}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </Field>
+              )}
+            </form.Field>
 
-              <form.Field name="dueDate">
-                {(field) => (
-                  <Field>
-                    <FieldLabel htmlFor={field.name}>
-                      {t('homeworks.create.fields.dueDate')}
-                    </FieldLabel>
-                    <Input
-                      id={field.name}
-                      name={field.name}
-                      type="date"
-                      value={field.state.value}
-                      onBlur={field.handleBlur}
-                      onChange={(event) => field.handleChange(event.target.value)}
-                    />
-                  </Field>
-                )}
-              </form.Field>
-            </div>
+            <form.Field
+              name="deadline"
+              validators={{
+                onChange: ({ value }) => {
+                  const problem = deadlineProblem(value, timezone)
+                  return problem ? { message: deadlineMessage(t, problem) } : undefined
+                },
+              }}
+            >
+              {(field) => (
+                <HomeworkDeadlineField
+                  id={field.name}
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  error={field.state.meta.errors[0]?.message}
+                />
+              )}
+            </form.Field>
           </FieldGroup>
 
           <DialogFooter className="mt-6">

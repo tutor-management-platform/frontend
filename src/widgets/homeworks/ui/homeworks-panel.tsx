@@ -1,10 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { BookOpenIcon, RefreshCwIcon } from 'lucide-react'
 
-import { HomeworkCard, HomeworkOpenButton, HomeworkStatusPill, useHomeworks } from '@/entities/homework'
+import {
+  HomeworkCard,
+  HomeworkOpenButton,
+  HomeworkStatusPill,
+  formatDeadline,
+  useHomeworks,
+} from '@/entities/homework'
 import type { Homework, HomeworkStatus } from '@/entities/homework'
 import { HomeworkSubmissionPill } from '@/entities/submission'
-import { useSession } from '@/entities/user'
+import { useSession, useTimezone } from '@/entities/user'
 import { CreateHomeworkDialog } from '@/features/homework-create'
 import { DeleteHomeworkDialog } from '@/features/homework-delete'
 import { HomeworkDetailsDialog } from '@/features/homework-details'
@@ -86,10 +92,11 @@ export function HomeworksPanel({
 
   const view = useHomeworkView(homeworksQuery.data?.content)
 
-  const formatDate = (iso: string | undefined) =>
-    iso
-      ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
-      : t('homeworks.table.noDueDate')
+  const timezone = useTimezone()
+  const formatDue = (iso: string | undefined) =>
+    iso ? formatDeadline(iso, timezone, i18n.language) : t('homeworks.table.noDueDate')
+  const formatDate = (iso: string) =>
+    new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
 
   const submissionPill = (homework: Homework) => (
     <HomeworkSubmissionPill homeworkId={homework.id} dueDate={homework.dueDate} />
@@ -200,6 +207,7 @@ export function HomeworksPanel({
                 <HomeworkCard
                   key={homework.id}
                   homework={homework}
+                  timezone={timezone}
                   onOpen={() => view.open(homework)}
                   actions={rowActions(homework)}
                   status={isStudent ? submissionPill(homework) : undefined}
@@ -240,7 +248,7 @@ export function HomeworksPanel({
                         )}
                       </TableCell>
                       <TableCell className="tabular-nums text-muted-foreground">
-                        {formatDate(homework.dueDate)}
+                        {formatDue(homework.dueDate)}
                       </TableCell>
                       <TableCell className="text-right tabular-nums text-muted-foreground">
                         {formatDate(homework.createdAt)}

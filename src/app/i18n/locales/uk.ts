@@ -502,10 +502,13 @@ export const uk: typeof en = {
           descriptionHint: 'Необов’язково — що саме треба зробити.',
           status: 'Статус',
           dueDate: 'Дедлайн',
+          dueTime: 'Час',
+          removeDueDate: 'Прибрати дедлайн',
         },
         errors: {
           titleRequired: 'Додайте назву завдання',
           workspaceRequired: 'Виберіть простір',
+          dueTimeRequired: 'Виберіть час дедлайну',
         },
       },
       edit: {
