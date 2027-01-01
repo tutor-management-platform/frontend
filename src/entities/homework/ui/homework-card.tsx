@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { CalendarClockIcon } from 'lucide-react'
 
 import { Card } from '@/shared/ui'
-import { useTimezone } from '@/entities/user'
 import { formatDeadline } from '../model/deadline'
 import type { Homework } from '../model/types'
 import { HomeworkOpenButton } from './homework-open-button'
@@ -11,6 +10,7 @@ import { HomeworkStatusPill } from './homework-status-pill'
 
 interface HomeworkCardProps {
   homework: Homework
+  timezone: string
   onOpen: () => void
   actions?: ReactNode
   /** Replaces the homework status, e.g. with the student's own progress. */
@@ -19,9 +19,8 @@ interface HomeworkCardProps {
 
 // Mobile face of a homework row: the table collapses to these below `sm`
 // (DESIGN.md §5.1) so nothing hides behind a horizontal scroll.
-export function HomeworkCard({ homework, onOpen, actions, status }: HomeworkCardProps) {
+export function HomeworkCard({ homework, timezone, onOpen, actions, status }: HomeworkCardProps) {
   const { t, i18n } = useTranslation()
-  const timezone = useTimezone()
 
   const dueDate = homework.dueDate
     ? formatDeadline(homework.dueDate, timezone, i18n.language)

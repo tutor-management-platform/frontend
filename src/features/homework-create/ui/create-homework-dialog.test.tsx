@@ -99,6 +99,19 @@ describe('CreateHomeworkDialog', () => {
     expect(created[0]).not.toHaveProperty('dueDate')
   })
 
+  it('does not assign homework with a date that the browser cannot read', async () => {
+    const created = renderDialog()
+    const { user, dialog } = await openDialog()
+
+    // The browser reports '' for an impossible date such as 31.11 and marks it as bad input;
+    // jsdom has no such state, so a custom validity stands in for it.
+    within(dialog).getByLabelText<HTMLInputElement>('Due date').setCustomValidity('Bad date')
+    await user.click(within(dialog).getByRole('button', { name: 'Assign' }))
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(created).toEqual([])
+  })
+
   it('refuses a time that the clock change skips', async () => {
     const created = renderDialog()
     const { user, dialog } = await openDialog()

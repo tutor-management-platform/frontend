@@ -207,6 +207,7 @@ export function HomeworksPanel({
                 <HomeworkCard
                   key={homework.id}
                   homework={homework}
+                  timezone={timezone}
                   onOpen={() => view.open(homework)}
                   actions={rowActions(homework)}
                   status={isStudent ? submissionPill(homework) : undefined}

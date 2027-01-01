@@ -79,6 +79,35 @@ describe('EditHomeworkDialog', () => {
     )
   })
 
+  it('keeps the chosen time while the date is typed again', async () => {
+    // 17:30 on 31 October in Warsaw, winter time (UTC+1).
+    const { user, dialog, sent, save } = await openDialog('2026-10-31T16:30:00Z')
+
+    const date = within(dialog).getByLabelText('Due date')
+    await user.clear(date)
+    expect(within(dialog).getByLabelText('Time')).toHaveValue('17:30')
+    await user.type(date, '2026-11-12')
+    await save()
+
+    await waitFor(() =>
+      expect(sent).toEqual([expect.objectContaining({ dueDate: '2026-11-12T16:30:00.000Z' })]),
+    )
+  })
+
+  it('does not save a date that the browser cannot read', async () => {
+    const { user, dialog, sent, save } = await openDialog()
+
+    // The browser reports '' for a half-typed or impossible date and marks the input as
+    // bad input; jsdom has no such state, so a custom validity stands in for it.
+    const date = within(dialog).getByLabelText<HTMLInputElement>('Due date')
+    await user.clear(date)
+    date.setCustomValidity('Please enter a valid date.')
+    await save()
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(sent).toEqual([])
+  })
+
   it('removes the deadline by sending null', async () => {
     const { user, dialog, sent, saved, save } = await openDialog()
 

@@ -36,7 +36,12 @@ export function HomeworkDeadlineField({
             onBlur={onBlur}
             onChange={(event) => {
               const date = event.target.value
-              onChange(date ? { date, time: value.time || DEFAULT_DUE_TIME } : NO_DEADLINE)
+              // A half-typed date reads as '': keep the chosen time for when it is complete.
+              onChange(
+                date
+                  ? { date, time: value.time || DEFAULT_DUE_TIME }
+                  : { date: '', time: value.time },
+              )
             }}
           />
         </Field>

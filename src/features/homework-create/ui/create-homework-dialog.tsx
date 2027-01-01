@@ -109,6 +109,8 @@ export function CreateHomeworkDialog({ workspaceId, children }: CreateHomeworkDi
           onSubmit={(event) => {
             event.preventDefault()
             event.stopPropagation()
+            // An impossible or half-typed date reads as '' and would save "no deadline".
+            if (!event.currentTarget.reportValidity()) return
             void form.handleSubmit()
           }}
         >
