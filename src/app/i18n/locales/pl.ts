@@ -541,6 +541,15 @@ export const pl: typeof en = {
         noDescription: 'Brak opisu.',
         created: 'Utworzono',
         updated: 'Zaktualizowano',
+        backToList: 'Wróć do zadań',
+        notFound: {
+          title: 'Nie znaleziono zadania',
+          description: 'Mogło zostać usunięte albo należy do przestrzeni, w której cię nie ma.',
+        },
+        error: {
+          title: 'Nie udało się wczytać zadania',
+          description: 'Żądanie się nie powiodło. Sprawdź połączenie i spróbuj ponownie.',
+        },
       },
       attachments: {
         title: 'Załączniki',

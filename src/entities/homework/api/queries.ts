@@ -1,8 +1,13 @@
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
 
-import { getHomeworks as getHomeworksRequest, queryKeys, skipErrorToast } from '@/shared/api'
+import {
+  getHomework,
+  getHomeworks as getHomeworksRequest,
+  queryKeys,
+  skipErrorToast,
+} from '@/shared/api'
 import type { HomeworkStatus } from '../model/types'
-import { toHomework } from '../model/mapper'
+import { toHomework, toHomeworkSummary } from '../model/mapper'
 
 type GetHomeworksOptions = {
   workspaceId?: string
@@ -30,13 +35,30 @@ export function useHomeworks(options: GetHomeworksOptions = {}) {
         if (error) {
           throw error
         }
-        
+
         return {
           ...data.data,
-          content: data.data.content.map(toHomework),
+          content: data.data.content.map(toHomeworkSummary),
         }
       },
     }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function homeworkQueryOptions(id: string) {
+  return queryOptions({
+    queryKey: queryKeys.homework.detail(id),
+    queryFn: async ({ signal }) => {
+      const {
+        data: { data },
+      } = await getHomework({
+        path: { homework_id: id },
+        signal,
+        throwOnError: true,
+        ...skipErrorToast,
+      })
+      return toHomework(data)
+    },
   })
 }

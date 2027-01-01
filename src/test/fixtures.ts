@@ -5,6 +5,7 @@ import type {
   DashboardResponse,
   HomeworkAttachmentResponse,
   HomeworkResponse,
+  HomeworkSummaryResponse,
   HomeworkSubmissionResponse,
   SubmissionAttachmentResponse,
   IntegrationResponse,
@@ -249,6 +250,14 @@ export function homeworkResponse(overrides: Partial<HomeworkResponse> = {}): Hom
     updatedAt: '2026-10-02T14:15:00Z',
     ...overrides,
   }
+}
+
+// A row of the homework list: the fields of the homework that the list sends.
+export function homeworkSummaryResponse(
+  homework: HomeworkResponse = homeworkResponse(),
+): HomeworkSummaryResponse {
+  const { id, workspaceId, title, dueDate, status, createdAt } = homework
+  return { id, workspaceId, title, dueDate, status, createdAt }
 }
 
 export function homeworkFileResponse(

@@ -18,7 +18,9 @@ export function useDeleteHomework() {
     },
     onSuccess: () => {
       toast.success(t('homeworks.delete.success'))
-      void queryClient.invalidateQueries({ queryKey: queryKeys.homework.all })
+      // Only the lists: the page of the deleted homework is still on screen
+      // until it navigates away, and a refetch there would answer 404.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.homework.lists })
     },
     onError: () => {
       toast.error(t('homeworks.delete.failed'))

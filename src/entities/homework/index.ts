@@ -1,7 +1,7 @@
-export type { Homework, HomeworkStatus } from './model/types'
+export type { Homework, HomeworkStatus, HomeworkSummary } from './model/types'
 export type { HomeworkAttachment } from './model/attachment'
 export { attachmentLabel, toHomeworkAttachment } from './model/attachment'
-export { toHomework } from './model/mapper'
+export { toHomework, toHomeworkSummary } from './model/mapper'
 export type { DeadlineProblem, DeadlineValue } from './model/deadline'
 export {
   NO_DEADLINE,
@@ -13,7 +13,7 @@ export {
 } from './model/deadline'
 export { HomeworkDeadlineField } from './ui/homework-deadline-field'
 export { HomeworkCard } from './ui/homework-card'
-export { HomeworkOpenButton } from './ui/homework-open-button'
+export { HomeworkOpenLink } from './ui/homework-open-link'
 export { HomeworkStatusPill } from './ui/homework-status-pill'
-export { useHomeworks } from './api/queries'
+export { homeworkQueryOptions, useHomeworks } from './api/queries'
 export { useHomeworkAttachments } from './api/attachments'

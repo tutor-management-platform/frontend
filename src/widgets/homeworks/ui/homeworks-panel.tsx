@@ -1,21 +1,21 @@
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { BookOpenIcon, RefreshCwIcon } from 'lucide-react'
 
 import {
   HomeworkCard,
-  HomeworkOpenButton,
+  HomeworkOpenLink,
   HomeworkStatusPill,
   formatDeadline,
   useHomeworks,
 } from '@/entities/homework'
-import type { Homework, HomeworkStatus } from '@/entities/homework'
+import type { HomeworkStatus, HomeworkSummary } from '@/entities/homework'
 import { HomeworkSubmissionPill } from '@/entities/submission'
 import { useSession, useTimezone } from '@/entities/user'
 import { CreateHomeworkDialog } from '@/features/homework-create'
 import { DeleteHomeworkDialog } from '@/features/homework-delete'
-import { HomeworkDetailsDialog } from '@/features/homework-details'
-import { HomeworkSubmissionSection } from '@/features/homework-submission'
 import { EditHomeworkDialog } from '@/features/homework-edit'
+import { allWorkspacesQueryOptions } from '@/entities/workspace'
 import {
   Alert,
   AlertDescription,
@@ -40,8 +40,6 @@ import {
   ToggleGroupItem,
 } from '@/shared/ui'
 import { DataSwap, dataState } from '@/shared/lib'
-import { useHomeworkView } from '../model/use-homework-view'
-import { HomeworkAttachmentsSection } from './homework-attachments-section'
 
 const PAGE_SIZE = 20
 const FILTERS = ['ALL', 'TODO', 'IN_PROGRESS', 'COMPLETED'] as const
@@ -90,7 +88,10 @@ export function HomeworksPanel({
   const totalPages = homeworksQuery.data?.totalPages ?? 0
   const totalElements = homeworksQuery.data?.totalElements ?? 0
 
-  const view = useHomeworkView(homeworksQuery.data?.content)
+  // One request names the workspaces of every row; a workspace page needs none.
+  const workspacesQuery = useQuery({ ...allWorkspacesQueryOptions(), enabled: !workspaceId })
+  const workspaceName = (homework: HomeworkSummary) =>
+    workspacesQuery.data?.find((workspace) => workspace.id === homework.workspaceId)?.name
 
   const timezone = useTimezone()
   const formatDue = (iso: string | undefined) =>
@@ -98,11 +99,11 @@ export function HomeworksPanel({
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
 
-  const submissionPill = (homework: Homework) => (
+  const submissionPill = (homework: HomeworkSummary) => (
     <HomeworkSubmissionPill homeworkId={homework.id} dueDate={homework.dueDate} />
   )
 
-  const rowActions = (homework: Homework) =>
+  const rowActions = (homework: HomeworkSummary) =>
     isStudent ? null : (
       <div className="flex shrink-0 items-center gap-1">
         <EditHomeworkDialog homework={homework} />
@@ -126,7 +127,7 @@ export function HomeworksPanel({
             aria-label={t('homeworks.filter.label')}
             onValueChange={(next) => {
               const picked = next.at(0) ?? 'ALL'
-              onPageChange(0)
+              // The caller starts the new filter on its first page, in one navigation.
               onStatusChange(picked === 'ALL' ? undefined : (picked as HomeworkStatus))
             }}
           >
@@ -208,7 +209,7 @@ export function HomeworksPanel({
                   key={homework.id}
                   homework={homework}
                   timezone={timezone}
-                  onOpen={() => view.open(homework)}
+                  workspaceName={workspaceName(homework)}
                   actions={rowActions(homework)}
                   status={isStudent ? submissionPill(homework) : undefined}
                 />
@@ -234,11 +235,16 @@ export function HomeworksPanel({
                   {homeworksQuery.data.content.map((homework) => (
                     <TableRow key={homework.id} className="relative transition-colors hover:bg-muted/30">
                       <TableCell className="max-w-0 w-1/2">
-                        <HomeworkOpenButton
+                        <HomeworkOpenLink
+                          homeworkId={homework.id}
                           title={homework.title}
-                          onOpen={() => view.open(homework)}
                           className="block w-full"
                         />
+                        {workspaceName(homework) && (
+                          <p className="truncate text-sm text-muted-foreground">
+                            {workspaceName(homework)}
+                          </p>
+                        )}
                       </TableCell>
                       <TableCell>
                         {isStudent ? (
@@ -272,32 +278,6 @@ export function HomeworksPanel({
           <Pager page={page} totalPages={totalPages} onPageChange={onPageChange} />
         )}
       </DataSwap>
-
-      <HomeworkDetailsDialog
-        homework={view.homework}
-        onClose={view.close}
-        status={isStudent ? submissionPill : undefined}
-        sections={(homework) =>
-          isStudent ? (
-            <div className="flex flex-col gap-6">
-              <HomeworkAttachmentsSection homework={homework} editable={false} />
-              <HomeworkSubmissionSection homework={homework} />
-            </div>
-          ) : (
-            <HomeworkAttachmentsSection homework={homework} />
-          )
-        }
-        actions={
-          isStudent
-            ? undefined
-            : (homework) => (
-                <>
-                  <EditHomeworkDialog homework={homework} onSaved={view.update} />
-                  <DeleteHomeworkDialog homework={homework} onDeleted={view.close} />
-                </>
-              )
-        }
-      />
     </div>
   )
 }

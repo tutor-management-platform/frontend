@@ -1,10 +1,11 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
+import { delay } from 'msw'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
+import { dataResponse } from '@/test/mocks/responses'
 import { toast } from 'sonner'
 import { queryKeys } from '@/shared/api'
-import { toHomework } from '@/entities/homework'
-import type { Homework } from '@/entities/homework'
+import { toHomeworkSummary } from '@/entities/homework'
 import { toUser } from '@/entities/user'
 import { server } from '@/test/mocks/server'
 import { homeworkResponse, userResponse } from '@/test/fixtures'
@@ -14,10 +15,16 @@ import { EditHomeworkDialog } from './edit-homework-dialog'
 // 23:59 on 10 October in Warsaw, still summer time (UTC+2).
 const STORED = '2026-10-10T21:59:00Z'
 
-async function openDialog(dueDate: string | null = STORED) {
+// The dialog opens from a row of the list, which has no description, and
+// loads the whole homework itself.
+async function openDialog(dueDate: string | null = STORED, { slow = false } = {}) {
   const sent: Record<string, unknown>[] = []
-  const saved: Homework[] = []
+  const stored = homeworkResponse({ dueDate })
   server.use(
+    http.get('*/api/v1/homeworks/:homeworkId', async () => {
+      if (slow) await delay(200)
+      return dataResponse(stored)
+    }),
     http.patch('*/api/v1/homeworks/:homeworkId', async ({ request }) => {
       sent.push((await request.json()) as Record<string, unknown>)
       return new HttpResponse(null, { status: 204 })
@@ -26,17 +33,16 @@ async function openDialog(dueDate: string | null = STORED) {
   const queryClient = testQueryClient()
   queryClient.setQueryData(queryKeys.session, toUser(userResponse({ timezone: 'Europe/Warsaw' })))
   render(
-    <EditHomeworkDialog
-      homework={toHomework(homeworkResponse({ dueDate }))}
-      onSaved={(homework) => saved.push(homework)}
-    />,
+    <EditHomeworkDialog homework={toHomeworkSummary(stored)} />,
     { wrapper: queryWrapper(queryClient) },
   )
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Edit Grammar exercises' }))
   const dialog = await screen.findByRole('dialog')
-  const save = () => user.click(within(dialog).getByRole('button', { name: 'Save changes' }))
-  return { user, dialog, sent, saved, save }
+  const saveButton = () => within(dialog).getByRole('button', { name: 'Save changes' })
+  const save = () => user.click(saveButton())
+  if (!slow) await within(dialog).findByLabelText('Title')
+  return { user, dialog, sent, save, saveButton }
 }
 
 beforeEach(() => {
@@ -44,6 +50,26 @@ beforeEach(() => {
 })
 
 describe('EditHomeworkDialog', () => {
+  it('waits for the description before it can be saved, and keeps it', async () => {
+    const { user, dialog, sent, save, saveButton } = await openDialog(STORED, { slow: true })
+
+    expect(saveButton()).toBeDisabled()
+    const title = await within(dialog).findByLabelText('Title')
+    expect(within(dialog).getByLabelText('Description')).toHaveValue(
+      'Exercises 1-5 on page 42.\nWrite the answers in the notebook.',
+    )
+    await user.type(title, ' 2')
+    await save()
+
+    await waitFor(() =>
+      expect(sent).toEqual([
+        expect.objectContaining({
+          description: 'Exercises 1-5 on page 42.\nWrite the answers in the notebook.',
+        }),
+      ]),
+    )
+  })
+
   it('shows the stored deadline on the wall clock of the tutor', async () => {
     const { dialog } = await openDialog()
 
@@ -52,7 +78,7 @@ describe('EditHomeworkDialog', () => {
   })
 
   it('does not send the deadline when only the title changes', async () => {
-    const { user, dialog, sent, saved, save } = await openDialog('2026-10-10T00:00:00Z')
+    const { user, dialog, sent, save } = await openDialog('2026-10-10T00:00:00Z')
 
     await user.type(within(dialog).getByLabelText('Title'), ' 2')
     await save()
@@ -63,7 +89,7 @@ describe('EditHomeworkDialog', () => {
       description: 'Exercises 1-5 on page 42.\nWrite the answers in the notebook.',
       status: 'TODO',
     })
-    expect(saved[0].dueDate).toBe('2026-10-10T00:00:00Z')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('moves the deadline to a new time on the wall clock of the tutor', async () => {
@@ -109,12 +135,11 @@ describe('EditHomeworkDialog', () => {
   })
 
   it('removes the deadline by sending null', async () => {
-    const { user, dialog, sent, saved, save } = await openDialog()
+    const { user, dialog, sent, save } = await openDialog()
 
     await user.click(within(dialog).getByRole('button', { name: 'Remove the due date' }))
     await save()
 
     await waitFor(() => expect(sent).toEqual([expect.objectContaining({ dueDate: null })]))
-    expect(saved[0].dueDate).toBeUndefined()
   })
 })

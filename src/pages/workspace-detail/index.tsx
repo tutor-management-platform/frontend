@@ -2,11 +2,11 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, notFound, useRouter } from '@tanstack/react-router'
+import { Link, notFound, useNavigate, useRouter } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowLeftIcon, BanknoteIcon, FolderXIcon, RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { HomeworkStatus } from '@/entities/homework'
+import { z } from 'zod'
 import { workspaceQueryOptions, WorkspaceStatusPill } from '@/entities/workspace'
 import { ScheduleLessonButton } from '@/features/lesson-create'
 import { EditWorkspaceDialog } from '@/features/workspace-edit'
@@ -32,6 +32,17 @@ import { WorkspaceMembersPanel } from '@/widgets/workspace-members'
 const TABS = ['overview', 'members', 'materials', 'homework'] as const
 
 type WorkspaceTab = (typeof TABS)[number]
+
+// The open tab and the homework list live in the URL, so Back from a homework
+// lands on the same tab, page and filter. Every key is optional: a plain link
+// to the workspace opens its overview.
+export const workspaceDetailSearchSchema = z.object({
+  tab: z.enum(TABS).optional().catch(undefined),
+  homeworkPage: z.number().int().min(0).optional().catch(undefined),
+  homeworkStatus: z.enum(['TODO', 'IN_PROGRESS', 'COMPLETED']).optional().catch(undefined),
+})
+
+export type WorkspaceDetailSearch = z.infer<typeof workspaceDetailSearchSchema>
 
 // Route loader
 export async function ensureWorkspace(queryClient: QueryClient, id: string) {
@@ -85,7 +96,13 @@ function TabPanel({ value, children }: { value: WorkspaceTab; children: ReactNod
   )
 }
 
-export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
+export function WorkspaceDetailPage({
+  workspaceId,
+  search,
+}: {
+  workspaceId: string
+  search: WorkspaceDetailSearch
+}) {
   const { t, i18n } = useTranslation()
   const { container, item } = useEntranceVariants()
   const { data: workspace } = useSuspenseQuery(workspaceQueryOptions(workspaceId))
@@ -94,9 +111,15 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
 
   // Panel state
   const [materialsPage, setMaterialsPage] = useState(0)
-  const [homeworkPage, setHomeworkPage] = useState(0)
-  const [homeworkStatus, setHomeworkStatus] = useState<HomeworkStatus>()
-  const [tab, setTab] = useState<WorkspaceTab>('overview')
+  const tab = search.tab ?? 'overview'
+  const navigate = useNavigate({ from: '/workspaces/$workspaceId' })
+  // A new tab replaces the entry, a new page or filter of the list adds one.
+  const go = (next: WorkspaceDetailSearch, replace = false) =>
+    void navigate({
+      search: (previous: WorkspaceDetailSearch) => ({ ...previous, ...next }),
+      replace,
+      resetScroll: false,
+    })
 
   const formatDate = (iso: string) =>
     new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(iso))
@@ -152,7 +175,14 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
       </motion.div>
 
       <motion.div variants={item}>
-        <Tabs value={tab} onValueChange={(next) => setTab(next as WorkspaceTab)} className="gap-0">
+        <Tabs
+          value={tab}
+          onValueChange={(next) => {
+            const picked = next as WorkspaceTab
+            go({ tab: picked === 'overview' ? undefined : picked }, true)
+          }}
+          className="gap-0"
+        >
           {/* Tab bar */}
           <div className="-mx-4 overflow-x-auto border-b px-4 md:-mx-6 md:px-6">
             <TabsList variant="line" className="h-10 w-fit gap-1 p-0">
@@ -227,10 +257,10 @@ export function WorkspaceDetailPage({ workspaceId }: { workspaceId: string }) {
             <HomeworksPanel
               workspaceId={workspaceId}
               archived={archived}
-              page={homeworkPage}
-              status={homeworkStatus}
-              onPageChange={setHomeworkPage}
-              onStatusChange={setHomeworkStatus}
+              page={search.homeworkPage ?? 0}
+              status={search.homeworkStatus}
+              onPageChange={(page) => go({ homeworkPage: page || undefined })}
+              onStatusChange={(status) => go({ homeworkPage: undefined, homeworkStatus: status })}
             />
           </TabPanel>
         </Tabs>
