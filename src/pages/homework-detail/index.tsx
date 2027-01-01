@@ -30,7 +30,9 @@ export async function ensureHomework(queryClient: QueryClient, id: string) {
   const session = queryClient.getQueryData(sessionQueryOptions().queryKey)
   if (session?.role === 'STUDENT') void queryClient.prefetchQuery(submissionQueryOptions(id))
   try {
-    await queryClient.ensureQueryData(homeworkQueryOptions(id))
+    // A fresh entry is served from the cache; a stale one, e.g. of a homework
+    // deleted since, is asked for again.
+    await queryClient.fetchQuery(homeworkQueryOptions(id))
   } catch (error) {
     if (isNotFoundError(error)) throw notFound()
     throw error

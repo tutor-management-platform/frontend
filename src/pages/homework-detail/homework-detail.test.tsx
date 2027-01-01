@@ -227,4 +227,37 @@ describe('HomeworkDetailPage', () => {
     expect(await screen.findByText('No homework yet')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: TITLE })).not.toBeInTheDocument()
   })
+
+  it('does not show a homework deleted from its page when Forward returns to it', async () => {
+    const user = userEvent.setup()
+    const { router } = renderApp('/homeworks?page=0')
+
+    await user.click(await rowLink())
+    await pageHeading()
+    await user.click(screen.getByRole('button', { name: `Delete ${TITLE}` }))
+    const confirm = await screen.findByRole('dialog', { name: 'Delete homework' })
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    await screen.findByText('No homework yet')
+    router.history.forward()
+
+    expect(await screen.findByText('Homework not found')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: `Edit ${TITLE}` })).not.toBeInTheDocument()
+  })
+
+  it('does not show a homework deleted from a row when history returns to its page', async () => {
+    const user = userEvent.setup()
+    const { router } = renderApp('/homeworks?page=0')
+
+    await user.click(await rowLink())
+    await pageHeading()
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    const [, deleteRow] = await screen.findAllByRole('button', { name: `Delete ${TITLE}` })
+    await user.click(deleteRow)
+    const confirm = await screen.findByRole('dialog', { name: 'Delete homework' })
+    await user.click(within(confirm).getByRole('button', { name: 'Delete' }))
+    await screen.findByText('No homework yet')
+    router.history.forward()
+
+    expect(await screen.findByText('Homework not found')).toBeInTheDocument()
+  })
 })
