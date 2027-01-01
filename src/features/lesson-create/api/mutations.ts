@@ -21,6 +21,7 @@ export function useCreateLesson() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ])
     },
     onError: handleApiError,
@@ -52,6 +53,7 @@ export function useCreateLessonSeries() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.lessons.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.finance.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
       ])
     },
     onError: (error) => {

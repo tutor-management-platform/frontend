@@ -38,7 +38,7 @@ const DEFAULT_VALUES = {
   currency: 'EUR' as string,
 }
 
-export function CreateWorkspaceDialog({ onCreated }: { onCreated: () => void }) {
+export function CreateWorkspaceDialog({ onCreated }: { onCreated?: () => void }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const createWorkspace = useCreateWorkspace()
@@ -58,7 +58,7 @@ export function CreateWorkspaceDialog({ onCreated }: { onCreated: () => void }) 
         toast.success(t('workspaces.create.success'))
         setOpen(false)
         form.reset()
-        onCreated()
+        onCreated?.()
       } catch {
         // toasted by the axios interceptor
       }

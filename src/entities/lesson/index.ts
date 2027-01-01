@@ -6,6 +6,10 @@ export type {
   LessonStatus,
 } from './model/types'
 export { lessonEnd } from './model/types'
+export { currentOrNextLesson, isJoinTime, lessonMoment } from './model/moment'
+export type { LessonMoment } from './model/moment'
+export { segmentsForDay } from './model/segments'
+export type { LessonSegment } from './model/segments'
 export { toLesson, toLessonDetails, toLessonParticipant } from './model/mapper'
 export { LESSON_DURATIONS, lessonFormSchema } from './model/form'
 export type { LessonFormValues } from './model/form'

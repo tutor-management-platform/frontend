@@ -12,7 +12,12 @@ import { http } from 'msw'
 import { routeTree } from '@/routeTree.gen'
 import { dataResponse } from '@/test/mocks/responses'
 import { server } from '@/test/mocks/server'
-import { pageResponse, userResponse } from '@/test/fixtures'
+import {
+  dashboardLessonResponse,
+  dashboardResponse,
+  pageResponse,
+  userResponse,
+} from '@/test/fixtures'
 import { LoginPage } from '@/pages/login'
 import { RegisterPage } from '@/pages/register'
 import { testQueryClient } from '@/test/query-client'
@@ -64,6 +69,9 @@ function renderApp(role: 'TUTOR' | 'STUDENT') {
   server.use(
     http.get('*/api/v1/users/me', () => dataResponse(userResponse({ role }))),
     http.get('*/api/v1/homeworks', () => dataResponse(pageResponse([]))),
+    http.get('*/api/v1/dashboard', () =>
+      dataResponse(dashboardResponse({ lessons: [dashboardLessonResponse()] })),
+    ),
   )
   const queryClient = testQueryClient()
   const router = createRouter({

@@ -3,75 +3,15 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
-import { LessonCard, lessonEnd, lessonQueryOptions } from '@/entities/lesson'
+import { LessonCard, lessonQueryOptions, segmentsForDay } from '@/entities/lesson'
 import { cn } from '@/shared/lib/utils'
-import { formatTime, localDateKey, minutesIntoDay, wallClockToInstant } from '@/shared/lib'
+import { formatTime, minutesIntoDay, wallClockToInstant } from '@/shared/lib'
 import type { LessonDraft } from '../model/draft'
 
 export const HOUR_PX = 56
 const DAY_MINUTES = 24 * 60
 const DEFAULT_SCROLL_HOUR = 7
 const SLOT_MINUTES = 15
-
-interface Segment {
-  lesson: Lesson
-  startMin: number
-  endMin: number
-  col: number
-  cols: number
-}
-
-// One lesson can produce segments in two adjacent local days (23:30 + 60min).
-function segmentsForDay(lessons: Lesson[], dayKey: string, timezone: string): Segment[] {
-  const segments: Segment[] = []
-  for (const lesson of lessons) {
-    const end = lessonEnd(lesson)
-    const startsHere = localDateKey(lesson.scheduledStart, timezone) === dayKey
-    // end is exclusive: a lesson ending exactly at midnight belongs to the
-    // previous day only.
-    const lastInstant = new Date(end.getTime() - 1)
-    const endsHere = localDateKey(lastInstant, timezone) === dayKey
-    if (!startsHere && !endsHere) continue
-    segments.push({
-      lesson,
-      startMin: startsHere ? minutesIntoDay(lesson.scheduledStart, timezone) : 0,
-      endMin: endsHere ? minutesIntoDay(lastInstant, timezone) + 1 : DAY_MINUTES,
-      col: 0,
-      cols: 1,
-    })
-  }
-  return layoutColumns(segments)
-}
-
-// Greedy interval-graph coloring: overlapping lessons split the width, a
-// lesson takes the first free column inside its overlap cluster.
-function layoutColumns(segments: Segment[]): Segment[] {
-  const sorted = [...segments].sort((a, b) => a.startMin - b.startMin || b.endMin - a.endMin)
-  const done: Segment[] = []
-  let cluster: Segment[] = []
-  let clusterEnd = -1
-
-  const flush = () => {
-    const cols = Math.max(...cluster.map((segment) => segment.col)) + 1
-    for (const segment of cluster) segment.cols = cols
-    done.push(...cluster)
-    cluster = []
-  }
-
-  for (const segment of sorted) {
-    if (cluster.length > 0 && segment.startMin >= clusterEnd) flush()
-    const used = new Set(
-      cluster.filter((other) => other.endMin > segment.startMin).map((other) => other.col),
-    )
-    let col = 0
-    while (used.has(col)) col += 1
-    segment.col = col
-    cluster.push(segment)
-    clusterEnd = Math.max(clusterEnd, segment.endMin)
-  }
-  if (cluster.length > 0) flush()
-  return done
-}
 
 function NowLine({ timezone, locale }: { timezone: string; locale: string }) {
   const [now, setNow] = useState(() => new Date())

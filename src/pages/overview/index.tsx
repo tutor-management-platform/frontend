@@ -1,61 +1,74 @@
+import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { CalendarDaysIcon, GraduationCapIcon, WalletIcon } from 'lucide-react'
+import { RefreshCwIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useEntranceVariants } from '@/shared/lib'
-import { Badge, Card } from '@/shared/ui'
-
-// Placeholder KPI row (#25) in the AirForm "small label / big number" pattern:
-// white card → tinted panel → white value well (DESIGN.md §1.1, §1.3).
-const STATS = [
-  { key: 'students', icon: GraduationCapIcon },
-  { key: 'schedule', icon: CalendarDaysIcon },
-  { key: 'finances', icon: WalletIcon },
-] as const
+import { useDashboard } from '@/entities/dashboard'
+import { studentsQueryOptions } from '@/entities/student'
+import { useTimezone, useUserLocale } from '@/entities/user'
+import { workspacesQueryOptions } from '@/entities/workspace'
+import { DataSwap, useEntranceVariants } from '@/shared/lib'
+import { Button } from '@/shared/ui'
+import { useNow } from './lib'
+import { Dashboard, DashboardSkeleton } from './ui/dashboard'
+import { FirstRun } from './ui/first-run'
 
 export function OverviewPage() {
   const { t } = useTranslation()
-  const { container, item } = useEntranceVariants()
+  const { item } = useEntranceVariants()
+  const now = useNow()
+  const timezone = useTimezone()
+  const locale = useUserLocale()
+  const { data, isError, refetch } = useDashboard()
+
+  // Only an empty dashboard can belong to a new account, so only then is it
+  // worth asking what the tutor has set up already.
+  const isEmpty =
+    data !== undefined && data.lessons.length + data.homeworks.length + data.debts.length === 0
+  const workspaces = useQuery({ ...workspacesQueryOptions(0), enabled: isEmpty })
+  const students = useQuery({ ...studentsQueryOptions(), enabled: isEmpty })
+  const hasWorkspace = (workspaces.data?.totalPages ?? 0) > 0
+  const hasStudent = (students.data?.totalElements ?? 0) > 0
+
+  let state: 'pending' | 'error' | 'start' | 'success' = 'success'
+  // A failed refresh keeps the answer that is already on the screen.
+  if (!data) state = isError ? 'error' : 'pending'
+  else if (isEmpty && (workspaces.isPending || students.isPending)) state = 'pending'
+  else if (isEmpty && workspaces.data && students.data && !(hasWorkspace && hasStudent)) {
+    state = 'start'
+  }
 
   return (
-    <motion.div
-      variants={container}
-      initial="hidden"
-      animate="visible"
-      className="flex flex-1 flex-col gap-6 p-4 md:p-6"
-    >
-      <motion.div variants={item} className="flex flex-col gap-1">
-        <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
-          {t('workspace.welcome.title')}
-        </h1>
-        <p className="max-w-prose text-sm text-muted-foreground">
-          {t('workspace.welcome.description')}
-        </p>
-      </motion.div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 md:gap-4">
-        {STATS.map(({ key, icon: Icon }) => (
-          <motion.div key={key} variants={item}>
-            <Card className="rounded-2xl p-2">
-              <div className="rounded-xl bg-muted/60 p-1.5">
-                <div className="flex items-center justify-between px-2.5 py-1.5">
-                  <span className="text-[11px] font-medium tracking-widest text-muted-foreground uppercase">
-                    {t(`workspace.sidebar.nav.${key}`)}
-                  </span>
-                  <Icon aria-hidden className="size-3.5 text-muted-foreground" />
-                </div>
-                <div className="flex items-end justify-between gap-2 rounded-lg bg-card px-3 py-3 shadow-xs">
-                  <span className="text-2xl leading-none font-semibold tracking-tight text-muted-foreground/50 tabular-nums">
-                    —
-                  </span>
-                  <Badge className="rounded-full border-transparent bg-primary/10 text-primary">
-                    {t('workspace.welcome.coming')}
-                  </Badge>
-                </div>
-              </div>
-            </Card>
+    <div className="relative flex flex-1 flex-col">
+      <DataSwap
+        state={state}
+        reveal="items"
+        className="flex flex-1 flex-col gap-4 p-4 md:gap-6 md:p-6"
+      >
+        {state === 'pending' && (
+          <motion.div variants={item}>
+            <DashboardSkeleton />
           </motion.div>
-        ))}
-      </div>
-    </motion.div>
+        )}
+        {state === 'error' && (
+          <motion.div
+            variants={item}
+            role="alert"
+            className="flex flex-1 flex-col items-center justify-center gap-3 text-center"
+          >
+            <p className="text-muted-foreground text-sm">{t('finances.loadError')}</p>
+            <Button variant="outline" onClick={() => void refetch()}>
+              <RefreshCwIcon data-icon="inline-start" />
+              {t('common.retry')}
+            </Button>
+          </motion.div>
+        )}
+        {state === 'start' && (
+          <FirstRun hasWorkspace={hasWorkspace} hasStudent={hasStudent} timezone={timezone} />
+        )}
+        {state === 'success' && data && (
+          <Dashboard data={data} now={now} timezone={timezone} locale={locale} />
+        )}
+      </DataSwap>
+    </div>
   )
 }

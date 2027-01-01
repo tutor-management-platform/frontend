@@ -5,6 +5,100 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get Dashboard",
+        "operationId": "getDashboard",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "access_token",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Access Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "timestamp": {
+                      "title": "Timestamp",
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DashboardResponse"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "timestamp",
+                    "data"
+                  ],
+                  "title": "SuccessResponse",
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Client Error"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Server Error"
+          }
+        }
+      }
+    },
     "/api/v1/balances": {
       "get": {
         "tags": [
@@ -10372,6 +10466,267 @@
           "name"
         ],
         "title": "CreateWorkspaceRequest"
+      },
+      "DashboardDebtResponse": {
+        "properties": {
+          "tutorStudentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Tutorstudentid"
+          },
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "balance": {
+            "type": "string",
+            "title": "Balance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tutorStudentId",
+          "fullName",
+          "currency",
+          "balance"
+        ],
+        "title": "DashboardDebtResponse"
+      },
+      "DashboardHomeworkResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "workspaceId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Workspaceid"
+          },
+          "workspaceName": {
+            "type": "string",
+            "title": "Workspacename"
+          },
+          "dueDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duedate"
+          },
+          "students": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardStudentResponse"
+            },
+            "type": "array",
+            "title": "Students"
+          },
+          "toReview": {
+            "type": "integer",
+            "title": "Toreview"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "workspaceId",
+          "workspaceName",
+          "dueDate",
+          "students",
+          "toReview"
+        ],
+        "title": "DashboardHomeworkResponse"
+      },
+      "DashboardLessonResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "workspaceId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspaceid"
+          },
+          "workspaceName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspacename"
+          },
+          "scheduledStart": {
+            "type": "string",
+            "title": "Scheduledstart"
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "title": "Durationminutes"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LessonStatus"
+          },
+          "meetingUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meetingurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "description",
+          "workspaceId",
+          "workspaceName",
+          "scheduledStart",
+          "durationMinutes",
+          "status",
+          "meetingUrl"
+        ],
+        "title": "DashboardLessonResponse"
+      },
+      "DashboardMonthResponse": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "earned": {
+            "type": "string",
+            "title": "Earned"
+          },
+          "received": {
+            "type": "string",
+            "title": "Received"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "earned",
+          "received"
+        ],
+        "title": "DashboardMonthResponse"
+      },
+      "DashboardResponse": {
+        "properties": {
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardLessonResponse"
+            },
+            "type": "array",
+            "title": "Lessons"
+          },
+          "homeworks": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardHomeworkResponse"
+            },
+            "type": "array",
+            "title": "Homeworks"
+          },
+          "debts": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardDebtResponse"
+            },
+            "type": "array",
+            "title": "Debts"
+          },
+          "month": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardMonthResponse"
+            },
+            "type": "array",
+            "title": "Month"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lessons",
+          "homeworks",
+          "debts",
+          "month"
+        ],
+        "title": "DashboardResponse"
+      },
+      "DashboardStudentResponse": {
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "title": "Fullname"
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photourl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fullName",
+          "photoUrl"
+        ],
+        "title": "DashboardStudentResponse"
       },
       "ErrorResponse": {
         "properties": {
